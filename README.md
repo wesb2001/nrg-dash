@@ -1,2 +1,3 @@
 # nrg-dash
-Nurungji sales dashboard page (no data inside)
+
+누룽지박사 판매 대시보드 화면. 데이터는 들어 있지 않고, 주소의 키(#k=)로 구글 스크립트에서 불러옵니다.
