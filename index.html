@@ -32,9 +32,40 @@ tr.off td{color:#b0b5bd;text-decoration:line-through}
 tr.sep td{background:#f7f8fa;font-size:12px;color:var(--t3);font-weight:600;padding:6px 4px}
 .tip{position:fixed;pointer-events:none;background:#16181d;color:#fff;font-size:12px;padding:6px 8px;border-radius:8px;display:none;z-index:9}
 .err{color:var(--down);font-size:14px}
-</style></head><body><div class="wrap">
-<div class="top"><span id="at">불러오는 중…</span><button onclick="load(true)">새로고침</button></div>
-<div id="app"></div></div><div class="tip" id="tip"></div>
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.head{flex:0 0 auto;background:var(--bg);padding:8px 12px 0;max-width:584px;width:100%;margin:0 auto}
+.tabs{display:flex;gap:6px;margin:0 2px 8px}
+.tabs button{flex:1;border:0;background:#e9ebef;color:var(--t2);font-size:15px;font-weight:700;padding:9px 0;border-radius:12px}
+.tabs button.on{background:var(--t1);color:#fff}
+#pager{flex:1 1 auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#pager::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}
+.pg .wrap{padding-top:4px}
+.big{font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.big.minus{color:var(--down)}.big.plus{color:var(--up)}
+.sub{font-size:13px;color:var(--t3);margin-top:6px;line-height:1.5}
+.g4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.g4 div{background:#f7f8fa;border-radius:12px;padding:10px 12px}
+.g4 .k{font-size:12px;color:var(--t3)}.g4 .v{font-size:19px;font-weight:700;margin-top:2px}
+.tb{width:100%;border-collapse:collapse;font-size:14px}
+.tb th{font-size:11px;color:var(--t3);font-weight:600;text-align:right;padding:6px 3px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb th:first-child{text-align:left}
+.tb td{padding:9px 3px;text-align:right;white-space:nowrap}
+.tb td:first-child{text-align:left;white-space:normal}
+.nm{font-weight:600;font-size:14px}.nm small{display:block;font-weight:400;font-size:11px;color:var(--t3)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.on .dot{background:#18a957}.offs .dot{background:#c4c8cf}.offs td{color:#a0a6ae}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px}
+.p-good{background:#e3f6e9;color:#0a7d2c}.p-mid{background:#fff4d6;color:#8a6100}.p-bad{background:#fde8e6;color:#c2352b}.p-none{background:#f0f2f5;color:#8a909b}
+.neg{color:var(--down)}
+.note{font-size:12px;color:var(--t3);line-height:1.6;padding:2px 4px 20px}
+
+</style></head><body>
+<div class="head"><div class="top"><span id="at">불러오는 중…</span><button onclick="loadAll(true)">새로고침</button></div>
+<div class="tabs"><button data-i="0" class="on">판매</button><button data-i="1">메타</button><button data-i="2">손익</button></div></div>
+<div id="pager"><section class="pg"><div class="wrap"><div id="app"></div></div></section><section class="pg"><div class="wrap"><div id="meta"><div class="card sub">메타 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap"><div id="profit"><div class="card sub">손익 불러오는 중…</div></div></div></section></div>
+<div class="tip" id="tip"></div>
 <script>
 var W=function(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
 var man=function(n){return n>=10000?(Math.round(n/1000)/10)+'만':W(n)};
@@ -58,7 +89,7 @@ function daySvg(d){var w=520,h=150,b=18,top=16,max=Math.max(1,Math.max.apply(nul
   if(i%2===(d.length-1)%2)s+='<text x="'+(X+cw/2)+'" y="'+(h-4)+'" text-anchor="middle">'+x.d+'</text>'});
  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+(h-b)+'" y2="'+(h-b)+'" stroke="#e6e8ec"/></svg>'}
 function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
- document.getElementById('at').textContent=r.at+' 기준 · 1분마다 자동';
+ AT[0]=r.at+' 기준 · 1분마다';showAt();
  var ago=r.lastAgo===null?'-':(r.lastAgo<60?r.lastAgo+'분 전':Math.floor(r.lastAgo/60)+'시간 '+(r.lastAgo%60)+'분 전');
  var rows='',prev='';r.recent.forEach(function(o){if(o.day!==prev){rows+='<tr class="sep"><td colspan="4">'+o.day+'</td></tr>';prev=o.day}
   rows+='<tr class="'+(o.good?'good':'')+(o.off?' off':'')+'"><td class="t">'+o.hm+'</td><td>'+o.item+'<div style="font-size:12px;color:var(--t3)">'+o.market+'</div></td><td class="a">'+W(o.amt)+'</td><td class="s">'+o.status+'</td></tr>'});
@@ -75,10 +106,66 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
  '<div class="card"><div class="lbl">주문 내역 <span style="font-size:12px;color:var(--t3)">· 노란 줄 = 저당밥솥·누룽지 2개 이상</span></div><table>'+rows+'</table></div>';
  tipOn(document.getElementById('hs'));tipOn(document.getElementById('ds'))}
 var API="https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec";
+var AT=['','',''],CUR=0,LAST=[0,0,0];
+var PROFIT={nrg:9700,jd:18500}; // 주문당 광고비 전 이익 기준(MK09 §3, 현재 가설)
 function key(){var k=(location.hash.match(/k=([0-9a-f]+)/)||[])[1];try{if(k)localStorage.setItem('nrgk',k);else k=localStorage.getItem('nrgk')}catch(e){}return k||''}
-function fail(m){document.getElementById('at').innerHTML='<span class="err">'+m+'</span>'}
-function load(){var k=key();if(!k){fail('주소를 확인해 주세요');return}
- fetch(API+'?format=json&k='+k,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){fail('불러오기 실패');return}
-  if(j.error){fail(j.error==='key'?'주소를 확인해 주세요':'불러오기 실패: '+j.error);return}render(t)}).catch(function(){fail('불러오기 실패 — 새로고침')})}
-load();setInterval(load,60000);
+function showAt(){document.getElementById('at').innerHTML=AT[CUR]||'불러오는 중…'}
+function fail(i,m){AT[i]='<span class="err">'+m+'</span>';showAt()}
+function get(part,i,cb){var k=key();if(!k){fail(i,'주소를 확인해 주세요');return}
+ fetch(API+'?format=json&k='+k+(part?'&part='+part:''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){fail(i,'불러오기 실패');return}
+  if(j.error){fail(i,j.error==='key'?'주소를 확인해 주세요':'불러오기 실패: '+j.error);return}LAST[i]=Date.now();cb(t,j)}).catch(function(){fail(i,'불러오기 실패 — 새로고침')})}
+function load(){get('',0,function(t){render(t)})}
+function loadMeta(){get('meta',1,function(t,j){renderMeta(j)})}
+function loadProfit(){get('profit',2,function(t,j){renderProfit(j)})}
+function loadAll(force){load();loadMeta();loadProfit()}
+
+/* ── 메타 ── */
+function won(n){return n==null?'-':W(n)+'원'}
+function pct(x){return x==null?'-':(Math.round(x*1000)/10)+'%'}
+function judge(s){var base=s.jd?PROFIT.jd:PROFIT.nrg,t=s.t;
+ if(!t.spend)return '<span class="pill p-none">-</span>';
+ if(!t.pur)return t.spend>=base?'<span class="pill p-bad">손해</span>':'<span class="pill p-none">대기</span>';
+ if(t.cpa<=base*0.7)return '<span class="pill p-good">좋음</span>';
+ if(t.cpa<=base)return '<span class="pill p-mid">보통</span>';
+ return '<span class="pill p-bad">손해</span>'}
+function cmpBox(lbl,a){return '<div><div class="k">'+lbl+'</div><div class="v">'+won(a.spend)+'</div><div class="k">구매 '+a.pur+' · 구매당 '+(a.cpa?W(a.cpa):'-')+' · 랜딩→구매 '+pct(a.lpr)+'</div></div>'}
+function renderMeta(m){var a=m.acc.today,c=m.cafe,left=c.profit==null?null:c.profit-a.spend;
+ AT[1]=m.at+' 기준 · 5분마다';showAt();
+ var rows=m.sets.map(function(s){var t=s.t;return '<tr class="'+(s.on?'on':'offs')+'"><td><div class="nm"><span class="dot"></span>'+s.name+'<small>'+s.camp+(s.budget?' · 일 '+W(s.budget):'')+'</small></div></td><td>'+W(t.spend)+'</td><td>'+t.pur+'</td><td>'+(t.cpa?W(t.cpa):'-')+'</td><td>'+judge(s)+'</td></tr>'}).join('');
+ var ad=function(x,bad){return '<tr><td><div class="nm">'+x.name+'<small>'+x.set+'</small></div></td><td>'+W(x.spend)+'</td><td>'+x.pur+'</td><td>'+(x.cpa?W(x.cpa):'-')+'</td></tr>'};
+ var html='<div class="card"><div class="lbl">오늘 남는 돈 (카페24 실제 주문 기준)</div>'+
+  '<div class="big '+(left==null?'':(left<0?'minus':'plus'))+'">'+(left==null?'계산 불가':(left<0?'−':'')+W(Math.abs(left))+'원')+'</div>'+
+  '<div class="sub">카페24 주문 '+c.orders+'건 광고비 전 이익 '+won(c.profit)+' − 메타 광고비 '+won(a.spend)+'<br>누룽지 '+won(c.nrgProfit-c.spendNrg)+' · 저당 '+won(c.jdProfit-c.spendJd)+'</div>'+
+  '<div class="g4"><div><div class="k">오늘 광고비</div><div class="v">'+won(a.spend)+'</div></div><div><div class="k">메타 구매</div><div class="v">'+a.pur+'건</div></div>'+
+  '<div><div class="k">구매당 광고비</div><div class="v">'+(a.cpa?W(a.cpa)+'원':'-')+'</div></div><div><div class="k">랜딩→구매율</div><div class="v">'+pct(a.lpr)+'</div></div></div></div>'+
+  '<div class="card"><div class="lbl">비교 (메타 기준)</div><div class="cmp">'+cmpBox('어제',m.acc.yesterday)+cmpBox('최근 7일',m.acc.last_7d)+'</div></div>'+
+  '<div class="card"><div class="lbl">세트별 오늘</div><table class="tb"><tr><th>세트</th><th>지출</th><th>구매</th><th>구매당</th><th>판정</th></tr>'+rows+'</table></div>'+
+  (m.topAds.length?'<div class="card"><div class="lbl">오늘 팔고 있는 소재</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.topAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
+  (m.idleAds.length?'<div class="card"><div class="lbl">지출만 나간 소재 (5천원 이상 · 구매 0)</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.idleAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
+  '<div class="note">메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
+ document.getElementById('meta').innerHTML=html}
+
+/* ── 손익 ── */
+function num(s){return Number(String(s).replace(/[,\s]/g,'').replace(/^\((.*)\)$/,'-$1'))||0}
+function cell(s){var n=num(s);return '<span class="'+(n<0?'neg':'')+'">'+s+'</span>'}
+function renderProfit(p){AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
+ var box=function(r){return '<div class="card"><div class="lbl">'+r[0]+' 남은 돈</div><div class="big '+(num(r[5])<0?'minus':'plus')+'">'+r[5]+'원</div>'+
+  '<div class="sub">매출 '+r[2]+' · 광고비 전 이익 '+r[3]+' − 메타 광고비 '+r[4]+'<br>주문 '+r[1]+'건 · 주문당 광고비 '+r[6]+' / 주문당 이익 '+r[7]+' · 2개 이상 '+r[9]+'</div>'+
+  '<div class="g4"><div><div class="k">누룽지 남은 돈</div><div class="v">'+cell(r[12])+'</div></div><div><div class="k">저당 남은 돈</div><div class="v">'+cell(r[15])+'</div></div></div></div>'};
+ var rows=p.rows.slice().map(function(r,i){return '<tr><td>'+r[0].slice(5).replace('-','/')+(i===0?' <small style="color:var(--t3)">진행 중</small>':'')+'</td><td>'+r[1]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+cell(r[5])+'</td></tr>'}).join('');
+ document.getElementById('profit').innerHTML=box(p.sum[0])+box(p.sum[1])+box(p.sum[2])+
+  '<div class="card"><div class="lbl">날짜별</div><table class="tb"><tr><th>날짜</th><th>주문</th><th>이익</th><th>광고비</th><th>남은 돈</th></tr>'+rows+'</table></div>'+
+  '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 메타 광고비. 오늘 줄과 「이번 달」은 아침 8:30 숫자라 진행 중입니다(오늘 실시간은 메타 탭 맨 위). 리뷰 포인트·카페24 고정비는 빠져 있습니다.</div>'}
+
+/* ── 탭 ── */
+var pager=document.getElementById('pager'),tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+function setTab(i,scroll){CUR=i;tabs.forEach(function(b,k){b.classList.toggle('on',k===i)});showAt();
+ if(scroll)pager.scrollTo({left:i*pager.clientWidth,behavior:'smooth'});
+ try{localStorage.setItem('nrgtab',i)}catch(e){}
+ if(i===1&&Date.now()-LAST[1]>300000)loadMeta();if(i===2&&Date.now()-LAST[2]>600000)loadProfit()}
+tabs.forEach(function(b){b.onclick=function(){setTab(+b.getAttribute('data-i'),true)}});
+var st;pager.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){var i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==CUR)setTab(i,false)},80)});
+var t0=0;try{t0=+localStorage.getItem('nrgtab')||0}catch(e){}
+loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
+setInterval(load,60000);setInterval(loadMeta,300000);setInterval(loadProfit,600000);
 </script></body></html>
