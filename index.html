@@ -145,17 +145,53 @@ function renderMeta(m){var a=m.acc.today,c=m.cafe,left=c.profit==null?null:c.pro
   '<div class="note">메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
  document.getElementById('meta').innerHTML=html}
 
-/* ── 손익 ── */
-function num(s){return Number(String(s).replace(/[,\s]/g,'').replace(/^\((.*)\)$/,'-$1'))||0}
-function cell(s){var n=num(s);return '<span class="'+(n<0?'neg':'')+'">'+s+'</span>'}
+/* ── 손익 (12/01 v2: 한눈에 보는 구성 — 숫자 카드 · 월 목표 · 일별 막대 · 제품 · 유입 · 경고) ── */
+var GOAL=10000000; // 월 이익 목표(2027-01 말까지, 이사님 기준 · 현재 가설)
+function num(s){var t=String(s==null?'':s).replace(/[,\s원]/g,'');if(t==='-'||t==='')return 0;var neg=/^\(.*\)$/.test(t)||/^[−-]/.test(t);t=t.replace(/[()−-]/g,'');var n=parseFloat(t)||0;if(/%$/.test(String(s)))n=n/100;return neg?-n:n}
+function sw(n){return (n<0?'−':'+')+W(Math.abs(n))}
+function sman(n){var a=Math.abs(n);return (n<0?'−':'+')+(a>=10000?(Math.round(a/1000)/10)+'만':W(a))}
+function pnlSvg(d){var w=520,h=170,b=18,top=18,mx=1,mn=0;d.forEach(function(x){mx=Math.max(mx,x.v);mn=Math.min(mn,x.v)});
+ var span=mx-mn||1,zero=top+(h-b-top)*mx/span,cw=w/d.length,s='';
+ d.forEach(function(x,i){var X=i*cw,bh=(h-b-top)*Math.abs(x.v)/span,y=x.v>=0?zero-bh:zero;
+  s+='<g data-tip="'+x.d+' · 남은 돈 '+sw(x.v)+'<br>주문 '+x.n+' · 매출 '+W(x.s)+'<br>이익 '+W(x.p)+' − 광고비 '+W(x.a)+(x.two?'<br>2개 이상 '+Math.round(x.two*100)+'%':'')+'"><rect x="'+X+'" y="0" width="'+cw+'" height="'+h+'" fill="transparent"/>';
+  if(bh)s+='<rect x="'+(X+4)+'" y="'+y+'" width="'+(cw-8)+'" height="'+bh+'" rx="3" fill="'+(x.v<0?'#e34948':'#1baf7a')+'"/>';
+  s+='</g>';if(i%2===(d.length-1)%2)s+='<text x="'+(X+cw/2)+'" y="'+(h-4)+'" text-anchor="middle">'+x.d+'</text>'});
+ return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+zero+'" y2="'+zero+'" stroke="#c8ccd3"/></svg>'}
+function prodBox(name,profit,ad,left,extra){var bad=left<0;
+ return '<div style="background:#f7f8fa;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:15px">'+name+'</span><span class="pill '+(bad?'p-bad':'p-good')+'">'+(bad?'손해':'남음')+'</span></div>'+
+ '<div style="font-size:24px;font-weight:800;margin:6px 0 2px" class="'+(bad?'neg':'')+'">'+sw(left)+'</div><div class="k" style="font-size:12px;color:var(--t3)">이익 '+man(profit)+' · 광고비 '+man(ad)+(extra||'')+'</div></div>'}
 function renderProfit(p){AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
- var box=function(r){return '<div class="card"><div class="lbl">'+r[0]+' 남은 돈</div><div class="big '+(num(r[5])<0?'minus':'plus')+'">'+r[5]+'원</div>'+
-  '<div class="sub">매출 '+r[2]+' · 광고비 전 이익 '+r[3]+' − 메타 광고비 '+r[4]+'<br>주문 '+r[1]+'건 · 주문당 광고비 '+r[6]+' / 주문당 이익 '+r[7]+' · 2개 이상 '+r[9]+'</div>'+
-  '<div class="g4"><div><div class="k">누룽지 남은 돈</div><div class="v">'+cell(r[12])+'</div></div><div><div class="k">저당 남은 돈</div><div class="v">'+cell(r[15])+'</div></div></div></div>'};
- var rows=p.rows.slice().map(function(r,i){return '<tr><td>'+r[0].slice(5).replace('-','/')+(i===0?' <small style="color:var(--t3)">진행 중</small>':'')+'</td><td>'+r[1]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+cell(r[5])+'</td></tr>'}).join('');
- document.getElementById('profit').innerHTML=box(p.sum[0])+box(p.sum[1])+box(p.sum[2])+
-  '<div class="card"><div class="lbl">날짜별</div><table class="tb"><tr><th>날짜</th><th>주문</th><th>이익</th><th>광고비</th><th>남은 돈</th></tr>'+rows+'</table></div>'+
-  '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 메타 광고비. 오늘 줄과 「이번 달」은 아침 8:30 숫자라 진행 중입니다(오늘 실시간은 메타 탭 맨 위). 리뷰 포인트·카페24 고정비는 빠져 있습니다.</div>'}
+ var y=p.sum[0],wk=p.sum[1],mo=p.sum[2],N=function(r,i){return num(r[i])};
+ var today=new Date(),td=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
+ var days=p.rows.filter(function(r){return String(r[0]).slice(0,10)!==td}).slice(0,14).reverse().map(function(r){return {d:String(r[0]).slice(5,10).replace('-','/'),n:N(r,1),s:N(r,2),p:N(r,3),a:N(r,4),v:N(r,5),two:N(r,9)}});
+ var perOrder=N(wk,7)-N(wk,6),runMonth=N(wk,5)/7*30,goalPct=Math.max(0,Math.min(100,runMonth/GOAL*100));
+ /* 경고·인사이트 자동 문장 */
+ var msg=[],nl=N(wk,12),jl=N(wk,15);
+ if(jl<0)msg.push(['bad','저당밥솥이 7일 동안 '+sman(jl).replace('−','')+'원 손해'+(nl>0?' — 누룽지가 번 돈의 '+Math.round(-jl/nl*100)+'%를 까먹음':'')]);
+ if(nl<0)msg.push(['bad','누룽지가 7일 동안 '+sman(nl).replace('−','')+'원 손해']);
+ if(N(y,5)<0)msg.push(['bad','어제는 '+sman(N(y,5)).replace('−','')+'원 손해 — 주문당 광고비 '+W(N(y,6))+' > 주문당 이익 '+W(N(y,7))]);
+ if(perOrder<0)msg.push(['bad','7일 평균 주문 1건 팔 때마다 '+W(-perOrder)+'원씩 손해']);
+ var best=days.slice().sort(function(a,b){return b.v-a.v})[0];
+ if(best&&best.v>0)msg.push(['good','가장 많이 남은 날 '+best.d+' '+sman(best.v)+'원 · 그날 2개 이상 '+Math.round(best.two*100)+'% (7일 평균 '+Math.round(N(wk,9)*100)+'%)']);
+ var tot=Math.max(1,N(wk,16)+N(wk,17)+N(wk,18)),pa=N(wk,16)/tot*100,pc=N(wk,17)/tot*100,pu=N(wk,18)/tot*100;
+ var html=
+ '<div class="card"><div class="lbl">어제 남은 돈</div><div class="big '+(N(y,5)<0?'minus':'plus')+'">'+sw(N(y,5))+'원</div>'+
+ '<div class="sub">주문 '+W(N(y,1))+'건 · 이익 '+W(N(y,3))+' − 메타 광고비 '+W(N(y,4))+'</div>'+
+ '<div class="row3" style="margin-top:12px"><div class="mini"><div class="k">7일 남은 돈</div><div class="v '+(N(wk,5)<0?'neg':'')+'">'+sman(N(wk,5))+'</div><div class="k">주문 '+W(N(wk,1))+'건</div></div>'+
+ '<div class="mini'+(perOrder<0?' warn':'')+'"><div class="k">주문 1건당 남는 돈</div><div class="v">'+sw(perOrder)+'</div><div class="k">이익 '+W(N(wk,7))+' − 광고비 '+W(N(wk,6))+'</div></div>'+
+ '<div class="mini"><div class="k">2개 이상 비중</div><div class="v">'+Math.round(N(wk,9)*100)+'%</div><div class="k">7일 · '+W(N(wk,8))+'건</div></div></div></div>'+
+ '<div class="card"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px"><span style="color:var(--t2)">월 이익 목표 1,000만 대비</span><span style="font-weight:700">'+sman(runMonth)+' · '+Math.round(goalPct)+'%</span></div>'+
+ '<div style="height:10px;background:#eef0f3;border-radius:5px;overflow:hidden"><div style="width:'+goalPct+'%;height:100%;background:var(--s1)"></div></div>'+
+ '<div class="sub">최근 7일 속도로 한 달 환산 · 이번 달 누적 '+sman(N(mo,5))+'원(아침 8:30 기준)</div></div>'+
+ (msg.length?'<div class="card">'+msg.map(function(m){return '<div style="font-size:14px;line-height:1.6;padding:3px 0"><span style="color:'+(m[0]==='bad'?'var(--down)':'var(--up)')+';font-weight:700">'+(m[0]==='bad'?'⚠ ':'▲ ')+'</span>'+m[1]+'</div>'}).join('')+'</div>':'')+
+ '<div class="card"><div class="lbl">일별 남은 돈 <span style="font-size:12px;color:var(--t3)">· 막대를 누르면 매출·광고비 · 오늘은 빼고</span></div><div id="pnl">'+pnlSvg(days)+'</div></div>'+
+ '<div class="card"><div class="lbl">제품별 (최근 7일)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+  prodBox('누룽지 메이커',N(wk,10),N(wk,11),nl,'')+prodBox('저당밥솥',N(wk,13),N(wk,14),jl,'')+'</div></div>'+
+ '<div class="card"><div class="lbl">어디서 팔렸나 (최근 7일 · 광고비 전 이익)</div>'+
+  '<div style="display:flex;height:12px;border-radius:5px;overflow:hidden;gap:2px;margin:4px 0 10px"><div style="width:'+pa+'%;background:var(--s1)"></div><div style="width:'+pc+'%;background:#1baf7a"></div><div style="width:'+pu+'%;background:#c4c8cf"></div></div>'+
+  '<div style="font-size:13px;color:var(--t2);line-height:1.8"><div><span class="dot" style="background:var(--s1)"></span>광고 '+W(N(wk,19))+'건 · '+man(N(wk,16))+'원</div><div><span class="dot" style="background:#1baf7a"></span>콘텐츠(DM·링크) '+W(N(wk,20))+'건 · '+man(N(wk,17))+'원</div><div><span class="dot" style="background:#c4c8cf"></span>UTM 없음 '+W(N(wk,21))+'건 · '+man(N(wk,18))+'원</div></div></div>'+
+ '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 메타 광고비(VAT 제외). 숫자는 매일 아침 8:30 시트 기준이고, 오늘 실시간은 메타 탭 맨 위. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다. 카페24는 광고를 한 번 누른 사람의 재방문 주문도 광고로 묶는 것으로 보여 「UTM 없음」은 거의 0입니다.</div>';
+ document.getElementById('profit').innerHTML=html;tipOn(document.getElementById('pnl'))}
 
 /* ── 탭 ── */
 var pager=document.getElementById('pager'),tabs=[].slice.call(document.querySelectorAll('.tabs button'));
