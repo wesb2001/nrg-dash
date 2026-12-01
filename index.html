@@ -162,6 +162,8 @@ function prodBox(name,profit,ad,left,extra){var bad=left<0;
  '<div style="font-size:24px;font-weight:800;margin:6px 0 2px" class="'+(bad?'neg':'')+'">'+sw(left)+'</div><div class="k" style="font-size:12px;color:var(--t3)">이익 '+man(profit)+' · 광고비 '+man(ad)+(extra||'')+'</div></div>'}
 function renderProfit(p){AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
  var y=p.sum[0],wk=p.sum[1],mo=p.sum[2],N=function(r,i){return num(r[i])};
+ var ads=function(r){var g=N(r,23),t=N(r,24);return (g||t)?' <span style="color:var(--t3)">(메타 '+W(N(r,22))+(g?' · 유튜브 '+W(g):'')+(t?' · 틱톡 '+W(t):'')+')</span>':''};
+ var adSub=function(r){var g=N(r,25),t=N(r,26);return (g||t)?' <span style="color:var(--t3)">(유튜브 '+W(g)+' · 틱톡 '+W(t)+')</span>':''};
  var today=new Date(),td=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
  var days=p.rows.filter(function(r){return String(r[0]).slice(0,10)!==td}).slice(0,14).reverse().map(function(r){return {d:String(r[0]).slice(5,10).replace('-','/'),n:N(r,1),s:N(r,2),p:N(r,3),a:N(r,4),v:N(r,5),two:N(r,9)}});
  var perOrder=N(wk,7)-N(wk,6),runMonth=N(wk,5)/7*30,goalPct=Math.max(0,Math.min(100,runMonth/GOAL*100));
@@ -176,7 +178,7 @@ function renderProfit(p){AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
  var tot=Math.max(1,N(wk,16)+N(wk,17)+N(wk,18)),pa=N(wk,16)/tot*100,pc=N(wk,17)/tot*100,pu=N(wk,18)/tot*100;
  var html=
  '<div class="card"><div class="lbl">어제 남은 돈</div><div class="big '+(N(y,5)<0?'minus':'plus')+'">'+sw(N(y,5))+'원</div>'+
- '<div class="sub">주문 '+W(N(y,1))+'건 · 이익 '+W(N(y,3))+' − 메타 광고비 '+W(N(y,4))+'</div>'+
+ '<div class="sub">주문 '+W(N(y,1))+'건 · 이익 '+W(N(y,3))+' − 광고비 '+W(N(y,4))+ads(y)+'</div>'+
  '<div class="row3" style="margin-top:12px"><div class="mini"><div class="k">7일 남은 돈</div><div class="v '+(N(wk,5)<0?'neg':'')+'">'+sman(N(wk,5))+'</div><div class="k">주문 '+W(N(wk,1))+'건</div></div>'+
  '<div class="mini'+(perOrder<0?' warn':'')+'"><div class="k">주문 1건당 남는 돈</div><div class="v">'+sw(perOrder)+'</div><div class="k">이익 '+W(N(wk,7))+' − 광고비 '+W(N(wk,6))+'</div></div>'+
  '<div class="mini"><div class="k">2개 이상 비중</div><div class="v">'+Math.round(N(wk,9)*100)+'%</div><div class="k">7일 · '+W(N(wk,8))+'건</div></div></div></div>'+
@@ -189,8 +191,8 @@ function renderProfit(p){AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
   prodBox('누룽지 메이커',N(wk,10),N(wk,11),nl,'')+prodBox('저당밥솥',N(wk,13),N(wk,14),jl,'')+'</div></div>'+
  '<div class="card"><div class="lbl">어디서 팔렸나 (최근 7일 · 광고비 전 이익)</div>'+
   '<div style="display:flex;height:12px;border-radius:5px;overflow:hidden;gap:2px;margin:4px 0 10px"><div style="width:'+pa+'%;background:var(--s1)"></div><div style="width:'+pc+'%;background:#1baf7a"></div><div style="width:'+pu+'%;background:#c4c8cf"></div></div>'+
-  '<div style="font-size:13px;color:var(--t2);line-height:1.8"><div><span class="dot" style="background:var(--s1)"></span>광고 '+W(N(wk,19))+'건 · '+man(N(wk,16))+'원</div><div><span class="dot" style="background:#1baf7a"></span>콘텐츠(DM·링크) '+W(N(wk,20))+'건 · '+man(N(wk,17))+'원</div><div><span class="dot" style="background:#c4c8cf"></span>UTM 없음 '+W(N(wk,21))+'건 · '+man(N(wk,18))+'원</div></div></div>'+
- '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 메타 광고비(VAT 제외). 숫자는 매일 아침 8:30 시트 기준이고, 오늘 실시간은 메타 탭 맨 위. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다. 카페24는 광고를 한 번 누른 사람의 재방문 주문도 광고로 묶는 것으로 보여(근거 약함) 「광고」가 실제보다 크게, 「UTM 없음」은 작게 나옵니다.</div>';
+  '<div style="font-size:13px;color:var(--t2);line-height:1.8"><div><span class="dot" style="background:var(--s1)"></span>광고 '+W(N(wk,19))+'건 · '+man(N(wk,16))+'원'+adSub(wk)+'</div><div><span class="dot" style="background:#1baf7a"></span>콘텐츠(DM·링크) '+W(N(wk,20))+'건 · '+man(N(wk,17))+'원</div><div><span class="dot" style="background:#c4c8cf"></span>UTM 없음 '+W(N(wk,21))+'건 · '+man(N(wk,18))+'원</div></div></div>'+
+ '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 광고비(메타·유튜브·틱톡, VAT 제외 — 유튜브·틱톡은 12/1 자동 수집 연결부터). 숫자는 매일 아침 8:30 시트 기준이고, 오늘 실시간은 메타 탭 맨 위. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다. 카페24는 광고를 한 번 누른 사람의 재방문 주문도 광고로 묶는 것으로 보여(근거 약함) 「광고」가 실제보다 크게, 「UTM 없음」은 작게 나옵니다.</div>';
  document.getElementById('profit').innerHTML=html;tipOn(document.getElementById('pnl'))}
 
 /* ── 탭 ── */
