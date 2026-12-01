@@ -129,14 +129,14 @@ function judge(s){var base=s.jd?PROFIT.jd:PROFIT.nrg,t=s.t;
  if(t.cpa<=base)return '<span class="pill p-mid">보통</span>';
  return '<span class="pill p-bad">손해</span>'}
 function cmpBox(lbl,a){return '<div><div class="k">'+lbl+'</div><div class="v">'+won(a.spend)+'</div><div class="k">구매 '+a.pur+' · 구매당 '+(a.cpa?W(a.cpa):'-')+' · 랜딩→구매 '+pct(a.lpr)+'</div></div>'}
-function renderMeta(m){var a=m.acc.today,c=m.cafe,left=c.profit==null?null:c.profit-a.spend;
+function renderMeta(m){var a=m.acc.today,c=m.cafe,oth=c.other||0,left=c.profit==null?null:c.profit-a.spend-oth;
  AT[1]=m.at+' 기준 · 5분마다';showAt();
  var rows=m.sets.map(function(s){var t=s.t;return '<tr class="'+(s.on?'on':'offs')+'"><td><div class="nm"><span class="dot"></span>'+s.name+'<small>'+s.camp+(s.budget?' · 일 '+W(s.budget):'')+'</small></div></td><td>'+W(t.spend)+'</td><td>'+t.pur+'</td><td>'+(t.cpa?W(t.cpa):'-')+'</td><td>'+judge(s)+'</td></tr>'}).join('');
  var ad=function(x,bad){return '<tr><td><div class="nm">'+x.name+'<small>'+x.set+'</small></div></td><td>'+W(x.spend)+'</td><td>'+x.pur+'</td><td>'+(x.cpa?W(x.cpa):'-')+'</td></tr>'};
  var html='<div class="card"><div class="lbl">오늘 남는 돈 (카페24 실제 주문 기준)</div>'+
   '<div class="big '+(left==null?'':(left<0?'minus':'plus'))+'">'+(left==null?'계산 불가':(left<0?'−':'')+W(Math.abs(left))+'원')+'</div>'+
-  '<div class="sub">카페24 주문 '+c.orders+'건 광고비 전 이익 '+won(c.profit)+' − 메타 광고비 '+won(a.spend)+'<br>누룽지 '+won(c.nrgProfit-c.spendNrg)+' · 저당 '+won(c.jdProfit-c.spendJd)+'</div>'+
-  '<div class="g4"><div><div class="k">오늘 광고비</div><div class="v">'+won(a.spend)+'</div></div><div><div class="k">메타 구매</div><div class="v">'+a.pur+'건</div></div>'+
+  '<div class="sub">카페24 주문 '+c.orders+'건 광고비 전 이익 '+won(c.profit)+' − 메타 광고비 '+won(a.spend)+(oth?' − 유튜브·틱톡 '+won(oth):'')+'<br>누룽지 '+won(c.nrgProfit-c.spendNrg)+' · 저당 '+won(c.jdProfit-c.spendJd)+'</div>'+
+  '<div class="g4"><div><div class="k">오늘 메타 광고비</div><div class="v">'+won(a.spend)+'</div></div><div><div class="k">메타 구매</div><div class="v">'+a.pur+'건</div></div>'+
   '<div><div class="k">구매당 광고비</div><div class="v">'+(a.cpa?W(a.cpa)+'원':'-')+'</div></div><div><div class="k">랜딩→구매율</div><div class="v">'+pct(a.lpr)+'</div></div></div></div>'+
   '<div class="card"><div class="lbl">비교 (메타 기준)</div><div class="cmp">'+cmpBox('어제',m.acc.yesterday)+cmpBox('최근 7일',m.acc.last_7d)+'</div></div>'+
   '<div class="card"><div class="lbl">세트별 오늘</div><table class="tb"><tr><th>세트</th><th>지출</th><th>구매</th><th>구매당</th><th>판정</th></tr>'+rows+'</table></div>'+
