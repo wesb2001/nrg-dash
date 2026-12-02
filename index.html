@@ -63,8 +63,8 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 
 </style></head><body>
 <div class="head"><div class="top"><span id="at">불러오는 중…</span><button onclick="loadAll(true)">새로고침</button></div>
-<div class="tabs"><button data-i="0" class="on">판매</button><button data-i="1">메타</button><button data-i="2">손익</button></div></div>
-<div id="pager"><section class="pg"><div class="wrap"><div id="app"></div></div></section><section class="pg"><div class="wrap"><div id="meta"><div class="card sub">메타 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap"><div id="profit"><div class="card sub">손익 불러오는 중…</div></div></div></section></div>
+<div class="tabs"><button data-i="0" class="on">판매</button><button data-i="1">광고</button><button data-i="2">손익</button></div></div>
+<div id="pager"><section class="pg"><div class="wrap"><div id="app"></div></div></section><section class="pg"><div class="wrap"><div id="meta"><div class="card sub">광고 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap"><div id="profit"><div class="card sub">손익 불러오는 중…</div></div></div></section></div>
 <div class="tip" id="tip"></div>
 <script>
 var W=function(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
@@ -129,20 +129,34 @@ function judge(s){var base=s.jd?PROFIT.jd:PROFIT.nrg,t=s.t;
  if(t.cpa<=base)return '<span class="pill p-mid">보통</span>';
  return '<span class="pill p-bad">손해</span>'}
 function cmpBox(lbl,a){return '<div><div class="k">'+lbl+'</div><div class="v">'+won(a.spend)+'</div><div class="k">구매 '+a.pur+' · 구매당 '+(a.cpa?W(a.cpa):'-')+' · 랜딩→구매 '+pct(a.lpr)+'</div></div>'}
-function renderMeta(m){var a=m.acc.today,c=m.cafe,oth=c.other||0,left=c.profit==null?null:c.profit-a.spend-oth;
+/* 채널별 오늘 (12/02 v0.5) — 구매·이익 = 카페24 실제 주문(UTM), 지출 = 메타 API · 구글 매시간 · 틱톡은 API 승인 전이라 오늘은 일 예산 비례 추정 */
+function chCard(m){var ch=m.ch,cs=m.chSpend,a=m.acc.today;if(!ch||!cs)return '';
+ var row=function(nm,sub,sp,x,est){var left=x.p-sp,cpa=x.n?Math.round(sp/x.n):null;
+  return '<tr><td><div class="nm">'+nm+'<small>'+sub+'</small></div></td><td>'+(sp?W(sp)+(est?'*':''):'-')+'</td><td>'+x.n+'</td><td>'+(cpa?W(cpa):'-')+'</td><td class="'+(left<0?'neg':'')+'">'+(sp?sw(Math.round(left)):'+'+W(Math.round(x.p)))+'</td></tr>'};
+ var oth={n:ch.content.n+ch.none.n,p:ch.content.p+ch.none.p};
+ var tot={n:ch.meta.n+ch.youtube.n+ch.tiktok.n+oth.n,p:ch.meta.p+ch.youtube.p+ch.tiktok.p+oth.p},tsp=a.spend+cs.youtube.spend+cs.tiktok.spend;
+ return '<div class="card"><div class="lbl">채널별 오늘 (카페24 실제 주문 기준)</div><table class="tb"><tr><th>채널</th><th>지출</th><th>구매</th><th>구매당</th><th>남는 돈</th></tr>'+
+  row('메타','메타 집계 구매 '+a.pur+'건',a.spend,ch.meta)+
+  row('유튜브','클릭 '+W(cs.youtube.clicks)+' · 구글 집계 구매 '+cs.youtube.conv+'건(실주문 업로드는 하루 뒤)',cs.youtube.spend,ch.youtube)+
+  row('틱톡',cs.tiktok.est?'지출 = 일 3만 × 지난 시간 추정(API 승인 전)':'클릭 '+W(cs.tiktok.clicks)+' · 틱톡 집계 구매 '+cs.tiktok.conv+'건',cs.tiktok.spend,ch.tiktok,cs.tiktok.est)+
+  row('광고 외','콘텐츠 '+ch.content.n+' · UTM 없음 '+ch.none.n,0,oth)+
+  '<tr><td><div class="nm"><b>합계</b></div></td><td><b>'+W(tsp)+'</b></td><td><b>'+tot.n+'</b></td><td>'+(tot.n?W(Math.round(tsp/tot.n)):'-')+'</td><td class="'+(tot.p-tsp<0?'neg':'')+'"><b>'+sw(Math.round(tot.p-tsp))+'</b></td></tr></table>'+
+  (m.inflowOk?'':'<div class="sub" style="margin-top:6px">⚠ 카페24 유입(UTM) 집계를 못 불러와 채널 구분이 비어 있을 수 있습니다</div>')+'</div>'}
+function renderMeta(m){var a=m.acc.today,c=m.cafe,cs=m.chSpend,oth=c.other||0,left=c.profit==null?null:c.profit-a.spend-oth;
  AT[1]=m.at+' 기준 · 5분마다';showAt();
  var rows=m.sets.map(function(s){var t=s.t;return '<tr class="'+(s.on?'on':'offs')+'"><td><div class="nm"><span class="dot"></span>'+s.name+'<small>'+s.camp+(s.budget?' · 일 '+W(s.budget):'')+'</small></div></td><td>'+W(t.spend)+'</td><td>'+t.pur+'</td><td>'+(t.cpa?W(t.cpa):'-')+'</td><td>'+judge(s)+'</td></tr>'}).join('');
  var ad=function(x,bad){return '<tr><td><div class="nm">'+x.name+'<small>'+x.set+'</small></div></td><td>'+W(x.spend)+'</td><td>'+x.pur+'</td><td>'+(x.cpa?W(x.cpa):'-')+'</td></tr>'};
  var html='<div class="card"><div class="lbl">오늘 남는 돈 (카페24 실제 주문 기준)</div>'+
   '<div class="big '+(left==null?'':(left<0?'minus':'plus'))+'">'+(left==null?'계산 불가':(left<0?'−':'')+W(Math.abs(left))+'원')+'</div>'+
-  '<div class="sub">카페24 주문 '+c.orders+'건 광고비 전 이익 '+won(c.profit)+' − 메타 광고비 '+won(a.spend)+(oth?' − 유튜브·틱톡 '+won(oth):'')+'<br>누룽지 '+won(c.nrgProfit-c.spendNrg)+' · 저당 '+won(c.jdProfit-c.spendJd)+'</div>'+
-  '<div class="g4"><div><div class="k">오늘 메타 광고비</div><div class="v">'+won(a.spend)+'</div></div><div><div class="k">메타 구매</div><div class="v">'+a.pur+'건</div></div>'+
+  '<div class="sub">카페24 주문 '+c.orders+'건 광고비 전 이익 '+won(c.profit)+' − 메타 '+won(a.spend)+(cs?' − 유튜브 '+won(cs.youtube.spend)+' − 틱톡 '+won(cs.tiktok.spend)+(cs.tiktok.est?'(추정)':''):(oth?' − 유튜브·틱톡 '+won(oth):''))+'<br>누룽지 '+won(c.nrgProfit-c.spendNrg)+' · 저당 '+won(c.jdProfit-c.spendJd)+'</div></div>'+
+  chCard(m)+
+  '<div class="card"><div class="lbl">메타 오늘</div><div class="g4"><div><div class="k">오늘 메타 광고비</div><div class="v">'+won(a.spend)+'</div></div><div><div class="k">메타 구매</div><div class="v">'+a.pur+'건</div></div>'+
   '<div><div class="k">구매당 광고비</div><div class="v">'+(a.cpa?W(a.cpa)+'원':'-')+'</div></div><div><div class="k">랜딩→구매율</div><div class="v">'+pct(a.lpr)+'</div></div></div></div>'+
   '<div class="card"><div class="lbl">비교 (메타 기준)</div><div class="cmp">'+cmpBox('어제',m.acc.yesterday)+cmpBox('최근 7일',m.acc.last_7d)+'</div></div>'+
   '<div class="card"><div class="lbl">세트별 오늘</div><table class="tb"><tr><th>세트</th><th>지출</th><th>구매</th><th>구매당</th><th>판정</th></tr>'+rows+'</table></div>'+
   (m.topAds.length?'<div class="card"><div class="lbl">오늘 팔고 있는 소재</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.topAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
   (m.idleAds.length?'<div class="card"><div class="lbl">지출만 나간 소재 (5천원 이상 · 구매 0)</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.idleAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
-  '<div class="note">메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
+  '<div class="note">채널별 구매·남는 돈 = 카페24 실제 주문을 유입 UTM(youtube·tiktok·그 외 광고 = 메타)으로 나눈 값, 남는 돈 = 그 주문의 광고비 전 이익 − 그 채널 광고비. 유튜브 지출은 구글 매시간 수집(최대 1시간 늦음), 틱톡 지출 *는 API 승인 전이라 일 예산 비례 추정(다음 날 실제값으로 바뀜). 메타 지출에는 저당 세트도 들어 있음. 광고를 보고 나중에 검색해서 산 주문은 UTM이 없어 「광고 외」로 잡힙니다. 메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
  document.getElementById('meta').innerHTML=html}
 
 /* ── 손익 (12/01 v2: 한눈에 보는 구성 — 숫자 카드 · 월 목표 · 일별 막대 · 제품 · 유입 · 경고) ── */
