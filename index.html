@@ -206,7 +206,7 @@ function renderProfit(p){AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
  '<div class="card"><div class="lbl">어디서 팔렸나 (최근 7일 · 광고비 전 이익)</div>'+
   '<div style="display:flex;height:12px;border-radius:5px;overflow:hidden;gap:2px;margin:4px 0 10px"><div style="width:'+pa+'%;background:var(--s1)"></div><div style="width:'+pc+'%;background:#1baf7a"></div><div style="width:'+pu+'%;background:#c4c8cf"></div></div>'+
   '<div style="font-size:13px;color:var(--t2);line-height:1.8"><div><span class="dot" style="background:var(--s1)"></span>광고 '+W(N(wk,19))+'건 · '+man(N(wk,16))+'원'+adSub(wk)+'</div><div><span class="dot" style="background:#1baf7a"></span>콘텐츠(DM·링크) '+W(N(wk,20))+'건 · '+man(N(wk,17))+'원</div><div><span class="dot" style="background:#c4c8cf"></span>UTM 없음 '+W(N(wk,21))+'건 · '+man(N(wk,18))+'원</div></div></div>'+
- '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 광고비(메타·유튜브·틱톡, VAT 제외 — 유튜브·틱톡은 12/1 자동 수집 연결부터). 숫자는 매일 아침 8:30 시트 기준이고, 오늘 실시간은 메타 탭 맨 위. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다. 카페24는 광고를 한 번 누른 사람의 재방문 주문도 광고로 묶는 것으로 보여(근거 약함) 「광고」가 실제보다 크게, 「UTM 없음」은 작게 나옵니다.</div>';
+ '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 광고비(메타·유튜브·틱톡, VAT 제외 — 유튜브·틱톡은 12/1 자동 수집 연결부터). 숫자는 매일 아침 8:30 시트 기준이고, 오늘 실시간은 광고 탭 맨 위. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다. 카페24는 광고를 한 번 누른 사람의 재방문 주문도 광고로 묶는 것으로 보여(근거 약함) 「광고」가 실제보다 크게, 「UTM 없음」은 작게 나옵니다.</div>';
  document.getElementById('profit').innerHTML=html;tipOn(document.getElementById('pnl'))}
 
 /* ── 탭 ── */
