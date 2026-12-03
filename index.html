@@ -152,6 +152,30 @@ function chCard(m){var ch=m.ch,cs=m.chSpend,a=m.acc.today;if(!ch||!cs)return '';
   row('광고 외','콘텐츠 '+ch.content.n+' · UTM 없음 '+ch.none.n,0,oth)+
   '<tr><td><div class="nm"><b>합계</b></div></td><td><b>'+W(tsp)+'</b></td><td><b>'+tot.n+'</b></td><td>'+(tot.n?W(Math.round(tsp/tot.n)):'-')+'</td><td class="'+(tot.p-tsp<0?'neg':'')+'"><b>'+sw(Math.round(tot.p-tsp))+'</b></td></tr></table>'+
   (m.inflowOk?'':'<div class="sub" style="margin-top:6px">⚠ 카페24 유입(UTM) 집계를 못 불러와 채널 구분이 비어 있을 수 있습니다</div>')+'</div>'}
+/* 유튜브·틱톡 오늘 (12/03, 이사님 「메타 오늘처럼 틱톡하고 유튜브도 자세히」)
+   오늘 = 광고 탭 데이터(카페24 실제 주문 UTM · 유튜브 지출 매시간 · 틱톡 지출 추정) / 어제·7일 = 손익 탭 시트 일손익 X~AA열(아침 8:30) */
+var MJ=null,PJ=null;
+function cpaPill(sp,n){if(!sp)return '<span class="pill p-none">-</span>';
+ if(!n)return sp>=9600?'<span class="pill p-bad">손해</span>':'<span class="pill p-none">대기</span>';
+ var c=sp/n;if(c<=6000)return '<span class="pill p-good">증액 후보</span>';if(c<=9600)return '<span class="pill p-mid">유지</span>';if(c<=15000)return '<span class="pill p-bad">손해</span>';return '<span class="pill p-bad">중단 후보</span>'}
+function chHist(si,ni){if(!PJ||!PJ.rows)return null;var today=new Date(),td=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
+ var rs=PJ.rows.filter(function(r){return String(r[0]).slice(0,10)<td});
+ var f=function(a){var o={sp:0,n:0,left:0,days:0};a.forEach(function(r){var sp=num(r[si]),n=num(r[ni]);if(sp||n)o.days++;o.sp+=sp;o.n+=n;o.left+=n*num(r[7])-sp});o.sp=Math.round(o.sp);o.left=Math.round(o.left);return o};
+ return {y:f(rs.slice(0,1)),w:f(rs.slice(0,7))}}
+function hBox(lbl,o){return '<div><div class="k">'+lbl+'</div><div class="v">'+won(o.sp)+'</div><div class="k">구매 '+o.n+' · 구매당 '+(o.n?W(Math.round(o.sp/o.n)):'-')+' · 남는 돈 '+(o.sp||o.n?sw(o.left)+'(추정)':'-')+'</div></div>'}
+function chxCard(nm,sp,x,est,clk,platConv,platNm,h){var n=x.n,left=Math.round(x.p-sp),cpa=n?Math.round(sp/n):null;
+ return '<div class="card"><div class="lbl">'+nm+' 오늘 '+cpaPill(sp,n)+'</div><div class="g4">'+
+  '<div><div class="k">오늘 광고비'+(est?' (추정)':'')+'</div><div class="v">'+won(sp)+(est?'*':'')+'</div></div>'+
+  '<div><div class="k">카페24 구매</div><div class="v">'+n+'건</div></div>'+
+  '<div><div class="k">구매당 광고비</div><div class="v">'+(cpa?W(cpa)+'원':'-')+'</div></div>'+
+  '<div><div class="k">남는 돈</div><div class="v '+(left<0?'neg':'')+'">'+(sp||n?sw(left)+'원':'-')+'</div></div>'+
+  (clk?'<div><div class="k">클릭 · 클릭당</div><div class="v">'+W(clk)+' · '+W(Math.round(sp/clk))+'</div></div>'+
+  '<div><div class="k">클릭→구매율</div><div class="v">'+pct(n/clk)+'</div></div>':'')+'</div>'+
+  '<div class="sub" style="margin-top:8px">'+platNm+' 집계 구매 '+(platConv==null?'-':platConv+'건')+' (참고 · 판정은 카페24)</div>'+
+  (h?'<div class="cmp">'+hBox('어제',h.y)+hBox('최근 7일',h.w)+'</div>':'<div class="sub">어제·7일은 손익 탭을 불러오면 표시</div>')+'</div>'}
+function chxDraw(){var el=document.getElementById('chx');if(!el||!MJ||!MJ.ch||!MJ.chSpend)return;var ch=MJ.ch,cs=MJ.chSpend;
+ el.innerHTML=chxCard('유튜브',cs.youtube.spend,ch.youtube,0,cs.youtube.clicks,cs.youtube.conv,'구글(하루 뒤 실주문 업로드)',chHist(23,25))+
+  chxCard('틱톡',cs.tiktok.spend,ch.tiktok,cs.tiktok.est,cs.tiktok.est?0:cs.tiktok.clicks,cs.tiktok.est?null:cs.tiktok.conv,'틱톡',chHist(24,26))}
 function renderMeta(m){var a=m.acc.today,c=m.cafe,cs=m.chSpend,oth=c.other||0,left=c.profit==null?null:c.profit-a.spend-oth;
  AT[1]=m.at+' 기준 · 5분마다';showAt();
  var rows=m.sets.map(function(s){var t=s.t;return '<tr class="'+(s.on?'on':'offs')+'"><td><div class="nm"><span class="dot"></span>'+s.name+'<small>'+s.camp+(s.budget?' · 일 '+W(s.budget):'')+'</small></div></td><td>'+W(t.spend)+'</td><td>'+t.pur+'</td><td>'+(t.cpa?W(t.cpa):'-')+'</td><td>'+judge(s)+'</td></tr>'}).join('');
@@ -163,11 +187,12 @@ function renderMeta(m){var a=m.acc.today,c=m.cafe,cs=m.chSpend,oth=c.other||0,le
   '<div class="card"><div class="lbl">메타 오늘</div><div class="g4"><div><div class="k">오늘 메타 광고비</div><div class="v">'+won(a.spend)+'</div></div><div><div class="k">메타 구매</div><div class="v">'+a.pur+'건</div></div>'+
   '<div><div class="k">구매당 광고비</div><div class="v">'+(a.cpa?W(a.cpa)+'원':'-')+'</div></div><div><div class="k">랜딩→구매율</div><div class="v">'+pct(a.lpr)+'</div></div></div></div>'+
   '<div class="card"><div class="lbl">비교 (메타 기준)</div><div class="cmp">'+cmpBox('어제',m.acc.yesterday)+cmpBox('최근 7일',m.acc.last_7d)+'</div></div>'+
+  '<div id="chx"></div>'+
   '<div class="card"><div class="lbl">세트별 오늘</div><table class="tb"><tr><th>세트</th><th>지출</th><th>구매</th><th>구매당</th><th>판정</th></tr>'+rows+'</table></div>'+
   (m.topAds.length?'<div class="card"><div class="lbl">오늘 팔고 있는 소재</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.topAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
   (m.idleAds.length?'<div class="card"><div class="lbl">지출만 나간 소재 (5천원 이상 · 구매 0)</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.idleAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
-  '<div class="note">채널별 구매·남는 돈 = 카페24 실제 주문을 유입 UTM(youtube·tiktok·그 외 광고 = 메타)으로 나눈 값, 남는 돈 = 그 주문의 광고비 전 이익 − 그 채널 광고비. 유튜브 지출은 구글 매시간 수집(최대 1시간 늦음), 틱톡 지출 *는 API 승인 전이라 일 예산 비례 추정(다음 날 실제값으로 바뀜). 메타 지출에는 저당 세트도 들어 있음. 광고를 보고 나중에 검색해서 산 주문은 UTM이 없어 「광고 외」로 잡힙니다. 메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
- document.getElementById('meta').innerHTML=html}
+  '<div class="note">채널별 구매·남는 돈 = 카페24 실제 주문을 유입 UTM(youtube·tiktok·그 외 광고 = 메타)으로 나눈 값, 남는 돈 = 그 주문의 광고비 전 이익 − 그 채널 광고비. 유튜브 지출은 구글 매시간 수집(최대 1시간 늦음), 틱톡 지출 *는 API 승인 전이라 일 예산 비례 추정(다음 날 실제값으로 바뀜). 메타 지출에는 저당 세트도 들어 있음. 광고를 보고 나중에 검색해서 산 주문은 UTM이 없어 「광고 외」로 잡힙니다. 메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 유튜브·틱톡 카드 판정 = 카페24 구매당 광고비(MK09 12/03: 6,000 이하 증액 후보 · 9,600 이하 유지 · 15,000 이하 손해 · 넘으면 중단 후보), 어제·7일은 손익 탭 시트(아침 8:30, 틱톡은 카드 배율 1.026 포함) 숫자이고 남는 돈은 그날 주문당 평균 이익으로 추정. 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
+ document.getElementById('meta').innerHTML=html;MJ=m;chxDraw()}
 
 /* ── 손익 (12/01 v2: 한눈에 보는 구성 — 숫자 카드 · 월 목표 · 일별 막대 · 제품 · 유입 · 경고) ── */
 var GOAL=10000000; // 월 이익 목표(2027-01 말까지, 이사님 기준 · 현재 가설)
@@ -184,7 +209,7 @@ function pnlSvg(d){var w=520,h=170,b=18,top=18,mx=1,mn=0;d.forEach(function(x){m
 function prodBox(name,profit,ad,left,extra){var bad=left<0;
  return '<div style="background:#f7f8fa;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:15px">'+name+'</span><span class="pill '+(bad?'p-bad':'p-good')+'">'+(bad?'손해':'남음')+'</span></div>'+
  '<div style="font-size:24px;font-weight:800;margin:6px 0 2px" class="'+(bad?'neg':'')+'">'+sw(left)+'</div><div class="k" style="font-size:12px;color:var(--t3)">이익 '+man(profit)+' · 광고비 '+man(ad)+(extra||'')+'</div></div>'}
-function renderProfit(p){AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
+function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
  var y=p.sum[0],wk=p.sum[1],mo=p.sum[2],N=function(r,i){return num(r[i])};
  var ads=function(r){var g=N(r,23),t=N(r,24);return (g||t)?' <span style="color:var(--t3)">(메타 '+W(N(r,22))+(g?' · 유튜브 '+W(g):'')+(t?' · 틱톡 '+W(t):'')+')</span>':''};
  var adSub=function(r){var g=N(r,25),t=N(r,26);return (g||t)?' <span style="color:var(--t3)">(유튜브 '+W(g)+' · 틱톡 '+W(t)+')</span>':''};
@@ -240,7 +265,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261203-1455';
+var BUILD='20261203-1945';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
