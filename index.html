@@ -40,7 +40,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .tabs button.on{background:var(--t1);color:#fff}
 #pager{flex:1 1 auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #pager::-webkit-scrollbar{display:none}
-.pg{flex:0 0 100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}
+.pg{flex:0 0 100%;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-align:start;scroll-snap-stop:always}
 .pg .wrap{padding-top:4px}
 .big{font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.1}
 .big.minus{color:var(--down)}.big.plus{color:var(--up)}
@@ -61,10 +61,11 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .neg{color:var(--down)}
 .note{font-size:12px;color:var(--t3);line-height:1.6;padding:2px 4px 20px}
 
+#ptr{flex:0 0 auto;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px}
 </style></head><body>
 <div class="head"><div class="top"><span id="at">불러오는 중…</span><button onclick="loadAll(true)">새로고침</button></div>
 <div class="tabs"><button data-i="0" class="on">판매</button><button data-i="1">광고</button><button data-i="2">손익</button></div></div>
-<div id="pager"><section class="pg"><div class="wrap"><div id="app"></div></div></section><section class="pg"><div class="wrap"><div id="meta"><div class="card sub">광고 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap"><div id="profit"><div class="card sub">손익 불러오는 중…</div></div></div></section></div>
+<div id="ptr"></div><div id="pager"><section class="pg"><div class="wrap"><div id="app"></div></div></section><section class="pg"><div class="wrap"><div id="meta"><div class="card sub">광고 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap"><div id="profit"><div class="card sub">손익 불러오는 중…</div></div></div></section></div>
 <div class="tip" id="tip"></div>
 <script>
 var W=function(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
@@ -226,6 +227,17 @@ function setTab(i,scroll){CUR=i;tabs.forEach(function(b,k){b.classList.toggle('o
 tabs.forEach(function(b){b.onclick=function(){setTab(+b.getAttribute('data-i'),true)}});
 var st;pager.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){var i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==CUR)setTab(i,false)},80)});
 var t0=0;try{t0=+localStorage.getItem('nrgtab')||0}catch(e){}
+/* ── 아래로 당겨 새로고침 (12/03, 이사님 요청) — 맨 위에서 아래로 당겼다 놓으면 세 탭 모두 다시 받음 ── */
+var ptr=document.getElementById('ptr'),py=null,px=0,pd=0,pOn=false;
+function ptrSet(h,txt,anim){ptr.style.transition=anim?'height .2s':'none';ptr.style.height=h+'px';ptr.textContent=txt}
+pager.addEventListener('touchstart',function(e){var pg=e.target.closest&&e.target.closest('.pg');if(pOn||!pg||pg.scrollTop>0){py=null;return}py=e.touches[0].clientY;px=e.touches[0].clientX;pd=0},{passive:true});
+pager.addEventListener('touchmove',function(e){if(py==null)return;var dy=e.touches[0].clientY-py,dx=Math.abs(e.touches[0].clientX-px);
+ if(pd===0&&(dy<=0||dx>dy)){if(dx>8||dy<-4)py=null;return}
+ pd=Math.max(0,dy);var h=Math.min(pd*0.45,70);ptrSet(h,h>=50?'↻ 놓으면 새로고침':'↓ 아래로 당기기',false)},{passive:true});
+function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,'새로고침 중…',true);loadAll(true);
+  var done=function(){clearInterval(w);clearTimeout(to);pOn=false;ptrSet(0,'',true)};
+  var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
+pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
 setInterval(load,60000);setInterval(loadMeta,300000);setInterval(loadProfit,600000);
 </script></body></html>
