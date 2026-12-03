@@ -109,11 +109,19 @@ var API="https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvn
 var AT=['','',''],CUR=0,LAST=[0,0,0];
 var PROFIT={nrg:9700,jd:18500}; // 주문당 광고비 전 이익 기준(MK09 §3, 현재 가설)
 function key(){var k=(location.hash.match(/k=([0-9a-f]+)/)||[])[1];try{if(k)localStorage.setItem('nrgk',k);else k=localStorage.getItem('nrgk')}catch(e){}return k||''}
-function showAt(){document.getElementById('at').innerHTML=AT[CUR]||'불러오는 중…'}
-function fail(i,m){AT[i]='<span class="err">'+m+'</span>';showAt()}
+function showAt(){document.getElementById('at').innerHTML=(AT[CUR]||'불러오는 중…')+(BUSY[CUR]&&AT[CUR]?' · <b>갱신 중…</b>':'')}
+function fail(i,m){BUSY[i]=0;var base=(AT[i]||'').replace(/( · )?<span class="err">.*<\/span>$/,'');AT[i]=(base&&cLoad(i)?base+' · ':'')+'<span class="err">'+m+'</span>';showAt()}
+var CK=['nrgc0','nrgc1','nrgc2'],BUSY=[0,0,0];
+function cSave(i,t){try{localStorage.setItem(CK[i],t)}catch(e){}}
+function cLoad(i){try{return localStorage.getItem(CK[i])}catch(e){return null}}
+function busyAt(i,on){BUSY[i]=on;if(i===CUR)showAt()}
 function get(part,i,cb){var k=key();if(!k){fail(i,'주소를 확인해 주세요');return}
- fetch(API+'?format=json&k='+k+(part?'&part='+part:''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){fail(i,'불러오기 실패');return}
-  if(j.error){fail(i,j.error==='key'?'주소를 확인해 주세요':'불러오기 실패: '+j.error);return}LAST[i]=Date.now();cb(t,j)}).catch(function(){fail(i,'불러오기 실패 — 새로고침')})}
+ busyAt(i,1);
+ fetch(API+'?format=json&k='+k+(part?'&part='+part:''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){BUSY[i]=0;var j;try{j=JSON.parse(t)}catch(e){fail(i,'불러오기 실패');return}
+  if(j.error){fail(i,j.error==='key'?'주소를 확인해 주세요':'불러오기 실패: '+j.error);return}LAST[i]=Date.now();cSave(i,t);cb(t,j);showAt()}).catch(function(){BUSY[i]=0;fail(i,'불러오기 실패 — 새로고침')})}
+/* 앱을 열면 직전에 받은 숫자를 바로 그림(12/03, 이사님 「1번2번다하자」) */
+function fromCache(){var f=[function(t){render(t)},function(t){renderMeta(JSON.parse(t))},function(t){renderProfit(JSON.parse(t))}];
+ for(var i=0;i<3;i++){var t=cLoad(i);if(t){try{f[i](t)}catch(e){}}}}
 function load(){get('',0,function(t){render(t)})}
 function loadMeta(){get('meta',1,function(t,j){renderMeta(j)})}
 function loadProfit(){get('profit',2,function(t,j){renderProfit(j)})}
@@ -218,6 +226,6 @@ function setTab(i,scroll){CUR=i;tabs.forEach(function(b,k){b.classList.toggle('o
 tabs.forEach(function(b){b.onclick=function(){setTab(+b.getAttribute('data-i'),true)}});
 var st;pager.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){var i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==CUR)setTab(i,false)},80)});
 var t0=0;try{t0=+localStorage.getItem('nrgtab')||0}catch(e){}
-loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
+fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
 setInterval(load,60000);setInterval(loadMeta,300000);setInterval(loadProfit,600000);
 </script></body></html>
