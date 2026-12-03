@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta name="robots" content="noindex,nofollow"><title>누룽지박사 판매</title><link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="48x48" href="icon-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#f4f5f7"><style>
-:root{--bg:#f4f5f7;--card:#fff;--t1:#16181d;--t2:#5f6672;--t3:#8a909b;--line:#e6e8ec;--s1:#257de0;--s1l:#b6d5f8;--good:#fff4d6;--goodb:#f2a600;--up:#0a7d2c;--down:#c2352b}
+:root{--bg:#f4f5f7;--card:#fff;--t1:#16181d;--t2:#5f6672;--t3:#8a909b;--line:#e6e8ec;--s1:#257de0;--s1l:#b6d5f8;--good:#fff4d6;--goodb:#f2a600;--jd:#e4f5e8;--jdb:#34a35a;--up:#0a7d2c;--down:#c2352b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t1);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:560px;margin:0 auto;padding:12px 12px 40px}
 .top{display:flex;justify-content:space-between;align-items:center;color:var(--t3);font-size:13px;margin:2px 4px 10px}
@@ -12,7 +12,7 @@
 .hero .w{font-size:24px;font-weight:700;color:var(--t2)}
 .chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .chip{background:#f0f2f5;border-radius:10px;padding:7px 11px;font-size:16px;font-weight:600}
-.chip.jd{background:var(--good)}
+.chip.jd{background:var(--jd)}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .cmp div{background:#f7f8fa;border-radius:12px;padding:10px 12px}
 .cmp .k{font-size:13px;color:var(--t3)}.cmp .v{font-size:20px;font-weight:700;margin-top:2px}
@@ -28,6 +28,7 @@ td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.t{color:var(--t2);white-space:nowrap;width:1%}td.a{text-align:right;font-weight:700;white-space:nowrap}
 td.s{font-size:12px;color:var(--t3);text-align:right;white-space:nowrap;width:1%}
 tr.good td{background:var(--good)}tr.good td:first-child{box-shadow:inset 4px 0 var(--goodb)}
+tr.jd td{background:var(--jd)}tr.jd td:first-child{box-shadow:inset 4px 0 var(--jdb)}
 tr.off td{color:#b0b5bd;text-decoration:line-through}
 tr.sep td{background:#f7f8fa;font-size:12px;color:var(--t3);font-weight:600;padding:6px 4px}
 .tip{position:fixed;pointer-events:none;background:#16181d;color:#fff;font-size:12px;padding:6px 8px;border-radius:8px;display:none;z-index:9}
@@ -93,7 +94,7 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
  AT[0]=r.at+' 기준 · 5분마다';showAt();
  var ago=r.lastAgo===null?'-':(r.lastAgo<60?r.lastAgo+'분 전':Math.floor(r.lastAgo/60)+'시간 '+(r.lastAgo%60)+'분 전');
  var rows='',prev='';r.recent.forEach(function(o){if(o.day!==prev){rows+='<tr class="sep"><td colspan="4">'+o.day+'</td></tr>';prev=o.day}
-  rows+='<tr class="'+(o.good?'good':'')+(o.off?' off':'')+'"><td class="t">'+o.hm+'</td><td>'+o.item+'<div style="font-size:12px;color:var(--t3)">'+o.market+'</div></td><td class="a">'+W(o.amt)+'</td><td class="s">'+o.status+'</td></tr>'});
+  var isJd=o.jd>0||/저당/.test(o.item||'');rows+='<tr class="'+(isJd?'jd':o.good?'good':'')+(o.off?' off':'')+'"><td class="t">'+o.hm+'</td><td>'+o.item+'<div style="font-size:12px;color:var(--t3)">'+o.market+'</div></td><td class="a">'+W(o.amt)+'</td><td class="s">'+o.status+'</td></tr>'});
  document.getElementById('app').innerHTML=
  '<div class="card"><div class="lbl">오늘 판매</div><div class="hero"><span class="n">'+t.n+'</span><span class="u">건</span><span class="w">'+W(t.amt)+'원</span></div>'+
  '<div class="chips"><span class="chip">누룽지 '+t.nrg+'개</span><span class="chip jd">저당밥솥 '+t.jd+'개</span></div>'+
@@ -104,7 +105,7 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
  '<div class="mini"><div class="k">입금 전</div><div class="v">'+r.waiting+'건</div></div></div>'+
  '<div class="card"><div class="lbl">시간대별 주문</div><div class="legend"><span><i style="background:var(--s1)"></i>오늘</span><span><i style="background:var(--s1l)"></i>어제</span></div><div id="hs">'+hourSvg(r.h0,r.h1,nowH)+'</div></div>'+
  '<div class="card"><div class="lbl">최근 14일 매출 (막대 위 숫자 = 건수)</div><div id="ds">'+daySvg(r.daily)+'</div></div>'+
- '<div class="card"><div class="lbl">주문 내역 <span style="font-size:12px;color:var(--t3)">· 노란 줄 = 저당밥솥·누룽지 2개 이상</span></div><table>'+rows+'</table></div>';
+ '<div class="card"><div class="lbl">주문 내역 <span style="font-size:12px;color:var(--t3)">· 초록 줄 = 저당밥솥 · 노란 줄 = 누룽지 2개 이상</span></div><table>'+rows+'</table></div>';
  tipOn(document.getElementById('hs'));tipOn(document.getElementById('ds'))}
 var API="https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec";
 var AT=['','',''],CUR=0,LAST=[0,0,0];
