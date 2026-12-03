@@ -91,7 +91,7 @@ function daySvg(d){var w=520,h=150,b=18,top=16,max=Math.max(1,Math.max.apply(nul
   if(i%2===(d.length-1)%2)s+='<text x="'+(X+cw/2)+'" y="'+(h-4)+'" text-anchor="middle">'+x.d+'</text>'});
  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+(h-b)+'" y2="'+(h-b)+'" stroke="#e6e8ec"/></svg>'}
 function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
- AT[0]=r.at+' 기준 · 5분마다';showAt();
+ AT[0]=r.at+' 기준 · 10분마다';showAt();
  var ago=r.lastAgo===null?'-':(r.lastAgo<60?r.lastAgo+'분 전':Math.floor(r.lastAgo/60)+'시간 '+(r.lastAgo%60)+'분 전');
  var rows='',prev='';r.recent.forEach(function(o){if(o.day!==prev){rows+='<tr class="sep"><td colspan="4">'+o.day+'</td></tr>';prev=o.day}
   var isJd=o.jd>0||/저당/.test(o.item||'');rows+='<tr class="'+(isJd?'jd':o.good?'good':'')+(o.off?' off':'')+'"><td class="t">'+o.hm+'</td><td>'+o.item+'<div style="font-size:12px;color:var(--t3)">'+o.market+'</div></td><td class="a">'+W(o.amt)+'</td><td class="s">'+o.status+'</td></tr>'});
@@ -117,10 +117,10 @@ var CK=['nrgc0','nrgc1','nrgc2'],BUSY=[0,0,0];
 function cSave(i,t){try{localStorage.setItem(CK[i],t)}catch(e){}}
 function cLoad(i){try{return localStorage.getItem(CK[i])}catch(e){return null}}
 function busyAt(i,on){BUSY[i]=on;if(i===CUR)showAt()}
-function get(part,i,cb){var k=key();if(!k){fail(i,'주소를 확인해 주세요');return}
+function get(part,i,cb,tries){tries=tries||0;var k=key();if(!k){fail(i,'주소를 확인해 주세요');return}
  busyAt(i,1);
  fetch(API+'?format=json&k='+k+(part?'&part='+part:''),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){BUSY[i]=0;var j;try{j=JSON.parse(t)}catch(e){fail(i,'불러오기 실패');return}
-  if(j.error){fail(i,j.error==='key'?'주소를 확인해 주세요':'불러오기 실패: '+j.error);return}LAST[i]=Date.now();cSave(i,t);cb(t,j);showAt()}).catch(function(){BUSY[i]=0;fail(i,'불러오기 실패 — 새로고침')})}
+  if(j.error){fail(i,j.error==='key'?'주소를 확인해 주세요':'불러오기 실패: '+j.error);return}LAST[i]=Date.now();cSave(i,t);cb(t,j);showAt()}).catch(function(){if(tries<2){setTimeout(function(){get(part,i,cb,tries+1)},2500);return}BUSY[i]=0;fail(i,'불러오기 실패 — 아래로 당겨 새로고침')})}
 /* 앱을 열면 직전에 받은 숫자를 바로 그림(12/03, 이사님 「1번2번다하자」) */
 function fromCache(){var f=[function(t){render(t)},function(t){renderMeta(JSON.parse(t))},function(t){renderProfit(JSON.parse(t))}];
  for(var i=0;i<3;i++){var t=cLoad(i);if(t){try{f[i](t)}catch(e){}}}}
@@ -240,7 +240,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261203-1150';
+var BUILD='20261203-1455';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
