@@ -89,7 +89,7 @@ function daySvg(d){var w=520,h=150,b=18,top=16,max=Math.max(1,Math.max.apply(nul
   if(i%2===(d.length-1)%2)s+='<text x="'+(X+cw/2)+'" y="'+(h-4)+'" text-anchor="middle">'+x.d+'</text>'});
  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+(h-b)+'" y2="'+(h-b)+'" stroke="#e6e8ec"/></svg>'}
 function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
- AT[0]=r.at+' 기준 · 1분마다';showAt();
+ AT[0]=r.at+' 기준 · 5분마다';showAt();
  var ago=r.lastAgo===null?'-':(r.lastAgo<60?r.lastAgo+'분 전':Math.floor(r.lastAgo/60)+'시간 '+(r.lastAgo%60)+'분 전');
  var rows='',prev='';r.recent.forEach(function(o){if(o.day!==prev){rows+='<tr class="sep"><td colspan="4">'+o.day+'</td></tr>';prev=o.day}
   rows+='<tr class="'+(o.good?'good':'')+(o.off?' off':'')+'"><td class="t">'+o.hm+'</td><td>'+o.item+'<div style="font-size:12px;color:var(--t3)">'+o.market+'</div></td><td class="a">'+W(o.amt)+'</td><td class="s">'+o.status+'</td></tr>'});
