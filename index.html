@@ -99,7 +99,7 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
  '<div class="card"><div class="lbl">오늘 판매</div><div class="hero"><span class="n">'+t.n+'</span><span class="u">건</span><span class="w">'+W(t.amt)+'원</span></div>'+
  '<div class="chips"><span class="chip">누룽지 '+t.nrg+'개</span><span class="chip jd">저당밥솥 '+t.jd+'개</span></div>'+
  '<div class="cmp"><div><div class="k">어제 같은 시각</div><div class="v">'+r.y_same.n+'건 '+delta(t.n,r.y_same.n)+'</div><div class="k">'+man(r.y_same.amt)+'원 · 하루 '+r.y_all.n+'건</div></div>'+
- '<div><div class="k">그제 같은 시각</div><div class="v">'+r.d2_same.n+'건 '+delta(t.n,r.d2_same.n)+'</div><div class="k">'+man(r.d2_same.amt)+'원 · 하루 '+r.d2_all.n+'건</div></div></div></div>'+
+ (r.w1_same?'<div><div class="k">지난주 '+'일월화수목금토'.charAt(new Date().getDay())+'요일 같은 시각</div><div class="v">'+r.w1_same.n+'건 '+delta(t.n,r.w1_same.n)+'</div><div class="k">'+man(r.w1_same.amt)+'원 · 하루 '+r.w1_all.n+'건</div></div>':'<div><div class="k">그제 같은 시각</div><div class="v">'+r.d2_same.n+'건 '+delta(t.n,r.d2_same.n)+'</div><div class="k">'+man(r.d2_same.amt)+'원 · 하루 '+r.d2_all.n+'건</div></div>')+'</div></div>'+
  '<div class="card row3"><div class="mini'+(r.lastAgo>=180?' warn':'')+'"><div class="k">마지막 주문</div><div class="v">'+ago+'</div><div class="k">'+r.lastHm+'</div></div>'+
  '<div class="mini"><div class="k">배송 준비</div><div class="v">'+r.prep+'건</div></div>'+
  '<div class="mini"><div class="k">입금 전</div><div class="v">'+r.waiting+'건</div></div></div>'+
@@ -265,7 +265,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261204-1130';
+var BUILD='20261204-1235';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
