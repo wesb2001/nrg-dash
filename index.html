@@ -142,15 +142,15 @@ function cmpBox(lbl,a){return '<div><div class="k">'+lbl+'</div><div class="v">'
 /* 채널별 오늘 (12/02 v0.5) — 구매·이익 = 카페24 실제 주문(UTM), 지출 = 메타 API · 구글 매시간 · 틱톡은 API 승인 전이라 오늘은 일 예산 비례 추정 */
 function chCard(m){var ch=m.ch,cs=m.chSpend,a=m.acc.today;if(!ch||!cs)return '';
  var row=function(nm,sub,sp,x,est){var left=x.p-sp,cpa=x.n?Math.round(sp/x.n):null;
-  return '<tr><td><div class="nm">'+nm+'<small>'+sub+'</small></div></td><td>'+(sp?W(sp)+(est?'*':''):'-')+'</td><td>'+x.n+'</td><td>'+(cpa?W(cpa):'-')+'</td><td class="'+(left<0?'neg':'')+'">'+(sp?sw(Math.round(left)):'+'+W(Math.round(x.p)))+'</td></tr>'};
- var oth={n:ch.content.n+ch.none.n,p:ch.content.p+ch.none.p};
- var tot={n:ch.meta.n+ch.youtube.n+ch.tiktok.n+oth.n,p:ch.meta.p+ch.youtube.p+ch.tiktok.p+oth.p},tsp=a.spend+cs.youtube.spend+cs.tiktok.spend;
- return '<div class="card"><div class="lbl">채널별 오늘 (카페24 실제 주문 기준)</div><table class="tb"><tr><th>채널</th><th>지출</th><th>구매</th><th>구매당</th><th>남는 돈</th></tr>'+
+  return '<tr><td><div class="nm">'+nm+'<small>'+sub+'</small></div></td><td>'+(sp?W(sp)+(est?'*':''):'-')+'</td><td>'+x.n+'</td><td>'+(x.s!=null?(x.s?W(Math.round(x.s)):'-'):'?')+'</td><td>'+(cpa?W(cpa):'-')+'</td><td class="'+(left<0?'neg':'')+'">'+(sp?sw(Math.round(left)):'+'+W(Math.round(x.p)))+'</td></tr>'};
+ var sv=function(o){return o.s==null?null:o.s};var oth={n:ch.content.n+ch.none.n,p:ch.content.p+ch.none.p,s:sv(ch.content)==null?null:ch.content.s+ch.none.s};
+ var tot={n:ch.meta.n+ch.youtube.n+ch.tiktok.n+oth.n,p:ch.meta.p+ch.youtube.p+ch.tiktok.p+oth.p,s:sv(ch.meta)==null?null:ch.meta.s+ch.youtube.s+ch.tiktok.s+oth.s},tsp=a.spend+cs.youtube.spend+cs.tiktok.spend;
+ return '<div class="card"><div class="lbl">채널별 오늘 (카페24 실제 주문 기준)</div><table class="tb"><tr><th>채널</th><th>지출</th><th>구매</th><th>매출액</th><th>구매당</th><th>남는 돈</th></tr>'+
   row('메타','메타 집계 구매 '+a.pur+'건',a.spend,ch.meta)+
   row('유튜브','클릭 '+W(cs.youtube.clicks)+' · 구글 집계 구매 '+cs.youtube.conv+'건(실주문 업로드는 하루 뒤)',cs.youtube.spend,ch.youtube)+
   row('틱톡',cs.tiktok.est?'지출 = 일 3만 × 지난 시간 추정(API 승인 전)':'클릭 '+W(cs.tiktok.clicks)+' · 틱톡 집계 구매 '+cs.tiktok.conv+'건',cs.tiktok.spend,ch.tiktok,cs.tiktok.est)+
   row('광고 외','콘텐츠 '+ch.content.n+' · UTM 없음 '+ch.none.n,0,oth)+
-  '<tr><td><div class="nm"><b>합계</b></div></td><td><b>'+W(tsp)+'</b></td><td><b>'+tot.n+'</b></td><td>'+(tot.n?W(Math.round(tsp/tot.n)):'-')+'</td><td class="'+(tot.p-tsp<0?'neg':'')+'"><b>'+sw(Math.round(tot.p-tsp))+'</b></td></tr></table>'+
+  '<tr><td><div class="nm"><b>합계</b></div></td><td><b>'+W(tsp)+'</b></td><td><b>'+tot.n+'</b></td><td><b>'+(tot.s!=null?W(Math.round(tot.s)):'?')+'</b></td><td>'+(tot.n?W(Math.round(tsp/tot.n)):'-')+'</td><td class="'+(tot.p-tsp<0?'neg':'')+'"><b>'+sw(Math.round(tot.p-tsp))+'</b></td></tr></table>'+
   (m.inflowOk?'':'<div class="sub" style="margin-top:6px">⚠ 카페24 유입(UTM) 집계를 못 불러와 채널 구분이 비어 있을 수 있습니다</div>')+'</div>'}
 /* 유튜브·틱톡 오늘 (12/03, 이사님 「메타 오늘처럼 틱톡하고 유튜브도 자세히」)
    오늘 = 광고 탭 데이터(카페24 실제 주문 UTM · 유튜브 지출 매시간 · 틱톡 지출 추정) / 어제·7일 = 손익 탭 시트 일손익 X~AA열(아침 8:30) */
@@ -191,7 +191,7 @@ function renderMeta(m){var a=m.acc.today,c=m.cafe,cs=m.chSpend,oth=c.other||0,le
   '<div class="card"><div class="lbl">세트별 오늘</div><table class="tb"><tr><th>세트</th><th>지출</th><th>구매</th><th>구매당</th><th>판정</th></tr>'+rows+'</table></div>'+
   (m.topAds.length?'<div class="card"><div class="lbl">오늘 팔고 있는 소재</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.topAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
   (m.idleAds.length?'<div class="card"><div class="lbl">지출만 나간 소재 (5천원 이상 · 구매 0)</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.idleAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
-  '<div class="note">채널별 구매·남는 돈 = 카페24 실제 주문을 유입 UTM(youtube·tiktok·그 외 광고 = 메타)으로 나눈 값, 남는 돈 = 그 주문의 광고비 전 이익 − 그 채널 광고비. 유튜브 지출은 구글 매시간 수집(최대 1시간 늦음), 틱톡 지출 *는 API 승인 전이라 일 예산 비례 추정(다음 날 실제값으로 바뀜). 메타 지출에는 저당 세트도 들어 있음. 광고를 보고 나중에 검색해서 산 주문은 UTM이 없어 「광고 외」로 잡힙니다. 메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 유튜브·틱톡 카드 판정 = 카페24 구매당 광고비(MK09 12/03: 6,000 이하 증액 후보 · 9,600 이하 유지 · 15,000 이하 손해 · 넘으면 중단 후보), 어제·7일은 손익 탭 시트(아침 8:30, 틱톡은 카드 배율 1.026 포함) 숫자이고 남는 돈은 그날 주문당 평균 이익으로 추정. 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
+  '<div class="note">채널별 매출액 = 그 채널 카페24 실제 주문의 결제 금액(네이버 포인트 포함, 취소·입금 전 제외). 채널별 구매·남는 돈 = 카페24 실제 주문을 유입 UTM(youtube·tiktok·그 외 광고 = 메타)으로 나눈 값, 남는 돈 = 그 주문의 광고비 전 이익 − 그 채널 광고비. 유튜브 지출은 구글 매시간 수집(최대 1시간 늦음), 틱톡 지출 *는 API 승인 전이라 일 예산 비례 추정(다음 날 실제값으로 바뀜). 메타 지출에는 저당 세트도 들어 있음. 광고를 보고 나중에 검색해서 산 주문은 UTM이 없어 「광고 외」로 잡힙니다. 메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 유튜브·틱톡 카드 판정 = 카페24 구매당 광고비(MK09 12/03: 6,000 이하 증액 후보 · 9,600 이하 유지 · 15,000 이하 손해 · 넘으면 중단 후보), 어제·7일은 손익 탭 시트(아침 8:30, 틱톡은 카드 배율 1.026 포함) 숫자이고 남는 돈은 그날 주문당 평균 이익으로 추정. 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
  document.getElementById('meta').innerHTML=html;MJ=m;chxDraw()}
 
 /* ── 손익 (12/01 v2: 한눈에 보는 구성 — 숫자 카드 · 월 목표 · 일별 막대 · 제품 · 유입 · 경고) ── */
@@ -265,7 +265,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261203-1945';
+var BUILD='20261204-1130';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
