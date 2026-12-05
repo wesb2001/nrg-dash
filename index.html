@@ -183,21 +183,10 @@ function chxCard(nm,sp,x,est,clk,platConv,platNm,h){var n=x.n,left=Math.round(x.
 function chxDraw(){var el=document.getElementById('chx');if(!el||!MJ||!MJ.ch||!MJ.chSpend)return;var ch=MJ.ch,cs=MJ.chSpend;
  el.innerHTML=chxCard('유튜브',cs.youtube.spend,ch.youtube,0,cs.youtube.clicks,cs.youtube.conv,'구글(하루 뒤 실주문 업로드)',chHist(23,25))+
   chxCard('틱톡',cs.tiktok.spend,ch.tiktok,cs.tiktok.est,cs.tiktok.est?0:cs.tiktok.clicks,cs.tiktok.est?null:cs.tiktok.conv,'틱톡',chHist(24,26))}
-/* 틱톡 지출 추정 (12/05, 이사님 「틱톡 광고비도 추정으로 넣어줘」) — 서버 추정이 12/03에 끝나(SD_TT_END) 오늘 0으로 오던 것을 화면에서 채움.
-   서버가 실제값이나 추정을 주면 그대로 씀. 예산·기간이 바뀌면 아래 TT 표만 고칠 것: [일 예산, 시작, 끝] (시작·끝 = [년,월,일,시,분], 한국 시각) */
-var TT=[
- [30000,[2026,12,1,17,0],[2026,12,4,9,40]],   // 찬밥 「45세이상_일3만_3일」
- [50000,[2026,12,4,9,40],[2026,12,11,0,0]],   // 찬밥 하루 5만 증액(12/04 09:4x)
- [30000,[2026,12,4,13,21],[2026,12,7,13,0]]   // 043 「특허 누룽지」 테스트 그룹
-];
-/* 실제 속도 보정: 틱톡은 예산보다 더 쓰는 편 — 12/02 125% · 12/03 84% · 12/04 136% · 12/05 15:25 실제 58,932 vs 선형 51,400 = 115% → 1.15, 하루 상한 = 예산 125% */
-var TT_PACE=1.15;
-function ttFill(m){var cs=m.chSpend,c=m.cafe;if(!cs||!cs.tiktok||cs.tiktok.spend||cs.tiktok.est||m._tt)return;
- var t=(m.at||'').match(/(\d+)\/(\d+)\s+(\d+):(\d+)/);if(!t)return;var y=new Date().getFullYear();
- var now=new Date(y,t[1]-1,+t[2],+t[3],+t[4]),d0=new Date(y,t[1]-1,+t[2]);var D=function(a){return new Date(a[0],a[1]-1,a[2],a[3],a[4])};
- var sum=0,daily=0;TT.forEach(function(g){var s=D(g[1]),e=D(g[2]),a=Math.max(s,d0),b=Math.min(e,now);if(b>a)sum+=g[0]*(b-a)/864e5;if(s<now&&e>now)daily+=g[0]});
- var sp=Math.round(Math.min(sum*TT_PACE,daily*1.25));if(!sp)return;cs.tiktok.spend=sp;cs.tiktok.est=1;cs.tiktok.daily=daily;c.other=(c.other||0)+sp;if(c.spendNrg!=null)c.spendNrg+=sp;m._tt=1}
-function renderMeta(m){ttFill(m);var a=m.acc.today,c=m.cafe,cs=m.chSpend,oth=c.other||0,left=c.profit==null?null:c.profit-a.spend-oth;
+/* 틱톡 지출 추정 (12/05 v0.9) — 서버(sales_dash.gs)가 수집 시트 「광고 예산」 탭의 tiktok 줄로 계산: 일 예산 × 오늘 지난 시간 × 속도 보정(스크립트 속성 SD_TT_PACE, 기본 1.15) · 하루 상한 = 예산의 125%.
+   예산이 바뀌면 그 탭만 고칠 것(기존 줄 「끝」 채우고 새 줄 추가). 화면 코드는 고칠 필요 없음. */
+var TT_PACE=1.15; // 안내 문구 표시용 — 실제 계산은 서버 값
+function renderMeta(m){var a=m.acc.today,c=m.cafe,cs=m.chSpend,oth=c.other||0,left=c.profit==null?null:c.profit-a.spend-oth;
  AT[1]=m.at+' 기준 · 5분마다';showAt();
  var rows=m.sets.map(function(s){var t=s.t;return '<tr class="'+(s.on?'on':'offs')+'"><td><div class="nm"><span class="dot"></span>'+s.name+'<small>'+s.camp+(s.budget?' · 일 '+W(s.budget):'')+'</small></div></td><td>'+W(t.spend)+'</td><td>'+t.pur+'</td><td>'+(t.cpa?W(t.cpa):'-')+'</td><td>'+judge(s)+'</td></tr>'}).join('');
  var ad=function(x,bad){return '<tr><td><div class="nm">'+x.name+'<small>'+x.set+'</small></div></td><td>'+W(x.spend)+'</td><td>'+x.pur+'</td><td>'+(x.cpa?W(x.cpa):'-')+'</td></tr>'};
@@ -286,7 +275,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261205-1535';
+var BUILD='20261205-1610';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
