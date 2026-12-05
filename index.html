@@ -155,7 +155,7 @@ function chCard(m){var ch=m.ch,cs=m.chSpend,a=m.acc.today;if(!ch||!cs)return '';
  return '<div class="card"><div class="lbl">채널별 오늘 (카페24 실제 주문 기준)</div><table class="tb"><tr><th>채널</th><th>지출</th><th>구매</th><th>매출액</th><th>구매당</th><th>남는 돈</th></tr>'+
   row('메타','메타 집계 구매 '+a.pur+'건',a.spend,ch.meta)+
   row('유튜브','클릭 '+W(cs.youtube.clicks)+' · 구글 집계 구매 '+cs.youtube.conv+'건(실주문 업로드는 하루 뒤)',cs.youtube.spend,ch.youtube)+
-  row('틱톡',cs.tiktok.est?'지출 = 일 예산 '+W(cs.tiktok.daily||30000)+' × 지난 시간 추정':'클릭 '+W(cs.tiktok.clicks)+' · 틱톡 집계 구매 '+cs.tiktok.conv+'건',cs.tiktok.spend,ch.tiktok,cs.tiktok.est)+
+  row('틱톡',cs.tiktok.est?'지출 = 일 예산 '+W(cs.tiktok.daily||30000)+' × 지난 시간 × '+TT_PACE+' 추정':'클릭 '+W(cs.tiktok.clicks)+' · 틱톡 집계 구매 '+cs.tiktok.conv+'건',cs.tiktok.spend,ch.tiktok,cs.tiktok.est)+
   row('광고 외','콘텐츠 '+ch.content.n+' · UTM 없음 '+ch.none.n,0,oth)+
   '<tr><td><div class="nm"><b>합계</b></div></td><td><b>'+W(tsp)+'</b></td><td><b>'+tot.n+'</b></td><td><b>'+(tot.s!=null?W(Math.round(tot.s)):'?')+'</b></td><td>'+(tot.n?W(Math.round(tsp/tot.n)):'-')+'</td><td class="'+(tot.p-tsp<0?'neg':'')+'"><b>'+sw(Math.round(tot.p-tsp))+'</b></td></tr></table>'+
   (m.inflowOk?'':'<div class="sub" style="margin-top:6px">⚠ 카페24 유입(UTM) 집계를 못 불러와 채널 구분이 비어 있을 수 있습니다</div>')+'</div>'}
@@ -190,11 +190,13 @@ var TT=[
  [50000,[2026,12,4,9,40],[2026,12,11,0,0]],   // 찬밥 하루 5만 증액(12/04 09:4x)
  [30000,[2026,12,4,13,21],[2026,12,7,13,0]]   // 043 「특허 누룽지」 테스트 그룹
 ];
+/* 실제 속도 보정: 틱톡은 예산보다 더 쓰는 편 — 12/02 125% · 12/03 84% · 12/04 136% · 12/05 15:25 실제 58,932 vs 선형 51,400 = 115% → 1.15, 하루 상한 = 예산 125% */
+var TT_PACE=1.15;
 function ttFill(m){var cs=m.chSpend,c=m.cafe;if(!cs||!cs.tiktok||cs.tiktok.spend||cs.tiktok.est||m._tt)return;
  var t=(m.at||'').match(/(\d+)\/(\d+)\s+(\d+):(\d+)/);if(!t)return;var y=new Date().getFullYear();
  var now=new Date(y,t[1]-1,+t[2],+t[3],+t[4]),d0=new Date(y,t[1]-1,+t[2]);var D=function(a){return new Date(a[0],a[1]-1,a[2],a[3],a[4])};
  var sum=0,daily=0;TT.forEach(function(g){var s=D(g[1]),e=D(g[2]),a=Math.max(s,d0),b=Math.min(e,now);if(b>a)sum+=g[0]*(b-a)/864e5;if(s<now&&e>now)daily+=g[0]});
- var sp=Math.round(sum);if(!sp)return;cs.tiktok.spend=sp;cs.tiktok.est=1;cs.tiktok.daily=daily;c.other=(c.other||0)+sp;if(c.spendNrg!=null)c.spendNrg+=sp;m._tt=1}
+ var sp=Math.round(Math.min(sum*TT_PACE,daily*1.25));if(!sp)return;cs.tiktok.spend=sp;cs.tiktok.est=1;cs.tiktok.daily=daily;c.other=(c.other||0)+sp;if(c.spendNrg!=null)c.spendNrg+=sp;m._tt=1}
 function renderMeta(m){ttFill(m);var a=m.acc.today,c=m.cafe,cs=m.chSpend,oth=c.other||0,left=c.profit==null?null:c.profit-a.spend-oth;
  AT[1]=m.at+' 기준 · 5분마다';showAt();
  var rows=m.sets.map(function(s){var t=s.t;return '<tr class="'+(s.on?'on':'offs')+'"><td><div class="nm"><span class="dot"></span>'+s.name+'<small>'+s.camp+(s.budget?' · 일 '+W(s.budget):'')+'</small></div></td><td>'+W(t.spend)+'</td><td>'+t.pur+'</td><td>'+(t.cpa?W(t.cpa):'-')+'</td><td>'+judge(s)+'</td></tr>'}).join('');
@@ -284,7 +286,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261205-1510';
+var BUILD='20261205-1535';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
