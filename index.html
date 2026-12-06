@@ -60,6 +60,24 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px}
 .p-good{background:#e3f6e9;color:#0a7d2c}.p-mid{background:#fff4d6;color:#8a6100}.p-bad{background:#fde8e6;color:#c2352b}.p-none{background:#f0f2f5;color:#8a909b}
 .neg{color:var(--down)}
+/* 손익 탭 맨 위 (12/06 이사님 시안 1) — 주문·매출·이익·광고비 2×2 + 채널 신호등 */
+.pg4{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:14px}
+.pg4>div{padding:12px 0 10px}.pg4>div:nth-child(even){border-left:1px solid var(--line);padding-left:14px}
+.pg4>div:nth-child(n+3){border-top:1px solid var(--line)}
+.pg4 .k{font-size:14px;color:var(--t2)}.pg4 .v{font-size:25px;font-weight:800;line-height:1.2;white-space:nowrap;margin-top:2px}
+.pg4 .v em{font-style:normal;font-size:15px;font-weight:600;margin-left:1px}.pg4 .v.pf{color:var(--up)}
+.pg4 .s{font-size:13px;color:var(--t3);margin-top:1px}
+.cht{width:100%;border-collapse:collapse;font-size:15px}
+.cht th{font-size:12px;color:var(--t3);font-weight:600;text-align:right;padding:0 0 6px;border:0}
+.cht th:first-child{text-align:left}
+.cht td{padding:10px 0 10px 4px;border-top:1px solid #f0f1f3;border-bottom:0;text-align:right;font-weight:700;white-space:nowrap;vertical-align:middle}
+.cht td:first-child{text-align:left;padding-left:11px;position:relative}
+.cht td:first-child:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:2px;background:var(--c)}
+.cht td small{display:block;font-size:12px;font-weight:600;color:var(--c)}
+.cht .gp{display:inline-block;padding:3px 8px;border-radius:8px;background:var(--c);color:#fff}
+.cht tr.dim td{color:var(--t3);font-weight:500}
+.glg{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:12px;color:var(--t2)}
+.glg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:4px;vertical-align:-1px}
 .note{font-size:12px;color:var(--t3);line-height:1.6;padding:2px 4px 20px}
 
 #ptr{flex:0 0 auto;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px}
@@ -219,6 +237,23 @@ function pnlSvg(d){var w=520,h=170,b=18,top=18,mx=1,mn=0;d.forEach(function(x){m
 function prodBox(name,profit,ad,left,extra){var bad=left<0;
  return '<div style="background:#f7f8fa;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:15px">'+name+'</span><span class="pill '+(bad?'p-bad':'p-good')+'">'+(bad?'손해':'남음')+'</span></div>'+
  '<div style="font-size:24px;font-weight:800;margin:6px 0 2px" class="'+(bad?'neg':'')+'">'+sw(left)+'</div><div class="k" style="font-size:12px;color:var(--t3)">이익 '+man(profit)+' · 광고비 '+man(ad)+(extra||'')+'</div></div>'}
+/* 채널 신호등 (12/06 이사님 「1.이대로해보자 2.넣자」, 현재 가설)
+   배수 = 그 채널 유입 주문의 광고비 전 이익 ÷ 그 채널 광고비 → 2↑ 최고(파랑) · 1.3~2 좋음(초록) · 1~1.3 보통(노랑) · 0.7~1 나쁨(주황) · 0.7↓ 아주 나쁨(빨강)
+   판단 보류(회색) = 광고비 3만 원 미만 또는 주문 3건 미만 — 하루 1~2건으로 색이 뒤집히는 것 방지
+   매출·이익 = 시트 일손익 AD~AH(전체주문 SUMIFS, 정확값). 그 열이 아직 안 오면 그날 주문당 평균으로 추정(*) */
+var GRADE=[[2,'#2563eb','최고'],[1.3,'#1f9d55','좋음'],[1,'#d9a400','보통'],[0.7,'#f08a12','나쁨'],[-1e9,'#e0352b','아주 나쁨']];
+function grade(p,sp,n){if(!sp)return {c:'#c4c8cf',t:'광고비 없음'};var x=p/sp,g=GRADE.filter(function(a){return x>=a[0]})[0],xs=(Math.round(x*10)/10)+'배';
+ if(sp<30000||n<3)return {c:'#9aa1ab',t:'판단 보류 · '+xs};return {c:g[1],t:g[2]+' '+xs}}
+function chTable(y,N){var est=y.length<34||String(y[29]||'')==='',n=N(y,1)||1,ps=N(y,2)/n,pp=N(y,7);
+ var yn=N(y,25),tn=N(y,26),mn=Math.max(0,N(y,19)-yn-tn),on=N(y,20)+N(y,21);
+ var ys=est?yn*ps:N(y,30),ts=est?tn*ps:N(y,31),ms=est?mn*ps:N(y,29)-ys-ts,os=N(y,2)-(est?(mn+yn+tn)*ps:N(y,29));
+ var yp=est?yn*pp:N(y,32),tp=est?tn*pp:N(y,33),mp=N(y,16)-yp-tp,op=N(y,17)+N(y,18);
+ var row=function(nm,sp,s,p,k){var g=grade(p,sp,k),l=p-sp;return '<tr style="--c:'+g.c+'"><td>'+nm+'<small>'+g.t+'</small></td><td>'+(sp?W(sp):'–')+'</td><td>'+W(s)+(est?'*':'')+'</td><td><span class="gp">'+sw(Math.round(l))+'</span></td></tr>'};
+ return '<div class="card"><div class="lbl">채널별 어제</div><table class="cht"><tr><th>채널</th><th>광고비</th><th>매출</th><th>남는 돈</th></tr>'+
+  row('메타',N(y,22),ms,mp,mn)+row('유튜브',N(y,23),ys,yp,yn)+row('틱톡',N(y,24),ts,tp,tn)+
+  '<tr class="dim" style="--c:#d5d9df"><td>광고 외<small style="color:var(--t3)">콘텐츠·UTM 없음 '+on+'건</small></td><td>–</td><td>'+W(os)+'</td><td>'+sw(Math.round(op))+'</td></tr></table>'+
+  '<div class="glg"><span style="--c:#2563eb">최고 2배↑</span><span style="--c:#1f9d55">좋음 1.3~2</span><span style="--c:#d9a400">보통 1~1.3</span><span style="--c:#f08a12">나쁨 0.7~1</span><span style="--c:#e0352b">아주 나쁨 0.7↓</span><span style="--c:#9aa1ab">보류: 광고비 3만↓·주문 3건↓</span></div>'+
+  '<div class="sub" style="margin-top:4px">배수 = 그 채널 주문으로 번 이익(광고비 전) ÷ 그 채널 광고비 · 메타 '+mn+' · 유튜브 '+yn+' · 틱톡 '+tn+'건'+(est?' · * 주문당 평균으로 추정':'')+'</div></div>'}
 function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
  var y=p.sum[0],wk=p.sum[1],mo=p.sum[2],N=function(r,i){return num(r[i])};
  var ads=function(r){var g=N(r,23),t=N(r,24);return (g||t)?' <span style="color:var(--t3)">(메타 '+W(N(r,22))+(g?' · 유튜브 '+W(g):'')+(t?' · 틱톡 '+W(t):'')+')</span>':''};
@@ -237,8 +272,12 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · 아침 8:30 시�
  var tot=Math.max(1,N(wk,16)+N(wk,17)+N(wk,18)),pa=N(wk,16)/tot*100,pc=N(wk,17)/tot*100,pu=N(wk,18)/tot*100;
  var html=
  '<div class="card"><div class="lbl">어제 남은 돈</div><div class="big '+(N(y,5)<0?'minus':'plus')+'">'+sw(N(y,5))+'원</div>'+
- '<div class="sub">주문 '+W(N(y,1))+'건 · 이익 '+W(N(y,3))+' − 광고비 '+W(N(y,4))+ads(y)+'</div>'+
- '<div class="row3" style="margin-top:12px"><div class="mini"><div class="k">7일 남은 돈</div><div class="v '+(N(wk,5)<0?'neg':'')+'">'+sman(N(wk,5))+'</div><div class="k">주문 '+W(N(wk,1))+'건</div></div>'+
+ '<div class="pg4"><div><div class="k">주문</div><div class="v">'+W(N(y,1))+'<em>건</em></div><div class="s">2개 이상 '+Math.round(N(y,9)*100)+'%</div></div>'+
+  '<div><div class="k">매출</div><div class="v">'+W(N(y,2))+'</div><div class="s">주문당 '+(N(y,1)?W(N(y,2)/N(y,1)):'-')+'</div></div>'+
+  '<div><div class="k">이익 (광고비 전)</div><div class="v pf">'+W(N(y,3))+'</div><div class="s">매출의 '+(N(y,2)?Math.round(N(y,3)/N(y,2)*100):0)+'%</div></div>'+
+  '<div><div class="k">광고비</div><div class="v">− '+W(N(y,4))+'</div><div class="s">이익의 '+(N(y,3)?Math.round(N(y,4)/N(y,3)*100):0)+'%</div></div></div></div>'+
+ chTable(y,N)+
+ '<div class="card"><div class="row3"><div class="mini"><div class="k">7일 남은 돈</div><div class="v '+(N(wk,5)<0?'neg':'')+'">'+sman(N(wk,5))+'</div><div class="k">주문 '+W(N(wk,1))+'건</div></div>'+
  '<div class="mini'+(perOrder<0?' warn':'')+'"><div class="k">주문 1건당 남는 돈</div><div class="v">'+sw(perOrder)+'</div><div class="k">이익 '+W(N(wk,7))+' − 광고비 '+W(N(wk,6))+'</div></div>'+
  '<div class="mini"><div class="k">2개 이상 비중</div><div class="v">'+Math.round(N(wk,9)*100)+'%</div><div class="k">7일 · '+W(N(wk,8))+'건</div></div></div></div>'+
  '<div class="card"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px"><span style="color:var(--t2)">월 이익 목표 1,000만 대비</span><span style="font-weight:700">'+sman(runMonth)+' · '+Math.round(goalPct)+'%</span></div>'+
@@ -275,7 +314,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261205-1610';
+var BUILD='20261206-0950';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
