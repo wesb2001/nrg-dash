@@ -90,9 +90,14 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 var W=function(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
 var man=function(n){return n>=10000?(Math.round(n/1000)/10)+'만':W(n)};
 function delta(a,b){var d=a-b;if(!d)return '<span class="d">±0</span>';return '<span class="d '+(d>0?'up':'down')+'">'+(d>0?'▲':'▼')+Math.abs(d)+'</span>'}
+/* 12/06 이사님 「막대 누르면 나오는 검은 말풍선이 안 없어지고 계속 떠 있음」 — 폰은 mouseleave가 없어서 생긴 문제.
+   스크롤·다른 곳 터치·탭 이동 때 숨기고, 터치로 띄운 건 2.5초 뒤 자동으로 숨김 */
+var TIPT=0;function tipHide(){var t=document.getElementById('tip');if(t)t.style.display='none';clearTimeout(TIPT)}
+document.addEventListener('scroll',tipHide,true);
+document.addEventListener('touchstart',function(e){if(!e.target.closest('[data-tip]'))tipHide()},{passive:true,capture:true});
 function tipOn(el){var tip=document.getElementById('tip');el.addEventListener('mousemove',show);el.addEventListener('touchstart',show,{passive:true});
  el.addEventListener('mouseleave',function(){tip.style.display='none'});
- function show(e){var t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}var p=e.touches?e.touches[0]:e;tip.innerHTML=t.getAttribute('data-tip');tip.style.display='block';tip.style.left=Math.min(p.clientX+10,innerWidth-170)+'px';tip.style.top=(p.clientY-44)+'px'}}
+ function show(e){var t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}var p=e.touches?e.touches[0]:e;tip.innerHTML=t.getAttribute('data-tip');tip.style.display='block';tip.style.left=Math.min(p.clientX+10,innerWidth-170)+'px';tip.style.top=(p.clientY-44)+'px';clearTimeout(TIPT);if(e.touches)TIPT=setTimeout(tipHide,2500)}}
 function hourSvg(h0,h1,nowH){var w=520,h=120,b=18,max=Math.max(1,Math.max.apply(null,h0.concat(h1))),cw=w/24,s='';
  for(var i=0;i<24;i++){var x=i*cw,y1=(h-b)*h1[i]/max,y0=(h-b)*h0[i]/max,bw=(cw-6)/2;
   s+='<g data-tip="'+i+'시 · 오늘 '+h0[i]+'건 · 어제 '+h1[i]+'건"><rect x="'+x+'" y="0" width="'+cw+'" height="'+h+'" fill="transparent"/>';
@@ -302,7 +307,7 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · 아침 8:30 시�
 
 /* ── 탭 ── */
 var pager=document.getElementById('pager'),tabs=[].slice.call(document.querySelectorAll('.tabs button'));
-function setTab(i,scroll){CUR=i;tabs.forEach(function(b,k){b.classList.toggle('on',k===i)});showAt();
+function setTab(i,scroll){tipHide();CUR=i;tabs.forEach(function(b,k){b.classList.toggle('on',k===i)});showAt();
  if(scroll)pager.scrollTo({left:i*pager.clientWidth,behavior:'smooth'});
  try{localStorage.setItem('nrgtab',i)}catch(e){}
  if(i===1&&Date.now()-LAST[1]>300000)loadMeta();if(i===2&&Date.now()-LAST[2]>600000)loadProfit()}
@@ -321,7 +326,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261206-1300';
+var BUILD='20261206-1645';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
