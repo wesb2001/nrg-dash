@@ -158,10 +158,12 @@ function judge(s){var base=s.jd?PROFIT.jd:PROFIT.nrg,t=s.t;
  return '<span class="pill p-bad">손해</span>'}
 /* 주문 내역 유입 채널 (12/04, 이사님 「각 판매건마다 어느 채널인지」) — 서버 sdChan_: 카페24 애널리틱스 주문별 UTM, sdMetaData 채널별 오늘과 같은 기준 */
 var CHN={meta:'메타 광고',youtube:'유튜브 광고',tiktok:'틱톡 광고'},SRC={instagram:'인스타',youtube:'유튜브',tiktok:'틱톡',naver:'네이버',kakao:'카카오',facebook:'페이스북',threads:'스레드'};
+/* 12/06 이사님 「메타·틱톡·유튜브·유입미확인 컬러 구분」 — 메타 파랑 · 틱톡 검정 · 유튜브 빨강 · 콘텐츠 초록 · 미확인 회색 점선 */
+var CHC={meta:'background:#1877f2;color:#fff',youtube:'background:#e5281f;color:#fff',tiktok:'background:#111;color:#fff;box-shadow:inset -3px 0 #25f4ee'};
 function chTag(c){if(!c)return '';var t,cl;
- if(CHN[c]){t=CHN[c];cl='background:#e7f0fc;color:#1f5fae'}
+ if(CHN[c]){t=CHN[c];cl=CHC[c]+';font-weight:700'}
  else if(c.indexOf('content:')===0){var s=c.slice(8);t=(SRC[s]||s||'')+(s?' ':'')+'콘텐츠';cl='background:#e3f6e9;color:#0a7d2c'}
- else{t='유입 미확인';cl='background:#f0f2f5;color:#8a909b'}
+ else{t='유입 미확인';cl='background:#fff;color:#8a909b;box-shadow:inset 0 0 0 1px #c4c8cf'}
  return ' <span style="display:inline-block;padding:0 6px;border-radius:6px;font-size:11px;line-height:17px;'+cl+'">'+t+'</span>'}
 function cmpBox(lbl,a){return '<div><div class="k">'+lbl+'</div><div class="v">'+won(a.spend)+'</div><div class="k">구매 '+a.pur+' · 구매당 '+(a.cpa?W(a.cpa):'-')+' · 랜딩→구매 '+pct(a.lpr)+'</div></div>'}
 /* 채널별 오늘 (12/02 v0.5) — 구매·이익 = 카페24 실제 주문(UTM), 지출 = 메타 API · 구글 매시간 · 틱톡은 API 승인 전이라 오늘은 일 예산 비례 추정 */
@@ -314,7 +316,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261206-0950';
+var BUILD='20261206-1015';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
