@@ -269,7 +269,6 @@ function chTable(y,N){var est=y.length<34||String(y[29]||'')==='',n=N(y,1)||1,ps
 function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · 아침 8:30 시트';showAt();
  var y=p.sum[0],wk=p.sum[1],mo=p.sum[2],N=function(r,i){return num(r[i])};
  var ads=function(r){var g=N(r,23),t=N(r,24);return (g||t)?' <span style="color:var(--t3)">(메타 '+W(N(r,22))+(g?' · 유튜브 '+W(g):'')+(t?' · 틱톡 '+W(t):'')+')</span>':''};
- var adSub=function(r){var g=N(r,25),t=N(r,26);return (g||t)?' <span style="color:var(--t3)">(유튜브 '+W(g)+' · 틱톡 '+W(t)+')</span>':''};
  var today=new Date(),td=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
  var days=p.rows.filter(function(r){return String(r[0]).slice(0,10)!==td}).slice(0,14).reverse().map(function(r){return {d:String(r[0]).slice(5,10).replace('-','/'),n:N(r,1),s:N(r,2),p:N(r,3),a:N(r,4),v:N(r,5),two:N(r,9)}});
  var perOrder=N(wk,7)-N(wk,6),runMonth=N(wk,5)/7*30,goalPct=Math.max(0,Math.min(100,runMonth/GOAL*100));
@@ -281,7 +280,16 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · 아침 8:30 시�
  if(perOrder<0)msg.push(['bad','7일 평균 주문 1건 팔 때마다 '+W(-perOrder)+'원씩 손해']);
  var best=days.slice().sort(function(a,b){return b.v-a.v})[0];
  if(best&&best.v>0)msg.push(['good','가장 많이 남은 날 '+best.d+' '+sman(best.v)+'원 · 그날 2개 이상 '+Math.round(best.two*100)+'% (7일 평균 '+Math.round(N(wk,9)*100)+'%)']);
- var tot=Math.max(1,N(wk,16)+N(wk,17)+N(wk,18)),pa=N(wk,16)/tot*100,pc=N(wk,17)/tot*100,pu=N(wk,18)/tot*100;
+ var tot=Math.max(1,N(wk,16)+N(wk,17)+N(wk,18));
+ /* 어디서 팔렸나 — 광고를 메타·틱톡·유튜브로 나눔 (12/09 이사님 「광고 하나로 표현하지 말고 메타·틱톡·유튜브 각각」)
+    건수 = 7일 줄 Z·AA(유튜브·틱톡), 메타 = 광고 − 둘 / 이익 = 일별 줄 AG·AH(정확값) 7일 합 — chHist와 같은 방식, 그 열이 빈 날은 그날 주문당 평균 이익으로 추정(*) · 메타 이익 = 광고 이익 − 유튜브 − 틱톡 */
+ var wyn=N(wk,25),wtn=N(wk,26),wan=N(wk,19),wmn=Math.max(0,wan-wyn-wtn),wap=N(wk,16),wEst=false,wyp=0,wtp=0;
+ p.rows.filter(function(r){return String(r[0]).slice(0,10)<td}).slice(0,7).forEach(function(r){[[25,32],[26,33]].forEach(function(c,i){
+  var n=N(r,c[0]),ok=r.length>c[1]&&String(r[c[1]]).trim()!=='',v=ok?N(r,c[1]):n*N(r,7);if(n&&!ok)wEst=true;if(i)wtp+=v;else wyp+=v})});
+ if(wyp+wtp>wap){var wk_=wap/(wyp+wtp);wyp*=wk_;wtp*=wk_;wEst=true}
+ var wmp=wap-wyp-wtp;
+ var seg=function(v,c){var w=Math.max(0,v)/tot*100;return w>0?'<div style="width:'+w+'%;background:'+c+'"></div>':''};
+ var srcRow=function(c,nm,n,v,e){return '<div><span class="dot" style="background:'+c+'"></span>'+nm+' '+W(n)+'건 · '+man(v)+'원'+(e?'*':'')+'</div>'};
  var html=
  '<div class="card"><div class="lbl">어제 남은 돈</div><div class="big '+(N(y,5)<0?'minus':'plus')+'">'+sw(N(y,5))+'원</div>'+
  '<div class="pg4"><div><div class="k">주문</div><div class="v">'+W(N(y,1))+'<em>건</em></div><div class="s">2개 이상 '+Math.round(N(y,9)*100)+'%</div></div>'+
@@ -300,9 +308,11 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · 아침 8:30 시�
  '<div class="card"><div class="lbl">제품별 (최근 7일)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
   prodBox('누룽지 메이커',N(wk,10),N(wk,11),nl,'')+prodBox('저당밥솥',N(wk,13),N(wk,14),jl,'')+'</div></div>'+
  '<div class="card"><div class="lbl">어디서 팔렸나 (최근 7일 · 광고비 전 이익)</div>'+
-  '<div style="display:flex;height:12px;border-radius:5px;overflow:hidden;gap:2px;margin:4px 0 10px"><div style="width:'+pa+'%;background:var(--s1)"></div><div style="width:'+pc+'%;background:#1baf7a"></div><div style="width:'+pu+'%;background:#c4c8cf"></div></div>'+
-  '<div style="font-size:13px;color:var(--t2);line-height:1.8"><div><span class="dot" style="background:var(--s1)"></span>광고 '+W(N(wk,19))+'건 · '+man(N(wk,16))+'원'+adSub(wk)+'</div><div><span class="dot" style="background:#1baf7a"></span>콘텐츠(DM·링크) '+W(N(wk,20))+'건 · '+man(N(wk,17))+'원</div><div><span class="dot" style="background:#c4c8cf"></span>UTM 없음 '+W(N(wk,21))+'건 · '+man(N(wk,18))+'원</div></div></div>'+
- '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 광고비(메타·유튜브·틱톡, VAT 제외 — 유튜브·틱톡은 12/1 자동 수집 연결부터). 숫자는 매일 아침 8:30 시트 기준이고, 오늘 실시간은 광고 탭 맨 위. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다. 카페24는 광고를 한 번 누른 사람의 재방문 주문도 광고로 묶는 것으로 보여(근거 약함) 「광고」가 실제보다 크게, 「UTM 없음」은 작게 나옵니다.</div>';
+  '<div style="display:flex;height:12px;border-radius:5px;overflow:hidden;gap:2px;margin:4px 0 10px">'+seg(wmp,'#1877f2')+seg(wtp,'#111')+seg(wyp,'#e5281f')+seg(N(wk,17),'#1baf7a')+seg(N(wk,18),'#c4c8cf')+'</div>'+
+  '<div style="font-size:13px;color:var(--t2);line-height:1.8">'+srcRow('#1877f2','메타',wmn,wmp,wEst)+srcRow('#111','틱톡',wtn,wtp,wEst)+srcRow('#e5281f','유튜브',wyn,wyp,wEst)+
+  srcRow('#1baf7a','콘텐츠(DM·링크)',N(wk,20),N(wk,17))+srcRow('#c4c8cf','UTM 없음',N(wk,21),N(wk,18))+
+  '<div style="color:var(--t3);font-size:12px">광고 합계 '+W(wan)+'건 · '+man(wap)+'원'+(wEst?' · * 일부 날짜는 주문당 평균으로 추정':'')+'</div></div></div>'+
+ '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 광고비(메타·유튜브·틱톡, VAT 제외 — 유튜브·틱톡은 12/1 자동 수집 연결부터). 숫자는 매일 아침 8:30 시트 기준이고, 오늘 실시간은 광고 탭 맨 위. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다. 카페24는 광고를 한 번 누른 사람의 재방문 주문도 광고로 묶는 것으로 보여(근거 약함) 광고(메타·틱톡·유튜브)가 실제보다 크게, 「UTM 없음」은 작게 나옵니다.</div>';
  document.getElementById('profit').innerHTML=html;tipOn(document.getElementById('pnl'))}
 
 /* ── 탭 ── */
@@ -326,7 +336,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261206-1645';
+var BUILD='20261209-1210';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
