@@ -305,6 +305,16 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · 아침 8:30 시�
   var n=N(r,c[0]),ok=r.length>c[1]&&String(r[c[1]]).trim()!=='',v=ok?N(r,c[1]):n*N(r,7);if(n&&!ok)wEst=true;if(i)wtp+=v;else wyp+=v})});
  if(wyp+wtp>wap){var wk_=wap/(wyp+wtp);wyp*=wk_;wtp*=wk_;wEst=true}
  var wmp=wap-wyp-wtp;
+ /* 광고별 남는 돈 (12/10 이사님 「밑에 비슷한 그래프 하나 더 — 광고당 남는 돈」)
+    = 위 「어디서 팔렸나」의 채널 이익(같은 7일) − 그 채널 광고비(일별 줄 W·X·Y 7일 합) · 메타 광고비에는 저당 세트 포함 */
+ var wsp=[0,0,0];p.rows.filter(function(r){return String(r[0]).slice(0,10)<td}).slice(0,7).forEach(function(r){wsp[0]+=N(r,22);wsp[1]+=N(r,24);wsp[2]+=N(r,23)});
+ var adL=[['#1877f2','메타',wmp,wsp[0],wmn],['#111','틱톡',wtp,wsp[1],wtn],['#e5281f','유튜브',wyp,wsp[2],wyn]].map(function(a){return {c:a[0],nm:a[1],p:a[2],sp:Math.round(a[3]),n:a[4],l:Math.round(a[2]-a[3])}});
+ var adMx=Math.max.apply(null,adL.map(function(a){return Math.abs(a.l)}).concat([1])),adNeg=adL.some(function(a){return a.l<0}),adTot=adL.reduce(function(s,a){return s+a.l},0),adSp=adL.reduce(function(s,a){return s+a.sp},0);
+ var adBar=function(a){var w=Math.abs(a.l)/adMx*(adNeg?50:100),neg=a.l<0;
+  return '<div style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;align-items:baseline;font-size:14px"><span><span class="dot" style="background:'+a.c+'"></span>'+a.nm+'</span><b class="'+(neg?'neg':'')+'" style="font-size:16px">'+sman(a.l)+'원'+(wEst?'*':'')+'</b></div>'+
+  '<div style="position:relative;height:12px;background:#f1f3f5;border-radius:5px;margin:5px 0 3px">'+(adNeg?'<div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#c8ccd3"></div>':'')+
+  '<div style="position:absolute;top:0;bottom:0;'+(neg?'right:50%':'left:'+(adNeg?'50%':'0'))+';width:'+w+'%;background:'+(neg?'#e34948':'#1baf7a')+';border-radius:4px"></div></div>'+
+  '<div style="font-size:12px;color:var(--t3)">이익 '+man(Math.max(0,a.p))+' − 광고비 '+man(a.sp)+' · '+a.n+'건 · 건당 '+(a.n?sw(Math.round(a.l/a.n)):'-')+'</div></div>'};
  var seg=function(v,c){var w=Math.max(0,v)/tot*100;return w>0?'<div style="width:'+w+'%;background:'+c+'"></div>':''};
  var srcRow=function(c,nm,n,v,e){return '<div><span class="dot" style="background:'+c+'"></span>'+nm+' '+W(n)+'건 · '+man(v)+'원'+(e?'*':'')+'</div>'};
  var html=
@@ -329,6 +339,8 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · 아침 8:30 시�
   '<div style="font-size:13px;color:var(--t2);line-height:1.8">'+srcRow('#1877f2','메타',wmn,wmp,wEst)+srcRow('#111','틱톡',wtn,wtp,wEst)+srcRow('#e5281f','유튜브',wyn,wyp,wEst)+
   srcRow('#1baf7a','콘텐츠(DM·링크)',N(wk,20),N(wk,17))+srcRow('#c4c8cf','UTM 없음',N(wk,21),N(wk,18))+
   '<div style="color:var(--t3);font-size:12px">광고 합계 '+W(wan)+'건 · '+man(wap)+'원'+(wEst?' · * 일부 날짜는 주문당 평균으로 추정':'')+'</div></div></div>'+
+ '<div class="card"><div class="lbl">광고별 남는 돈 (최근 7일 · 이익 − 광고비)</div>'+adL.map(adBar).join('')+
+  '<div style="color:var(--t3);font-size:12px">광고 합계 '+sman(adTot)+'원 · 광고비 '+man(adSp)+'원 · 메타 광고비에 저당 세트 포함'+(wEst?' · * 일부 날짜 추정':'')+'</div></div>'+
  '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 광고비(메타·유튜브·틱톡, VAT 제외 — 유튜브·틱톡은 12/1 자동 수집 연결부터). 숫자는 매일 아침 8:30 시트 기준이고, 오늘 실시간은 광고 탭 맨 위. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다. 카페24는 광고를 한 번 누른 사람의 재방문 주문도 광고로 묶는 것으로 보여(근거 약함) 광고(메타·틱톡·유튜브)가 실제보다 크게, 「UTM 없음」은 작게 나옵니다.</div>';
  document.getElementById('profit').innerHTML=html;tipOn(document.getElementById('pnl'))}
 
@@ -353,7 +365,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261210-1645';
+var BUILD='20261210-1915';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
