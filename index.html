@@ -130,8 +130,14 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
  (r.w1_same?'<div><div class="k">지난주 '+'일월화수목금토'.charAt(new Date().getDay())+'<br>같은 시각</div><div class="v">'+r.w1_same.n+'건 '+delta(t.n,r.w1_same.n)+'</div><div class="k">'+man(r.w1_same.amt)+'원<br>하루 '+r.w1_all.n+'건</div></div>':'<div><div class="k">그제<br>같은 시각</div><div class="v">'+r.d2_same.n+'건 '+delta(t.n,r.d2_same.n)+'</div><div class="k">'+man(r.d2_same.amt)+'원<br>하루 '+r.d2_all.n+'건</div></div>')+
  (r.a7_same?'<div><div class="k">7일 평균<br>같은 시각</div><div class="v">'+r.a7_same.n+'건 '+delta1(t.n,r.a7_same.n)+'</div><div class="k">'+man(r.a7_same.amt)+'원<br>하루 '+Math.round(r.a7_all.n)+'건</div></div>':'<div><div class="k">7일 평균<br>같은 시각</div><div class="v" style="color:var(--t3)">-</div><div class="k">집계 중(최대 10분)</div></div>')+'</div></div>'+
  '<div class="card row3"><div class="mini'+(r.lastAgo>=180?' warn':'')+'"><div class="k">마지막 주문</div><div class="v">'+ago+'</div><div class="k">'+r.lastHm+'</div></div>'+
- '<div class="mini"><div class="k">배송 준비</div><div class="v">'+r.prep+'건</div></div>'+
- '<div class="mini"><div class="k">입금 전</div><div class="v">'+r.waiting+'건</div></div></div>'+
+ /* 12/10 이사님 「카페24에서 배송준비중·배송중·취소·환불 숫자」 — 서버 st = 카페24 주문 상태별 건수(최근 89일, 「오늘의 할 일」과 같은 기준). 없으면 예전 계산 */
+ (function(){var st=r.st||{},z=function(x){return x==null?'?':x},prep=st.ready!=null?st.ready:r.prep,
+  cn=(st.cancelReq||0)+(st.cancelIng||0),rn=(st.retReq||0)+(st.retIng||0)+(st.refund||0);
+  return '<div class="mini"><div class="k">배송 준비중</div><div class="v">'+prep+'건</div>'+(st.wait||st.hold?'<div class="k">대기 '+(st.wait||0)+' · 보류 '+(st.hold||0)+'</div>':'')+'</div>'+
+  '<div class="mini"><div class="k">배송중</div><div class="v">'+z(st.ship)+'건</div></div></div>'+
+  '<div class="card row3"><div class="mini'+(cn?' warn':'')+'"><div class="k">취소</div><div class="v">'+(r.st?cn:'?')+'건</div><div class="k">신청 '+z(st.cancelReq)+' · 처리중 '+z(st.cancelIng)+'</div></div>'+
+  '<div class="mini'+(rn?' warn':'')+'"><div class="k">반품·환불</div><div class="v">'+(r.st?rn:'?')+'건</div><div class="k">반품 '+((st.retReq||0)+(st.retIng||0))+' · 환불전 '+z(st.refund)+'</div></div>'+
+  '<div class="mini"><div class="k">입금 전</div><div class="v">'+r.waiting+'건</div></div></div>'})()+
  '<div class="card"><div class="lbl">시간대별 주문</div><div class="legend"><span><i style="background:var(--s1)"></i>오늘</span><span><i style="background:var(--s1l)"></i>어제</span></div><div id="hs">'+hourSvg(r.h0,r.h1,nowH)+'</div></div>'+
  '<div class="card"><div class="lbl">최근 14일 매출 (막대 위 숫자 = 건수)</div><div id="ds">'+daySvg(r.daily)+'</div></div>'+
  '<div class="card"><div class="lbl">주문 내역 <span style="font-size:12px;color:var(--t3)">· 초록 줄 = 저당밥솥 · 노란 줄 = 누룽지 2개 이상</span></div><table>'+rows+'</table></div>';
@@ -342,7 +348,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261210-1010';
+var BUILD='20261210-1400';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
