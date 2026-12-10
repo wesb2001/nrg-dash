@@ -17,6 +17,9 @@
 .cmp div{background:#f7f8fa;border-radius:12px;padding:10px 12px}
 .cmp .k{font-size:13px;color:var(--t3)}.cmp .v{font-size:20px;font-weight:700;margin-top:2px}
 .cmp .d{font-size:13px;font-weight:600}.up{color:var(--up)}.down{color:var(--down)}
+/* 12/10 판매 탭 비교 3칸(어제·지난주·7일 평균) — 폰 폭에 맞게 작게 */
+.cmp.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cmp.c3>div{padding:9px 8px}
+.cmp.c3 .k{font-size:12px;line-height:1.35}.cmp.c3 .v{font-size:18px;white-space:nowrap}.cmp.c3 .d{font-size:12px}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .mini .v{font-size:22px;font-weight:800}.mini .k{font-size:12px;color:var(--t3)}
 .mini.warn .v{color:var(--down)}
@@ -89,6 +92,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 <script>
 var W=function(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
 var man=function(n){return n>=10000?(Math.round(n/1000)/10)+'만':W(n)};
+function delta1(a,b){var d=Math.round((a-b)*10)/10;if(!d)return '<span class="d">±0</span>';return '<span class="d '+(d>0?'up':'down')+'">'+(d>0?'▲':'▼')+Math.abs(d)+'</span>'}
 function delta(a,b){var d=a-b;if(!d)return '<span class="d">±0</span>';return '<span class="d '+(d>0?'up':'down')+'">'+(d>0?'▲':'▼')+Math.abs(d)+'</span>'}
 /* 12/06 이사님 「막대 누르면 나오는 검은 말풍선이 안 없어지고 계속 떠 있음」 — 폰은 mouseleave가 없어서 생긴 문제.
    스크롤·다른 곳 터치·탭 이동 때 숨기고, 터치로 띄운 건 2.5초 뒤 자동으로 숨김 */
@@ -121,8 +125,10 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
  document.getElementById('app').innerHTML=
  '<div class="card"><div class="lbl">오늘 판매</div><div class="hero"><span class="n">'+t.n+'</span><span class="u">건</span><span class="w">'+W(t.amt)+'원</span></div>'+
  '<div class="chips"><span class="chip">누룽지 '+t.nrg+'개</span><span class="chip jd">저당밥솥 '+t.jd+'개</span></div>'+
- '<div class="cmp"><div><div class="k">어제 같은 시각</div><div class="v">'+r.y_same.n+'건 '+delta(t.n,r.y_same.n)+'</div><div class="k">'+man(r.y_same.amt)+'원 · 하루 '+r.y_all.n+'건</div></div>'+
- (r.w1_same?'<div><div class="k">지난주 '+'일월화수목금토'.charAt(new Date().getDay())+'요일 같은 시각</div><div class="v">'+r.w1_same.n+'건 '+delta(t.n,r.w1_same.n)+'</div><div class="k">'+man(r.w1_same.amt)+'원 · 하루 '+r.w1_all.n+'건</div></div>':'<div><div class="k">그제 같은 시각</div><div class="v">'+r.d2_same.n+'건 '+delta(t.n,r.d2_same.n)+'</div><div class="k">'+man(r.d2_same.amt)+'원 · 하루 '+r.d2_all.n+'건</div></div>')+'</div></div>'+
+ /* 12/10 이사님 「지난 7일 평균과 비교하는 칸 하나 더」 — 서버 a7_same(어제~7일 전 같은 시각까지 건수·금액 평균), a7_all(하루 평균 건수) */
+ '<div class="cmp c3"><div><div class="k">어제<br>같은 시각</div><div class="v">'+r.y_same.n+'건 '+delta(t.n,r.y_same.n)+'</div><div class="k">'+man(r.y_same.amt)+'원<br>하루 '+r.y_all.n+'건</div></div>'+
+ (r.w1_same?'<div><div class="k">지난주 '+'일월화수목금토'.charAt(new Date().getDay())+'<br>같은 시각</div><div class="v">'+r.w1_same.n+'건 '+delta(t.n,r.w1_same.n)+'</div><div class="k">'+man(r.w1_same.amt)+'원<br>하루 '+r.w1_all.n+'건</div></div>':'<div><div class="k">그제<br>같은 시각</div><div class="v">'+r.d2_same.n+'건 '+delta(t.n,r.d2_same.n)+'</div><div class="k">'+man(r.d2_same.amt)+'원<br>하루 '+r.d2_all.n+'건</div></div>')+
+ (r.a7_same?'<div><div class="k">7일 평균<br>같은 시각</div><div class="v">'+r.a7_same.n+'건 '+delta1(t.n,r.a7_same.n)+'</div><div class="k">'+man(r.a7_same.amt)+'원<br>하루 '+Math.round(r.a7_all.n)+'건</div></div>':'<div><div class="k">7일 평균<br>같은 시각</div><div class="v" style="color:var(--t3)">-</div><div class="k">집계 중(최대 10분)</div></div>')+'</div></div>'+
  '<div class="card row3"><div class="mini'+(r.lastAgo>=180?' warn':'')+'"><div class="k">마지막 주문</div><div class="v">'+ago+'</div><div class="k">'+r.lastHm+'</div></div>'+
  '<div class="mini"><div class="k">배송 준비</div><div class="v">'+r.prep+'건</div></div>'+
  '<div class="mini"><div class="k">입금 전</div><div class="v">'+r.waiting+'건</div></div></div>'+
@@ -336,7 +342,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261209-1210';
+var BUILD='20261210-1010';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
