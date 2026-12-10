@@ -108,7 +108,7 @@ function hourSvg(h0,h1,nowH,h7){var w=520,h=136,b=18,top=h7?16:0,ph=h-b-top,all=
   s+='<g data-tip="'+i+'시 · 오늘 '+h0[i]+'건 · 어제 '+h1[i]+'건'+(h7?' · 7일 평균 '+h7[i]+'건':'')+'"><rect x="'+x+'" y="0" width="'+cw+'" height="'+h+'" fill="transparent"/>';
   if(h1[i])s+='<rect x="'+(x+2)+'" y="'+(h-b-y1)+'" width="'+bw+'" height="'+y1+'" rx="2" fill="var(--s1l)"/>';
   if(h0[i])s+='<rect x="'+(x+4+bw)+'" y="'+(h-b-y0)+'" width="'+bw+'" height="'+y0+'" rx="2" fill="var(--s1)"/>';
-  s+='</g>';if(i%3===0)s+='<text x="'+(x+cw/2)+'" y="'+(h-4)+'" text-anchor="middle">'+i+'</text>';
+  s+='</g><text x="'+(x+cw/2)+'" y="'+(h-4)+'" text-anchor="middle" style="font-size:9.5px">'+i+'</text>';
   if(h7){var py=h-b-ph*h7[i]/max;pts.push((x+cw/2).toFixed(1)+','+py.toFixed(1));
    lab+='<circle cx="'+(x+cw/2)+'" cy="'+py+'" r="2.2" fill="var(--avg)" style="pointer-events:none"/>';
    if(h7[i]>=0.1)lab+='<text x="'+(x+cw/2)+'" y="'+(py-5)+'" text-anchor="middle" style="fill:var(--avg);font-size:9.5px;font-weight:700;pointer-events:none;stroke:#fff;stroke-width:3px;paint-order:stroke">'+h7[i]+'</text>'}}
@@ -376,8 +376,8 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261210-1930';
-function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
+var BUILD='20261210-1950';
+function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='20261210-1950']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
 setInterval(load,60000);setInterval(loadMeta,300000);setInterval(loadProfit,600000);
