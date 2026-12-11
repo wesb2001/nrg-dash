@@ -1,0 +1,18 @@
+{
+  "name": "올리버드",
+  "short_name": "올리버드",
+  "description": "톡 누를 때마다 분홍 새 올리가 파닥! 구름 기둥 사이로 날아가는 게임",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#7fcfff",
+  "theme_color": "#7fcfff",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

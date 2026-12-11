@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="올리버드">
+<meta name="theme-color" content="#9fdcff">
+<title>올리버드</title>
+<meta name="claude:search" content="아이들용 날개짓 게임. 화면을 톡 누를 때마다 작은 새 올리가 파닥 날아올라 구름 기둥 사이 틈으로 빠져나가요. 하늘색 하늘, 하얀 구름 기둥, 반짝 별을 모으는 원터치 비행 게임으로 쉬움과 어려움 단계가 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 하늘 오락실 · IDEA: 구름 사이를 나는 작은 새의 하늘길 · PICTURE: 게임 화면 자체 · COLOUR: 맑은 하늘색 + 분홍 새 올리 + 노랑 별 · LAYOUT: 제목 → 게임판(위에 단계 고르기) → 짧은 설명 */
+:root{color-scheme:light dark;--bg:light-dark(#eaf7ff,#101b33);--ink:light-dark(#24306b,#e6f0ff);--sub:light-dark(#4d5f96,#a9bfe3);--card:light-dark(#ffffff,#1a2a48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Jua',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 10px;text-align:center;font-weight:400}
+.stage{position:relative}
+#cv{width:100%;display:block;border-radius:18px;touch-action:manipulation;cursor:pointer;outline:none;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.pick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.88);border-radius:18px;padding:16px;text-align:center;color:#24306b}
+.pick[hidden]{display:none}
+.pick h2{margin:0;font-size:clamp(22px,6vw,32px);font-weight:400;line-height:1.15}
+.pick p{margin:0;font-size:clamp(15px,3.6vw,19px);color:#4d5f96}
+.lv{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.lv button{font:inherit;font-size:clamp(20px,5vw,28px);min-height:64px;min-width:150px;padding:10px 22px;border-radius:20px;border:4px solid #24306b;cursor:pointer;box-shadow:0 6px 0 #24306b;color:#24306b;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.lv button small{font-size:clamp(13px,3vw,16px);opacity:.8}
+.lv button:active{transform:translateY(4px);box-shadow:0 2px 0 #24306b}
+.lv button:focus-visible{outline:4px solid #ff6b8a;outline-offset:3px}
+.b1{background:#ffd23f}.b2{background:#ff9fc0}
+.how{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:16px;color:var(--sub)}
+.how b{color:var(--ink);font-weight:400}.how p{margin:4px 0}
+.big-btn{position:absolute;right:10px;bottom:10px;z-index:3;font:inherit;font-size:17px;min-height:44px;padding:6px 16px;border-radius:999px;border:3px solid #24306b;background:#fff;color:#24306b;cursor:pointer;box-shadow:0 4px 0 #24306b}
+.big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #24306b}
+.big-btn:focus-visible{outline:4px solid #ff6b8a;outline-offset:2px}
+/* 휴대폰을 옆으로 돌리면 화면 가득 */
+@media (orientation:landscape) and (max-height:560px){
+h1,.how{display:none}.inst.on{display:none!important}
+.wrap{max-width:none;padding:4px max(4px,env(safe-area-inset-right)) 4px max(4px,env(safe-area-inset-left))}
+.stage{width:min(100%,calc((100vh - 8px)*680/380));width:min(100%,calc((100dvh - 8px)*680/380));margin:0 auto}
+#cv{border-radius:10px;box-shadow:none}
+}
+/* 크게 보기 */
+html.big,html.big body{height:100%;overflow:hidden;background:#7fcfff}
+html.big h1,html.big .how{display:none}
+html.big .wrap{max-width:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center}
+html.big .stage{width:min(100%,calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*680/380));width:min(100%,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*680/380));margin:0}
+html.app .big-btn{display:none}
+.inst{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:#ffd23f;color:#24306b;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:16px}
+.inst.on{display:flex}.inst b{font-weight:400;flex:1;min-width:200px}
+.inst button{font:inherit;font-size:17px;min-height:44px;padding:6px 16px;border-radius:999px;border:3px solid #24306b;background:#fff;color:#24306b;cursor:pointer}
+html.big .inst{display:none}
+html.big #cv,html.big .pick{border-radius:0;box-shadow:none}
+html.big.rot .stage{width:min(100vh,calc(100vw*680/380));width:min(100dvh,calc(100vw*680/380));transform:rotate(90deg);flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>올리버드</h1>
+<div class="inst" id="inst"><b id="instTxt">홈 화면에 추가하면 앱처럼 화면 가득 가로로 할 수 있어요</b><button type="button" id="instBtn" hidden>앱으로 설치</button></div>
+<div class="stage">
+<canvas id="cv" width="680" height="380" tabindex="0" aria-label="올리버드 게임 화면"></canvas>
+<button class="big-btn" id="big" type="button">가로로 크게</button>
+<div class="pick" id="pick">
+<h2 id="ptitle">어떤 단계로 날아 볼까요?</h2>
+<p id="psub">화면을 톡 누르거나 스페이스를 누르면 올리가 파닥!</p>
+<div class="lv">
+<button class="b1" id="go1">쉬움<small>틈이 넓고 하트 3개</small></button>
+<button class="b2" id="go2">어려움<small>빠르고 틈이 좁아요</small></button>
+</div>
+</div>
+</div>
+<div class="how">
+<p>분홍 새 <b>올리</b>는 가만히 있으면 아래로 내려가요. <b>화면을 톡</b> 누를 때마다 파닥 날아올라요.</p>
+<p>구름 기둥 사이 틈을 지나가면 +1점 · 노란 별을 먹으면 +3점 · 쉬움은 부딪혀도 하트 3개까지 괜찮아요</p>
+</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),c=cv.getContext('2d'),pick=document.getElementById('pick'),ptitle=document.getElementById('ptitle'),psub=document.getElementById('psub');
+const W=680,H=380,GY=344,PX=170,R=15,F="'Jua',system-ui,sans-serif";
+const CFG={1:{s0:2.4,max:3.6,g:.3,flap:-5.6,gap:175,minGap:150,space:270,hearts:3},2:{s0:3.3,max:5,g:.36,flap:-6.2,gap:135,minGap:112,space:235,hearts:1}};
+let lvl=1,cfg=CFG[1],state='pick',speed=0,score=0,hearts=3,y=170,vy=0,cols=[],stars=[],puffs=[],inv=0,t=0,ac=null,last=0,ready=0,best={1:0,2:0},overT=0;
+try{best[1]=+localStorage.getItem('oli_best1')||0;best[2]=+localStorage.getItem('oli_best2')||0}catch(e){}
+const sky=[];for(let k=0;k<6;k++)sky.push({x:k*130+Math.random()*60,y:30+Math.random()*120,s:.6+Math.random()*.6});
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f1,f2,d,v,type){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);const g=ac.createGain();g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.02)}
+function gapNow(){return Math.max(cfg.minGap,cfg.gap-score*1.2)}
+function addCol(x){const g=gapNow(),cy=70+g/2+Math.random()*(GY-140-g);cols.push({x,cy,g,w:70,passed:false});if(Math.random()<.45)stars.push({x:x+cfg.space/2+35,y:cy+(Math.random()*60-30),got:false})}
+function begin(n){audio();lvl=n;cfg=CFG[n];speed=cfg.s0;score=0;hearts=cfg.hearts;y=170;vy=0;cols=[];stars=[];puffs=[];inv=0;ready=60;for(let k=0;k<4;k++)addCol(W+80+k*cfg.space);state='play';pick.hidden=true;try{cv.focus()}catch(e){}}
+document.getElementById('go1').addEventListener('click',()=>begin(1));
+document.getElementById('go2').addEventListener('click',()=>begin(2));
+function flap(){if(state!=='play')return;audio();ready=0;vy=cfg.flap;tone(520,880,.12,.14,'triangle');for(let k=0;k<3;k++)puffs.push({x:PX-14,y:y+8,vx:-1-Math.random(),vy:Math.random()*1.5,l:24})}
+window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'||e.key===' '||e.key==='ArrowUp'){if(state==='play'){e.preventDefault();flap()}}});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();flap()});
+function hit(){if(inv>0)return;hearts--;tone(300,110,.35,.2,'square');if(hearts<=0){state='fall';overT=0;return}inv=100;vy=cfg.flap*.8}
+function end(){state='over';if(score>best[lvl]){best[lvl]=score;try{localStorage.setItem('oli_best'+lvl,String(score))}catch(e){}}
+setTimeout(()=>{ptitle.textContent=score>=best[lvl]&&score>0?'최고 기록! 올리가 신났어요':'아이쿠! 올리가 쉬어 가요';psub.textContent='점수 '+score+' · 최고 '+best[lvl]+' — 다시 할 단계를 골라요';pick.hidden=false},600)}
+function update(d){t+=d;sky.forEach(s=>{s.x-=s.s*d*(state==='play'?1:.3);if(s.x<-120)s.x=W+40});
+puffs.forEach(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.l-=d});puffs=puffs.filter(p=>p.l>0);
+if(state==='play'){
+if(ready>0){ready-=d;y=170+Math.sin(t*.1)*8;return}
+speed=Math.min(cfg.max,cfg.s0+score*.05);vy+=cfg.g*d;vy=Math.min(vy,9);y+=vy*d;if(inv>0)inv-=d;
+cols.forEach(o=>o.x-=speed*d);stars.forEach(s=>s.x-=speed*d);
+if(cols.length&&cols[0].x<-90){cols.shift();addCol(cols[cols.length-1].x+cfg.space)}
+stars=stars.filter(s=>s.x>-30);
+cols.forEach(o=>{if(!o.passed&&o.x+o.w<PX-R){o.passed=true;score++;tone(880,1320,.1,.12)}
+const r=R-3;if(PX+r>o.x&&PX-r<o.x+o.w&&(y-r<o.cy-o.g/2||y+r>o.cy+o.g/2))hit()});
+stars.forEach(s=>{if(!s.got&&Math.hypot(s.x-PX,s.y-y)<R+16){s.got=true;score+=3;tone(1200,2000,.18,.15)}});
+if(y+R>GY){y=GY-R;if(state==='play'){hit();if(state==='play')vy=cfg.flap}}
+if(y-R<0){y=R;vy=1}}
+if(state==='fall'){overT+=d;vy+=.5*d;y=Math.min(GY-R,y+vy*d);if(overT>50){end()}}}
+function cloudBlock(x,top,bot,w){c.fillStyle='#ffffff';c.fillRect(x,top,w,bot-top);c.fillStyle='#e3f2ff';c.fillRect(x+w-14,top,14,bot-top);
+const edge=top===0?bot:top,dir=top===0?1:-1;c.fillStyle='#ffffff';for(let k=0;k<3;k++){c.beginPath();c.arc(x+12+k*23,edge,16,0,7);c.fill()}
+c.strokeStyle='#bcdcf5';c.lineWidth=3;c.beginPath();c.moveTo(x,edge+dir*-2);c.lineTo(x+w,edge+dir*-2);c.stroke();
+c.fillStyle='#ffffff';c.beginPath();c.arc(x+w/2,edge,18,0,7);c.fill();c.fillStyle='#ffc9d9';c.beginPath();c.arc(x+w/2-12,edge+dir*2,3,0,7);c.arc(x+w/2+12,edge+dir*2,3,0,7);c.fill()}
+function bird(x,yy,dizzy){c.save();c.translate(x,yy);const tilt=dizzy?1.2:Math.max(-.5,Math.min(.9,vy*.08));c.rotate(tilt);
+if(inv>0&&Math.floor(inv/6)%2===0)c.globalAlpha=.4;
+c.fillStyle='#ff7fa3';c.beginPath();c.arc(0,0,R+2,0,7);c.fill();c.fillStyle='#ffd1de';c.beginPath();c.ellipse(-2,6,11,8,0,0,7);c.fill();
+const wing=state==='play'&&ready<=0?Math.sin(t*.5)*.6:Math.sin(t*.2)*.3;c.fillStyle='#e85a85';c.save();c.translate(-6,0);c.rotate(-.3+wing);c.beginPath();c.ellipse(-6,0,11,6,0,0,7);c.fill();c.restore();
+c.fillStyle='#5fbf4a';c.save();c.translate(-2,-R-1);c.rotate(-.5);c.beginPath();c.ellipse(0,-5,4,8,0,0,7);c.fill();c.restore();
+if(dizzy){c.strokeStyle='#24306b';c.lineWidth=2.5;c.beginPath();c.moveTo(4,-9);c.lineTo(11,-2);c.moveTo(11,-9);c.lineTo(4,-2);c.stroke()}else{c.fillStyle='#fff';c.beginPath();c.arc(7,-5,6,0,7);c.fill();c.fillStyle='#24306b';c.beginPath();c.arc(9,-5,3.2,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(10,-6.5,1.2,0,7);c.fill()}
+c.fillStyle='#ffb21f';c.beginPath();c.moveTo(14,-1);c.lineTo(25,2);c.lineTo(14,6);c.closePath();c.fill();
+c.fillStyle='#ff4d7d';c.beginPath();c.arc(4,5,3,0,7);c.fill();c.restore()}
+function star(x,yy){c.save();c.translate(x,yy+Math.sin(t*.12+x*.05)*4);c.rotate(t*.03);c.fillStyle='#ffd23f';c.strokeStyle='#e0a400';c.lineWidth=2;c.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,r=k%2?6:14;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();c.stroke();c.restore()}
+function draw(now){const d=last?Math.min(2.5,(now-last)/16.67):1;last=now;update(d);
+const gr=c.createLinearGradient(0,0,0,GY);gr.addColorStop(0,'#7fcfff');gr.addColorStop(1,'#d9f2ff');c.fillStyle=gr;c.fillRect(0,0,W,H);
+c.fillStyle='#fff3b0';c.beginPath();c.arc(590,64,34,0,7);c.fill();c.fillStyle='#ffe066';c.beginPath();c.arc(590,64,26,0,7);c.fill();
+c.fillStyle='rgba(255,255,255,.75)';sky.forEach(s=>{c.beginPath();c.arc(s.x,s.y,18,0,7);c.arc(s.x+22,s.y-8,22,0,7);c.arc(s.x+46,s.y,17,0,7);c.fill()});
+c.fillStyle='#b5e3a6';for(let k=-1;k<5;k++){const hx=((k*200-(t*speed*.3))%1000+1000)%1000-200;c.beginPath();c.ellipse(hx,GY+10,140,60,0,Math.PI,0);c.fill()}
+cols.forEach(o=>{cloudBlock(o.x,0,o.cy-o.g/2,o.w);cloudBlock(o.x,o.cy+o.g/2,GY,o.w)});
+stars.forEach(s=>{if(!s.got)star(s.x,s.y)});
+c.fillStyle='#6cc04a';c.fillRect(0,GY,W,H-GY);c.fillStyle='#5aa93c';for(let k=0;k<20;k++){const gx=((k*40-t*speed)%W+W)%W;c.beginPath();c.moveTo(gx,GY);c.lineTo(gx+6,GY-8);c.lineTo(gx+12,GY);c.fill()}
+c.fillStyle='rgba(255,255,255,.8)';puffs.forEach(p=>{c.beginPath();c.arc(p.x,p.y,p.l/6,0,7);c.fill()});
+bird(PX,y,state==='fall'||state==='over');
+if(state==='play'&&ready>0){c.fillStyle='#24306b';c.font='28px '+F;c.textAlign='center';c.fillText('톡 누르면 출발!',W/2,120)}
+if(state!=='pick'){c.fillStyle='#24306b';c.font='22px '+F;c.textAlign='left';c.fillText((lvl===1?'쉬움':'어려움')+' · 점수 '+score,18,34);
+c.textAlign='right';c.fillText('최고 '+best[lvl],W-18,34);c.font='24px '+F;c.fillStyle='#ff4d7d';c.textAlign='left';c.fillText('♥'.repeat(Math.max(0,hearts)),18,64)}
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+const root=document.documentElement,bigBtn=document.getElementById('big');let big=false,fsOn=false;
+function fit(){root.classList.toggle('rot',big&&innerHeight>innerWidth);bigBtn.textContent=big?'작게':'가로로 크게'}
+async function goBig(){big=true;fit();
+try{const fe=root.requestFullscreen||root.webkitRequestFullscreen;if(fe&&!document.fullscreenElement){await fe.call(root,{navigationUI:'hide'});fsOn=true}}catch(e){}
+try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
+setTimeout(fit,300);try{cv.focus()}catch(e){}}
+async function goSmall(){big=false;try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
+try{if(document.fullscreenElement){fsOn=false;await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}fit()}
+const isApp=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+if(isApp){big=true;root.classList.add('big','app');try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+else{const inst=document.getElementById('inst'),ib=document.getElementById('instBtn'),it=document.getElementById('instTxt');let dp=null;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+it.textContent=ios?'사파리 아래 공유 버튼 → 「홈 화면에 추가」를 누르면 앱처럼 화면 가득 할 수 있어요':'크롬 오른쪽 위 ⋮ → 「홈 화면에 추가」를 누르면 앱처럼 화면 가득 가로로 할 수 있어요';inst.classList.add('on');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.hidden=false;it.textContent='앱으로 설치하면 아이콘을 눌렀을 때 화면 가득 가로로 열려요'});
+ib.addEventListener('click',async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;ib.hidden=true});
+addEventListener('appinstalled',()=>{inst.classList.remove('on')})}
+fit();
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+bigBtn.addEventListener('click',()=>{root.classList.add('big');big?(root.classList.remove('big'),goSmall()):goBig()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fsOn){fsOn=false;big=false;root.classList.remove('big');fit()}});
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+}
+</script>
+</body>
+</html>
