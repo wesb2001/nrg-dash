@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#bfe3ff">
+<title>펭귄 점프</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시원한 겨울 오락실 · IDEA: 남극 빙판 달리기 코스 · PICTURE: 게임 화면 자체 · COLOUR: 얼음 하늘색 + 남색 펭귄 + 빨간 목도리 · LAYOUT: 제목 → 게임판(위에 단계 고르기) → 짧은 설명 */
+:root{color-scheme:light dark;--bg:light-dark(#eaf6ff,#0f1f33);--ink:light-dark(#24306b,#e6f0ff);--sub:light-dark(#4d5f96,#a9bfe3);--card:light-dark(#ffffff,#182c45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Jua',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 10px;text-align:center;font-weight:400}
+.stage{position:relative}
+#cv{width:100%;display:block;border-radius:18px;touch-action:manipulation;cursor:pointer;outline:none;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.pick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.88);border-radius:18px;padding:16px;text-align:center;color:#24306b}
+.pick[hidden]{display:none}
+.pick h2{margin:0;font-size:clamp(22px,6vw,32px);font-weight:400;line-height:1.15}
+.pick p{margin:0;font-size:clamp(15px,3.6vw,19px);color:#4d5f96}
+.lv{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.lv button{font:inherit;font-size:clamp(20px,5vw,28px);min-height:64px;min-width:150px;padding:10px 22px;border-radius:20px;border:4px solid #24306b;cursor:pointer;box-shadow:0 6px 0 #24306b;color:#24306b;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.lv button small{font-size:clamp(13px,3vw,16px);opacity:.8}
+.lv button:active{transform:translateY(4px);box-shadow:0 2px 0 #24306b}
+.lv button:focus-visible{outline:4px solid #ff6b8a;outline-offset:3px}
+.b1{background:#ffd23f}.b2{background:#8cc8ff}
+.how{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:16px;color:var(--sub)}
+.how b{color:var(--ink);font-weight:400}.how p{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>펭귄 점프</h1>
+<div class="stage">
+<canvas id="cv" width="680" height="380" tabindex="0" aria-label="펭귄 점프 게임 화면"></canvas>
+<div class="pick" id="pick">
+<h2 id="ptitle">어떤 단계로 할까요?</h2>
+<p id="psub">화면을 톡 누르거나 스페이스를 누르면 점프!</p>
+<div class="lv">
+<button class="b1" id="go1">쉬움<small>웅덩이만 넘어요</small></button>
+<button class="b2" id="go2">어려움<small>빠르고 얼음 덩어리도</small></button>
+</div>
+</div>
+</div>
+<div class="how">
+<p>펭귄이 빙판을 달려요. <b>화면을 톡</b> 누르거나 스페이스·엔터를 누르면 점프해요.</p>
+<p>파란 웅덩이에 빠지면 끝 · 빨간 물고기를 먹으면 +100점 · 어려움은 <b>얼음 덩어리</b>에 부딪혀도 끝이에요</p>
+</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),c=cv.getContext('2d'),pick=document.getElementById('pick'),ptitle=document.getElementById('ptitle'),psub=document.getElementById('psub');
+const W=680,H=380,GY=290,F="'Jua',system-ui,sans-serif";
+const CFG={1:{s0:4.5,max:9.5,inc:4000,g:.55,jv:-11.5,hw:[55,60,8],blocks:false,scarf:'#e8394b'},2:{s0:6.2,max:12.5,inc:2500,g:.6,jv:-12,hw:[75,80,7],blocks:true,scarf:'#3a7bd5'}};
+let lvl=1,cfg=CFG[1],state='pick',speed=0,dist=0,score=0,holes=[],blocks=[],fishes=[],px=150,py=GY,vy=0,onGround=true,fallT=0,crashT=0,splash=null,t=0,ac=null,lastX=0,best={1:0,2:0};
+try{best[1]=+localStorage.getItem('peng_best1')||0;best[2]=+localStorage.getItem('peng_best2')||0}catch(e){}
+const snow=[];for(let k=0;k<45;k++)snow.push({x:Math.random()*W,y:Math.random()*H,s:1+Math.random()*2});
+const bergs=[[60,90],[260,120],[480,80],[620,110]];
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f1,f2,d,v,type){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);const g=ac.createGain();g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.02)}
+function noiseSnd(d,f,v){if(!ac)return;const n=ac.currentTime,b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let k=0;k<a.length;k++)a[k]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;const g=ac.createGain();g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(fl).connect(g).connect(ac.destination);s.start(n);s.stop(n+d)}
+function addSeg(x){x+=(cfg.blocks?230:260)+Math.random()*(cfg.blocks?170:180)+(cfg.blocks?0:speed*12);
+if(cfg.blocks&&dist>800&&Math.random()<.35){blocks.push({x,w:30,h:34+Math.random()*12});if(Math.random()<.5)fishes.push({x:x+15,y:GY-150-Math.random()*30,got:false});return x+40}
+const [a,b,m]=cfg.hw;const w=a+Math.random()*Math.min(b,speed*m);holes.push({x,w});if(Math.random()<.55)fishes.push({x:x+w/2,y:GY-115-Math.random()*45,got:false});return x+w}
+function begin(n){audio();lvl=n;cfg=CFG[n];speed=cfg.s0;dist=0;score=0;holes=[];blocks=[];fishes=[];py=GY;vy=0;onGround=true;fallT=0;crashT=0;splash=null;lastX=650;for(let k=0;k<4;k++)lastX=addSeg(lastX);state='play';pick.hidden=true;try{cv.focus()}catch(e){}}
+document.getElementById('go1').addEventListener('click',()=>begin(1));
+document.getElementById('go2').addEventListener('click',()=>begin(2));
+function jump(){if(state==='play'&&onGround){audio();vy=cfg.jv;onGround=false;tone(300,900,.18,.18,'square')}}
+window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'||e.key===' '||e.key==='Enter'){if(state==='play'){e.preventDefault();jump()}}});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+function holeUnder(x){return holes.find(h=>x>h.x+9&&x<h.x+h.w-9)}
+function end(){state='over';if(score>best[lvl]){best[lvl]=score;try{localStorage.setItem('peng_best'+lvl,String(score))}catch(e){}}tone(500,150,.6,.15,'triangle');
+setTimeout(()=>{ptitle.textContent=splash?'풍덩! 웅덩이에 빠졌어요':'꽝! 얼음에 부딪혔어요';psub.textContent='점수 '+score+' · 최고 '+best[lvl]+' — 다시 할 단계를 골라요';pick.hidden=false},700)}
+function update(){t++;snow.forEach(s=>{s.y+=s.s*.6;s.x-=speed*.3;if(s.y>H){s.y=-5;s.x=Math.random()*W}if(s.x<0)s.x=W});
+if(state==='play'){dist+=speed;speed=Math.min(cfg.max,cfg.s0+dist/cfg.inc);
+holes.forEach(h=>h.x-=speed);blocks.forEach(b=>b.x-=speed);fishes.forEach(f=>f.x-=speed);lastX-=speed;
+holes=holes.filter(h=>h.x+h.w>-30);blocks=blocks.filter(b=>b.x+b.w>-30);fishes=fishes.filter(f=>f.x>-30);
+if(lastX<W+250)lastX=addSeg(lastX);
+vy+=cfg.g;py+=vy;if(py>=GY){if(holeUnder(px)){state='falling';fallT=0;noiseSnd(.7,900,.5);splash={x:px,t:0}}else{py=GY;vy=0;onGround=true}}
+if(state==='play')blocks.forEach(b=>{if(state==='play'&&px+14>b.x&&px-14<b.x+b.w&&py>GY-b.h+2){state='crash';crashT=0;noiseSnd(.3,2500,.4);tone(400,120,.4,.2,'square')}});
+fishes.forEach(f=>{if(!f.got&&Math.abs(f.x-px)<28&&Math.abs(f.y-(py-30))<36){f.got=true;dist+=1000;tone(1200,1800,.15,.15)}});
+score=Math.floor(dist/10)}
+if(state==='falling'){fallT++;py+=5;if(splash)splash.t++;if(fallT>40)end()}
+if(state==='crash'){crashT++;if(crashT>35)end()}}
+function penguin(x,y,run,dizzy){c.save();c.translate(x,y);if(dizzy)c.rotate(-.5);const leg=run?Math.sin(t*.45)*6:0;
+c.fillStyle='#ff9a1f';c.beginPath();c.ellipse(-10+leg,0,10,5,0,0,7);c.fill();c.beginPath();c.ellipse(10-leg,0,10,5,0,0,7);c.fill();
+c.fillStyle='#24306b';c.beginPath();c.ellipse(0,-30,26,32,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(4,-24,17,24,0,0,7);c.fill();
+c.fillStyle='#24306b';c.beginPath();c.ellipse(-22,-28,7,16,run?-.6+Math.sin(t*.45)*.3:-.3,0,7);c.fill();
+c.beginPath();c.arc(2,-62,20,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(8,-62,12,13,0,0,7);c.fill();
+if(dizzy){c.strokeStyle='#1a1a1a';c.lineWidth=2;c.beginPath();c.moveTo(8,-68);c.lineTo(16,-60);c.moveTo(16,-68);c.lineTo(8,-60);c.stroke()}else{c.fillStyle='#1a1a1a';c.beginPath();c.arc(12,-64,4,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(13.5,-65.5,1.5,0,7);c.fill()}
+c.fillStyle='#ff9a1f';c.beginPath();c.moveTo(18,-58);c.lineTo(32,-55);c.lineTo(18,-51);c.closePath();c.fill();
+c.fillStyle='#ffb3c1';c.beginPath();c.arc(8,-52,4,0,7);c.fill();
+c.fillStyle=cfg.scarf;c.fillRect(-16,-46,34,7);c.fillRect(-18,-46,8,18);c.restore()}
+function draw(){update();c.fillStyle='#bfe3ff';c.fillRect(0,0,W,H);c.fillStyle='#ffd23f';c.beginPath();c.arc(600,60,28,0,7);c.fill();
+const off=(dist*.15)%W;bergs.forEach(([x,h])=>{[0,W].forEach(o=>{const bx=((x-off+o)%(W+200))-100;c.fillStyle='#e6f4ff';c.beginPath();c.moveTo(bx,GY);c.lineTo(bx+70,GY-h);c.lineTo(bx+140,GY);c.closePath();c.fill();c.fillStyle='#cfe7fa';c.beginPath();c.moveTo(bx+70,GY-h);c.lineTo(bx+140,GY);c.lineTo(bx+95,GY);c.closePath();c.fill()})});
+c.fillStyle='#f4fbff';c.fillRect(0,GY,W,H-GY);c.strokeStyle='#d6ecfa';c.lineWidth=2;for(let k=0;k<8;k++){const lx=((k*110-dist)%(W+110)+W+110)%(W+110)-50;c.beginPath();c.moveTo(lx,GY+30+(k%3)*20);c.lineTo(lx+50,GY+30+(k%3)*20);c.stroke()}
+holes.forEach(h=>{c.fillStyle='#1f6abf';c.beginPath();c.ellipse(h.x+h.w/2,GY+22,h.w/2,26,0,0,7);c.fill();c.fillStyle='#3f93e3';c.beginPath();c.ellipse(h.x+h.w/2,GY+16,h.w/2-6,14,0,0,7);c.fill()});
+blocks.forEach(b=>{c.fillStyle='#bfe8ff';c.fillRect(b.x,GY-b.h,b.w,b.h);c.fillStyle='#e8f8ff';c.fillRect(b.x+4,GY-b.h+4,8,b.h-8);c.strokeStyle='#7fc4ee';c.lineWidth=2;c.strokeRect(b.x,GY-b.h,b.w,b.h)});
+fishes.forEach(f=>{if(f.got)return;c.save();c.translate(f.x,f.y+Math.sin(t*.12+f.x)*4);c.fillStyle='#ff7a5a';c.beginPath();c.ellipse(0,0,14,8,0,0,7);c.fill();c.beginPath();c.moveTo(-12,0);c.lineTo(-22,-8);c.lineTo(-22,8);c.closePath();c.fill();c.fillStyle='#1a1a1a';c.beginPath();c.arc(7,-2,2,0,7);c.fill();c.restore()});
+if(state==='falling'||(state==='over'&&splash)){c.save();c.beginPath();c.rect(0,0,W,GY+12);c.clip();penguin(px,Math.min(py,GY+70),false);c.restore()}else penguin(px,py,state==='play'&&onGround,state==='crash'||(state==='over'&&!splash));
+if(state==='crash'){c.fillStyle='#ffd23f';for(let k=0;k<5;k++){const a=t*.2+k*1.25;c.beginPath();c.arc(px+Math.cos(a)*22,py-90+Math.sin(a)*8,4,0,7);c.fill()}}
+if(splash&&splash.t<50){c.fillStyle='#9fd0ff';for(let k=0;k<7;k++){const a=-Math.PI*(k+1)/8;c.beginPath();c.arc(splash.x+Math.cos(a)*splash.t*1.4,GY+8+Math.sin(a)*splash.t*1.6+splash.t*splash.t*.03,4,0,7);c.fill()}}
+c.fillStyle='#fff';snow.forEach(s=>{c.beginPath();c.arc(s.x,s.y,s.s,0,7);c.fill()});
+if(state!=='pick'){c.fillStyle='#24306b';c.font='22px '+F;c.textAlign='left';c.fillText((lvl===1?'쉬움':'어려움')+' · 점수 '+score,18,34);c.textAlign='right';c.fillText('최고 '+best[lvl],W-18,34)}
+requestAnimationFrame(draw)}
+draw();
+}
+</script>
+</body>
+</html>

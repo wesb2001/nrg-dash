@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#cfeaff">
+<title>풍선 톡톡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 아기자기한 놀이터 · IDEA: 하늘로 날아가는 풍선 다발 · PICTURE: 게임 화면 자체 · COLOUR: 하늘색 + 무지개 풍선 · LAYOUT: 제목 → 게임판 → 짧은 설명 */
+:root{color-scheme:light dark;--bg:light-dark(#eef8ff,#12233a);--ink:light-dark(#1d3d6b,#e6f1ff);--sub:light-dark(#4d6b92,#a9c3e3);--card:light-dark(#ffffff,#1b3150)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Jua',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 10px;text-align:center;font-weight:400}
+#cv{width:100%;display:block;border-radius:18px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.how{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:16px;color:var(--sub)}
+.how b{color:var(--ink);font-weight:400}.how p{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>풍선 톡톡</h1>
+<canvas id="cv" width="680" height="500" aria-label="풍선 톡톡 게임 화면"></canvas>
+<div class="how">
+<p>올라오는 풍선을 <b>손가락으로 톡!</b> 누르면 펑 터져요</p>
+<p>10개를 터뜨릴 때마다 하늘에서 별 비가 내려요 · 지는 게 없어서 계속 놀 수 있어요</p>
+</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+const W=680,H=500,F="'Jua',system-ui,sans-serif";
+const COLS=[['#ff4d6d',523],['#ffb02e',587],['#ffd23f',659],['#5cc45a',698],['#3fa0f0',784],['#9b6bff',880],['#ff8fc0',988]];
+let balloons=[],parts=[],count=0,t=0,spawnT=0,ac=null,started=false;const clouds=[[100,70],[400,50],[600,100]];
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function popSnd(f){if(!ac)return;const n=ac.currentTime,d=.08,b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let k=0;k<a.length;k++)a[k]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.setValueAtTime(.5,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(g).connect(ac.destination);s.start(n);
+[f,f*1.25,f*1.5].forEach((fr,k)=>{const o=ac.createOscillator();o.type='triangle';o.frequency.value=fr;const gg=ac.createGain();const tt=n+.05+k*.07;gg.gain.setValueAtTime(.0001,tt);gg.gain.exponentialRampToValueAtTime(.15,tt+.02);gg.gain.exponentialRampToValueAtTime(.0001,tt+.25);o.connect(gg).connect(ac.destination);o.start(tt);o.stop(tt+.27)})}
+function cheer(){if(!ac)return;const n=ac.currentTime;[523,659,784,1047,1319].forEach((f,k)=>{const o=ac.createOscillator();o.type='triangle';o.frequency.value=f;const g=ac.createGain();g.gain.setValueAtTime(.0001,n+k*.1);g.gain.exponentialRampToValueAtTime(.15,n+k*.1+.02);g.gain.exponentialRampToValueAtTime(.0001,n+k*.1+.35);o.connect(g).connect(ac.destination);o.start(n+k*.1);o.stop(n+k*.1+.4)})}
+function spawn(){const col=COLS[Math.floor(Math.random()*COLS.length)];const r=Math.random();balloons.push({x:60+Math.random()*(W-120),y:H+60,r:40+Math.random()*12,col,vy:.9+Math.random()*.8,ph:Math.random()*6,face:r<.25?'frog':r<.45?'panda':r<.6?'bunny':null})}
+function toXY(e){const rc=cv.getBoundingClientRect();return [(e.clientX-rc.left)*W/rc.width,(e.clientY-rc.top)*H/rc.height]}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();started=true;const [mx,my]=toXY(e);
+for(let k=balloons.length-1;k>=0;k--){const b=balloons[k];const bx=b.x+Math.sin(t*.03+b.ph)*14;if(Math.hypot(mx-bx,my-b.y)<b.r+16){balloons.splice(k,1);count++;popSnd(b.col[1]);for(let j=0;j<16;j++){const a=j/16*Math.PI*2;parts.push({x:bx,y:b.y,vx:Math.cos(a)*(3+Math.random()*3),vy:Math.sin(a)*(3+Math.random()*3),col:j%3?b.col[0]:'#ffd23f',life:40,star:j%2===0})}if(count%10===0){cheer();for(let j=0;j<40;j++)parts.push({x:Math.random()*W,y:-10,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,col:COLS[j%COLS.length][0],life:120,star:true})}break}}});
+function star(x,y,r,col){c.fillStyle=col;c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;k?c.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a)):c.moveTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}c.closePath();c.fill()}
+function circ(x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function ell(x,y,rx,ry,rot){c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,7);c.fill()}
+function face(kind,x,y,s){c.save();c.translate(x,y);c.scale(s,s);
+if(kind==='frog'){c.fillStyle='#5cc45a';circ(-10,-10,8);circ(10,-10,8);c.fillStyle='#fff';circ(-10,-10,5);circ(10,-10,5);c.fillStyle='#1f2a1f';circ(-9,-9,2.5);circ(11,-9,2.5);c.strokeStyle='#1f2a1f';c.lineWidth=2.5;c.beginPath();c.moveTo(-9,6);c.quadraticCurveTo(0,13,9,6);c.stroke()}
+if(kind==='panda'){c.fillStyle='#2a2a2a';ell(-9,-4,6,7);ell(9,-4,6,7);c.fillStyle='#fff';circ(-8,-5,2);circ(10,-5,2);c.fillStyle='#2a2a2a';ell(0,5,3.5,2.5)}
+if(kind==='bunny'){c.fillStyle='#3a2a1f';circ(-8,-4,3);circ(8,-4,3);c.fillStyle='#e86a7a';ell(0,4,3,2);c.fillStyle='#ffb3c1';circ(-14,4,3.5);circ(14,4,3.5)}
+c.restore()}
+function balloon(b){const x=b.x+Math.sin(t*.03+b.ph)*14;c.strokeStyle='#8a8f99';c.lineWidth=1.5;c.beginPath();c.moveTo(x,b.y+b.r*1.15);c.quadraticCurveTo(x+Math.sin(t*.05+b.ph)*10,b.y+b.r*1.6,x,b.y+b.r*2.2);c.stroke();
+let fill=b.col[0];if(b.face==='panda')fill='#ffffff';if(b.face==='bunny')fill='#ffd9c2';
+c.fillStyle=fill;ell(x,b.y,b.r,b.r*1.15);if(b.face==='panda'){c.strokeStyle='#2a2a2a';c.lineWidth=2;c.beginPath();c.ellipse(x,b.y,b.r,b.r*1.15,0,0,7);c.stroke();c.fillStyle='#2a2a2a';circ(x-b.r*.6,b.y-b.r*.85,b.r*.25);circ(x+b.r*.6,b.y-b.r*.85,b.r*.25)}
+if(b.face==='bunny'){c.fillStyle='#ffd9c2';ell(x-b.r*.35,b.y-b.r*1.3,b.r*.18,b.r*.5,-.2);ell(x+b.r*.35,b.y-b.r*1.3,b.r*.18,b.r*.5,.2)}
+c.fillStyle=b.col[0];c.beginPath();c.moveTo(x-6,b.y+b.r*1.12);c.lineTo(x+6,b.y+b.r*1.12);c.lineTo(x,b.y+b.r*1.25);c.fill();
+c.fillStyle='rgba(255,255,255,.55)';ell(x-b.r*.38,b.y-b.r*.45,b.r*.16,b.r*.28,-.5);
+if(b.face)face(b.face,x,b.y,b.r/26)}
+function loop(){t++;c.fillStyle='#cfeaff';c.fillRect(0,0,W,H);
+clouds.forEach(cl=>{cl[0]+=.2;if(cl[0]>W+80)cl[0]=-80;c.fillStyle='#fff';ell(cl[0],cl[1],46,16);ell(cl[0]+26,cl[1]-8,28,15)});
+c.fillStyle='#8bd17c';c.fillRect(0,H-40,W,40);
+spawnT++;if(spawnT>40&&balloons.length<9){spawnT=0;spawn()}
+balloons.forEach(b=>b.y-=b.vy);balloons=balloons.filter(b=>b.y>-130);balloons.forEach(balloon);
+parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--;c.globalAlpha=Math.max(0,Math.min(1,p.life/40));if(p.star)star(p.x,p.y,7,p.col);else{c.fillStyle=p.col;circ(p.x,p.y,4)}c.globalAlpha=1});parts=parts.filter(p=>p.life>0);
+c.fillStyle='rgba(255,255,255,.88)';ell(84,44,68,30);c.fillStyle='#c2182b';c.font='32px '+F;c.textAlign='center';c.fillText(count+'개',84,56);
+if(!started){c.fillStyle='rgba(255,255,255,.92)';c.fillRect(180,200,320,90);c.fillStyle='#c2182b';c.font='28px '+F;c.fillText('풍선을 톡! 눌러 봐요',340,256)}
+requestAnimationFrame(loop)}
+for(let k=0;k<4;k++){spawn();balloons[k].y=H-60-k*100}
+loop();
+}
+</script>
+</body>
+</html>

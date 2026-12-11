@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#bfe8ff">
+<title>꼬꼬 달리기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 소리 지르며 깔깔 웃는 운동회 · IDEA: 시골 마당 달리기 시합 · PICTURE: 게임 화면 자체 · COLOUR: 하늘색 + 병아리 노랑 + 잔디 초록 · LAYOUT: 제목 → 게임판 → 큰 버튼 → 설명 */
+:root{color-scheme:light dark;--bg:light-dark(#eaf7ff,#14233a);--ink:light-dark(#1f3566,#eef4ff);--sub:light-dark(#4d6496,#aebfe2);--card:light-dark(#ffffff,#22345a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Jua',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 10px;text-align:center;font-weight:400}
+#cv{width:100%;display:block;border-radius:18px;touch-action:manipulation;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btns button{flex:1 1 200px;min-height:64px;border:0;border-radius:18px;font-size:24px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);touch-action:manipulation}
+.btns button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btns button:focus-visible{outline:4px solid #ff6b8a;outline-offset:3px}
+#kko{background:#ffd23f;color:#5a3a00}
+#mic{background:#24306b;color:#fff}
+#mic.on{background:#e8455a}
+#mic[hidden]{display:none}
+.how{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:16px;color:var(--sub)}
+.how b{color:var(--ink);font-weight:400}.how p{margin:4px 0}
+#heard{min-height:24px;text-align:center;color:var(--sub);margin-top:8px;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>꼬꼬 달리기</h1>
+<canvas id="cv" width="680" height="400" aria-label="꼬꼬 달리기 게임 화면"></canvas>
+<div id="heard" aria-live="polite"></div>
+<div class="btns">
+<button id="mic" hidden>목소리로 하기 (마이크 켜기)</button>
+<button id="kko">꼬! 누르기</button>
+</div>
+<div class="how">
+<p><b>“꼬꼬꼬꼬!”</b> 하고 외치면 병아리 <b>꼬순이</b>가 한 칸씩 폴짝 뛰어요</p>
+<p>거북이 <b>느림보</b>보다 먼저 둥지에 도착하면 이겨요! 빨리 많이 외칠수록 빨라져요</p>
+<p>마이크가 안 되면 <b>꼬! 버튼</b>을 연타하거나 컴퓨터 <b>스페이스바</b>를 눌러도 돼요</p>
+</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+const W=680,H=400,GY=300,START=70,GOAL=600,F="'Jua',system-ui,sans-serif";
+const micBtn=document.getElementById('mic'),kkoBtn=document.getElementById('kko'),heard=document.getElementById('heard');
+let state='ready',cx=START,turt=START,hop=0,hopT=0,bubbles=[],t=0,last=0,elapsed=0,best=0,ac=null,count=0,winner='',dict=null,listening=false,cur=0,flap=0,endAt=0;
+try{best=+localStorage.getItem('kkokko_best')||0}catch(e){}
+const TURTLE_SPEED=(GOAL-START)/40; // 40초 걸림
+const STEP=16;
+
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(f,d,type){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,ac.currentTime+d);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+function start(){state='play';cx=START;turt=START;elapsed=0;count=0;bubbles=[];winner='';heard.textContent=''}
+function kko(n){
+  if(state==='end'&&t-endAt<2)return;
+  if(state==='ready'||state==='end'){start()}
+  if(state!=='play')return;
+  for(let i=0;i<n;i++){
+    count++;cx=Math.min(GOAL,cx+STEP);hopT=1;flap=1;
+    bubbles.push({x:cx+10,y:GY-90-Math.random()*20,life:1,r:Math.random()*.4-.2});
+    beep(700+Math.random()*200,.09);
+  }
+  if(cx>=GOAL)finish('chick');
+}
+function finish(w){
+  state='end';winner=w;endAt=t;
+  if(w==='chick'){const s=Math.round(elapsed*10)/10;if(!best||s<best){best=s;try{localStorage.setItem('kkokko_best',best)}catch(e){}}
+    [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle'),i*130))}
+  else{[392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.22,'sawtooth'),i*160))}
+}
+
+/* 마이크: 앱의 받아쓰기 기능으로 "꼬" 소리를 셉니다 */
+const KK=/[꼬고코꼭꾜꽁꼰꾀]/g;
+const countK=s=>((s||'').match(KK)||[]).length;
+async function setupMic(){
+  let host=null;
+  try{host=window.claude||(window.parent&&window.parent.claude)||null}catch(e){}
+  if(!host||!host.use)return;
+  try{dict=await host.use('dictation')}catch(e){dict=null}
+  if(!dict)return;
+  micBtn.hidden=false;
+  dict.onPartial(({text})=>{heard.textContent='들린 소리: '+(text||'').slice(-24);const n=countK(text);if(n>cur){kko(n-cur);cur=n}});
+  dict.onFinal(({text})=>{const n=countK(text);if(n>cur)kko(n-cur);cur=0});
+  dict.onState(({state:s})=>{listening=s==='listening';micBtn.classList.toggle('on',listening);micBtn.textContent=listening?'마이크 켜짐 (누르면 끄기)':'목소리로 하기 (마이크 켜기)';if(!listening)cur=0});
+}
+micBtn.addEventListener('click',()=>{
+  audio();
+  if(!dict)return;
+  if(listening){dict.stop().catch(()=>{});return}
+  cur=0;
+  dict.start().then(()=>{if(state!=='play')start()}).catch(err=>{heard.textContent='마이크를 쓸 수 없어요. 꼬! 버튼으로 해요';micBtn.hidden=true});
+});
+setupMic();
+
+kkoBtn.addEventListener('click',()=>{audio();kko(1)});
+cv.addEventListener('pointerdown',()=>{audio();kko(1)});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.key===' '||e.key==='Enter'){e.preventDefault();if(e.repeat)return;audio();kko(1)}});
+
+/* 그리기 */
+function sky(){
+  const g=c.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#d8f1ff');c.fillStyle=g;c.fillRect(0,0,W,GY);
+  c.fillStyle='#fff6b0';c.beginPath();c.arc(600,60,30,0,7);c.fill();
+  c.fillStyle='rgba(255,255,255,.9)';[[120+(t*8)%800-100,70],[400+(t*5)%800-100,45]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,18,0,7);c.arc(x+20,y-8,22,0,7);c.arc(x+42,y,18,0,7);c.fill()});
+  c.fillStyle='#a8dd8c';c.beginPath();c.moveTo(0,GY);c.quadraticCurveTo(170,GY-70,340,GY);c.quadraticCurveTo(510,GY-60,680,GY);c.fill();
+  c.fillStyle='#6cc04a';c.fillRect(0,GY,W,H-GY);c.fillStyle='#5aa93c';for(let x=0;x<W;x+=24)c.fillRect(x,GY,12,6);
+  c.fillStyle='#c99a5b';c.fillRect(0,GY+44,W,34);
+  c.strokeStyle='rgba(255,255,255,.6)';c.setLineDash([14,12]);c.lineWidth=3;c.beginPath();c.moveTo(0,GY+61);c.lineTo(W,GY+61);c.stroke();c.setLineDash([]);
+  c.fillStyle='#fff';c.fillRect(START-4,GY-6,6,90);
+  for(let i=0;i<8;i++){c.fillStyle=i%2?'#24306b':'#fff';c.fillRect(GOAL+18,GY-8+i*11,10,11)}
+}
+function nest(){
+  c.save();c.translate(GOAL+46,GY+2);
+  c.fillStyle='#8b5a2b';c.beginPath();c.ellipse(0,0,30,12,0,0,7);c.fill();
+  c.fillStyle='#fffbe8';c.beginPath();c.ellipse(-8,-10,9,12,0,0,7);c.ellipse(9,-9,9,12,0,0,7);c.fill();
+  c.strokeStyle='#6b4220';c.lineWidth=2;for(let i=-24;i<=24;i+=8){c.beginPath();c.moveTo(i,-4);c.lineTo(i+6,6);c.stroke()}
+  c.restore();
+}
+function chick(x){
+  const jy=-Math.sin(hopT*Math.PI)*26;c.save();c.translate(x,GY+jy);
+  c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(0,-jy+2,22*(1-hopT*.3),6,0,0,7);c.fill();
+  c.fillStyle='#ff9d1c';c.fillRect(-8,-10,4,10);c.fillRect(4,-10,4,10);
+  c.fillStyle='#ffd23f';c.beginPath();c.ellipse(0,-34,26,24,0,0,7);c.fill();
+  c.beginPath();c.arc(10,-62,17,0,7);c.fill();
+  c.fillStyle='#f2b705';c.beginPath();c.ellipse(-8,-34,12,8,-.3-flap*.8,0,7);c.fill();
+  c.fillStyle='#e8455a';c.beginPath();c.arc(8,-80,5,0,7);c.arc(15,-79,5,0,7);c.fill();
+  c.fillStyle='#24306b';c.beginPath();c.arc(16,-65,3.4,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(17,-66,1.2,0,7);c.fill();
+  c.fillStyle='#ff9d1c';c.beginPath();c.moveTo(25,-62);c.lineTo(36,-58);c.lineTo(25,-54);c.fill();
+  c.fillStyle='#ffb3c1';c.beginPath();c.arc(12,-56,4,0,7);c.fill();
+  c.restore();
+}
+function turtle(x){
+  const b=Math.sin(t*6)*2;c.save();c.translate(x,GY+24);
+  c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(0,4,30,6,0,0,7);c.fill();
+  c.fillStyle='#7ccf6a';c.fillRect(-20,-6+b,8,10);c.fillRect(12,-6-b,8,10);
+  c.beginPath();c.arc(30,-14,11,0,7);c.fill();
+  c.fillStyle='#24306b';c.beginPath();c.arc(34,-16,2.5,0,7);c.fill();
+  c.fillStyle='#3e9c4a';c.beginPath();c.ellipse(0,-14,28,18,0,Math.PI,0);c.fill();
+  c.strokeStyle='#2c7a37';c.lineWidth=2;c.beginPath();c.moveTo(-10,-30);c.lineTo(-14,-14);c.moveTo(10,-30);c.lineTo(14,-14);c.moveTo(0,-32);c.lineTo(0,-14);c.stroke();
+  c.fillStyle='#5aa93c';c.fillRect(-28,-16,56,5);
+  c.restore();
+}
+function hud(){
+  c.fillStyle='rgba(36,48,107,.85)';c.beginPath();c.roundRect(12,12,250,40,14);c.fill();
+  c.fillStyle='#fff';c.font='24px '+F;c.textAlign='left';c.fillText('꼬! '+count+'번   '+elapsed.toFixed(1)+'초',26,41);
+  if(best){c.fillStyle='rgba(255,210,63,.95)';c.beginPath();c.roundRect(W-182,12,170,40,14);c.fill();c.fillStyle='#5a3a00';c.textAlign='center';c.fillText('최고 '+best+'초',W-97,41)}
+  const pc=(cx-START)/(GOAL-START),pt=(turt-START)/(GOAL-START);
+  c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.roundRect(280,22,140,20,10);c.fill();
+  c.fillStyle='#3e9c4a';c.beginPath();c.arc(290+pt*120,32,7,0,7);c.fill();
+  c.fillStyle='#ffd23f';c.strokeStyle='#24306b';c.lineWidth=2;c.beginPath();c.arc(290+pc*120,32,8,0,7);c.fill();c.stroke();
+}
+function bubble(){
+  bubbles.forEach(b=>{c.save();c.globalAlpha=Math.max(0,b.life);c.translate(b.x,b.y-(1-b.life)*30);c.rotate(b.r);c.fillStyle='#fff';c.beginPath();c.roundRect(-26,-18,52,34,14);c.fill();c.fillStyle='#e8455a';c.font='24px '+F;c.textAlign='center';c.fillText('꼬!',0,7);c.restore()});
+}
+function panel(title,lines,color){
+  c.fillStyle='rgba(20,30,70,.55)';c.fillRect(0,0,W,H);
+  c.fillStyle='#fff';c.beginPath();c.roundRect(110,70,460,250,26);c.fill();
+  c.fillStyle=color;c.font='46px '+F;c.textAlign='center';c.fillText(title,W/2,140);
+  c.fillStyle='#24306b';c.font='24px '+F;lines.forEach((l,i)=>c.fillText(l,W/2,190+i*36));
+}
+function frame(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;t+=dt;
+  if(state==='play'){elapsed+=dt;turt=Math.min(GOAL,turt+TURTLE_SPEED*dt);if(turt>=GOAL)finish('turtle')}
+  hopT=Math.max(0,hopT-dt*4);flap=Math.max(0,flap-dt*5);
+  bubbles.forEach(b=>b.life-=dt*1.6);bubbles=bubbles.filter(b=>b.life>0);
+  sky();nest();turtle(turt);chick(cx);bubble();hud();
+  if(state==='ready')panel('꼬꼬 달리기',['“꼬꼬꼬!” 외치거나','꼬! 버튼을 누르면 출발해요','거북이보다 먼저 둥지로!'],'#e8455a');
+  if(state==='end'){
+    if(winner==='chick')panel('꼬순이 승리!',[elapsed.toFixed(1)+'초 만에 도착했어요','꼬! '+count+'번 외쳤어요','다시 하려면 꼬! 하세요'],'#e8455a');
+    else panel('느림보가 이겼어요',['조금만 더 크게, 빨리 외쳐 봐요','꼬! '+count+'번 했어요','다시 하려면 꼬! 하세요'],'#3e9c4a');
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

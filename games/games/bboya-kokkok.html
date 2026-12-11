@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뽀야 콕콕">
+<meta name="theme-color" content="#8bd17c">
+<title>뽀야 콕콕 잡기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 어린이 오락실 · IDEA: 들판 두더지 잡기 판 · PICTURE: 게임 화면 자체 · COLOUR: 풀빛 초록 + 하늘 + 빨간 하트 · LAYOUT: 제목 → 게임판 → 짧은 설명 */
+:root{color-scheme:light dark;--bg:light-dark(#e9f7df,#14261a);--ink:light-dark(#1f3a24,#e6f5dd);--sub:light-dark(#4d6b52,#a9c9ad);--card:light-dark(#ffffff,#1d3524)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Jua',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 10px;text-align:center;font-weight:400}
+#cv{width:100%;display:block;border-radius:18px;touch-action:manipulation;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.how{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:16px;color:var(--sub)}
+.how b{color:var(--ink);font-weight:400}
+.how p{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>뽀야 콕콕 잡기</h1>
+<canvas id="cv" width="680" height="500" aria-label="뽀야 콕콕 잡기 게임 화면"></canvas>
+<div class="how">
+<p><b>판다 뽀야</b>를 톡! 누르면 10점, 반짝 <b>황금 토토</b>는 30점</p>
+<p><b>개구리 퐁이</b>를 누르면 하트가 하나 줄어요 · 40초 동안 해요</p>
+<p>휴대폰 홈 화면에 추가하면 앱처럼 바로 열 수 있어요</p>
+</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+const W=680,H=500,F="'Jua',system-ui,sans-serif";
+const holes=[];for(let r=0;r<3;r++)for(let k=0;k<3;k++)holes.push({x:130+k*210,y:200+r*112,who:null,up:0,life:0,hit:0});
+let state='ready',score=0,best=0,lives=3,timeLeft=40,last=0,spawnT=0,ac=null,pops=[],t=0;
+try{best=+localStorage.getItem('bboya_best')||0}catch(e){}
+function saveBest(){try{localStorage.setItem('bboya_best',String(best))}catch(e){}}
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f1,f2,d,v,type){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);const g=ac.createGain();g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.02)}
+function start(){audio();score=0;lives=3;timeLeft=40;spawnT=0;pops=[];holes.forEach(h=>{h.who=null;h.up=0;h.hit=0});state='play';last=performance.now()}
+function spawn(){const free=holes.filter(h=>!h.who);if(!free.length)return;const h=free[Math.floor(Math.random()*free.length)];const r=Math.random();h.who=r<.7?'panda':r<.82?'gold':'frog';h.up=0;h.hit=0;const lvl=Math.min(1,(40-timeLeft)/40);h.life=Math.round(80-lvl*40)}
+function toXY(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='play'){start();return}const [mx,my]=toXY(e);
+holes.forEach(h=>{if(!h.who||h.hit||h.up<.5)return;if(Math.abs(mx-h.x)<66&&my>h.y-100&&my<h.y+24){h.hit=1;h.life=Math.min(h.life,14);
+if(h.who==='frog'){lives--;tone(300,90,.4,.25,'square');if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}pops.push({x:h.x,y:h.y-90,txt:'개굴! 아야!',col:'#2f8a3b',t:0});if(lives<=0)end()}
+else{const p=h.who==='gold'?30:10;score+=p;tone(h.who==='gold'?1300:800,h.who==='gold'?2600:1600,.12,.18,'square');pops.push({x:h.x,y:h.y-90,txt:'+'+p,col:h.who==='gold'?'#d9a400':'#c2182b',t:0})}}})});
+window.addEventListener('keydown',e=>{if((e.code==='Space'||e.key==='Enter')&&state!=='play'){e.preventDefault();start()}});
+function end(){state='over';if(score>best){best=score;saveBest()}tone(600,150,.7,.18,'triangle')}
+function update(now){t++;pops.forEach(p=>p.t++);pops=pops.filter(p=>p.t<40);if(state!=='play'){last=now;return}
+timeLeft-=(now-last)/1000;last=now;if(timeLeft<=0){timeLeft=0;end();return}
+spawnT++;const lvl=(40-timeLeft)/40;if(spawnT>Math.max(14,42-lvl*28)){spawnT=0;spawn();if(lvl>.5&&Math.random()<.35)spawn()}
+holes.forEach(h=>{if(!h.who)return;h.life--;if(h.life>8)h.up=Math.min(1,h.up+.18);else h.up=Math.max(0,h.up-.2);if(h.life<=0&&h.up<=0)h.who=null})}
+function circ(x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function ell(x,y,rx,ry,rot){c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,7);c.fill()}
+function panda(dizzy){c.fillStyle='#2a2a2a';circ(-25,-68,11);circ(25,-68,11);c.fillStyle='#fff';c.strokeStyle='#2a2a2a';c.lineWidth=2;c.beginPath();c.arc(0,-40,34,0,7);c.fill();c.stroke();c.fillStyle='#2a2a2a';ell(-13,-42,9,11);ell(13,-42,9,11);
+if(dizzy){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(-17,-46);c.lineTo(-9,-38);c.moveTo(-9,-46);c.lineTo(-17,-38);c.moveTo(9,-46);c.lineTo(17,-38);c.moveTo(17,-46);c.lineTo(9,-38);c.stroke()}else{c.fillStyle='#fff';circ(-11,-44,3);circ(15,-44,3)}
+c.fillStyle='#2a2a2a';ell(0,-26,5,3.5);c.fillStyle='#ffb3c1';circ(-22,-24,5);circ(22,-24,5)}
+function frog(){c.fillStyle='#5cc45a';ell(0,-30,40,30);circ(-18,-58,14);circ(18,-58,14);c.fillStyle='#fff';circ(-18,-58,9);circ(18,-58,9);c.fillStyle='#1f2a1f';circ(-16,-57,5);circ(20,-57,5);c.strokeStyle='#1f2a1f';c.lineWidth=3;c.beginPath();c.moveTo(-14,-30);c.quadraticCurveTo(0,-18,14,-30);c.stroke();c.fillStyle='#ff9fb3';ell(-26,-34,6,4);ell(26,-34,6,4)}
+function bunny(){c.fillStyle='#ffd23f';ell(-10,-88,8,24,-.2);ell(10,-88,8,24,.2);circ(0,-42,32);c.fillStyle='#e8394b';c.beginPath();c.moveTo(-10,-74);c.lineTo(-1,-70);c.lineTo(-10,-66);c.fill();c.beginPath();c.moveTo(10,-74);c.lineTo(1,-70);c.lineTo(10,-66);c.fill();c.fillStyle='#3a2a1f';circ(-10,-44,4);circ(10,-44,4);c.fillStyle='#fff';[[-38,-70],[36,-60],[0,-112]].forEach(([sx,sy],k)=>{if(Math.floor(t/8+k)%2)circ(sx,sy,4)});c.strokeStyle='#3a2a1f';c.lineWidth=2;c.beginPath();c.moveTo(-5,-30);c.quadraticCurveTo(0,-26,5,-30);c.stroke()}
+function heart(x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=col;c.beginPath();c.moveTo(0,-4);c.bezierCurveTo(-8,-16,-26,-8,-18,6);c.lineTo(0,22);c.lineTo(18,6);c.bezierCurveTo(26,-8,8,-16,0,-4);c.fill();c.restore()}
+function draw(now){update(now);
+c.fillStyle='#cfeaff';c.fillRect(0,0,W,H);c.fillStyle='#fff';[[110,60],[430,45],[600,80]].forEach(([x,y])=>{ell(x,y,46,16);ell(x+26,y-8,28,15)});
+c.fillStyle='#8bd17c';c.fillRect(0,110,W,H-110);c.fillStyle='#7cc46c';for(let k=0;k<W;k+=30){c.beginPath();c.moveTo(k,110);c.lineTo(k+8,100);c.lineTo(k+16,110);c.fill()}
+holes.forEach(h=>{c.fillStyle='#5a3a24';ell(h.x,h.y,64,20);
+if(h.who&&h.up>0){c.save();c.beginPath();c.rect(h.x-80,h.y-140,160,140);c.clip();c.translate(h.x,h.y+90*(1-h.up));if(h.who==='panda')panda(h.hit);else if(h.who==='frog')frog();else bunny();c.restore()}
+c.fillStyle='#8b5a2b';c.beginPath();c.ellipse(h.x,h.y+4,66,12,0,0,Math.PI);c.fill()});
+pops.forEach(p=>{c.globalAlpha=1-p.t/40;c.fillStyle=p.col;c.font='24px '+F;c.textAlign='center';c.fillText(p.txt,p.x,p.y-p.t);c.globalAlpha=1});
+c.fillStyle='rgba(255,255,255,.85)';c.fillRect(0,0,W,52);
+c.fillStyle='#24306b';c.font='24px '+F;c.textAlign='left';c.fillText('점수 '+score,18,36);c.textAlign='center';c.fillText(Math.ceil(timeLeft)+'초',340,36);c.textAlign='right';c.fillText('최고 '+best,W-130,36);
+for(let k=0;k<3;k++)heart(W-100+k*32,26,.7,k<lives?'#ff4d6d':'#d9d9d9');
+if(state!=='play'){c.fillStyle='rgba(255,255,255,.94)';c.fillRect(130,150,420,200);c.strokeStyle='#24306b';c.lineWidth=3;c.strokeRect(130,150,420,200);c.fillStyle='#24306b';c.textAlign='center';c.font='32px '+F;c.fillText(state==='ready'?'뽀야 콕콕 잡기!':(lives<=0?'퐁이를 너무 많이 눌렀어요!':'시간 끝!'),340,198);c.font='20px '+F;c.fillStyle='#3a2a1f';if(state==='ready'){c.fillText('판다 뽀야를 톡! 누르면 +10점',340,236);c.fillText('반짝 황금 토토는 +30점',340,264);c.fillText('개구리 퐁이는 누르면 안 돼요!',340,292)}else{c.fillText('점수 '+score+'  ·  최고 '+best,340,250)}c.fillStyle='#c2182b';c.fillText('화면을 눌러서 '+(state==='ready'?'시작':'다시 하기'),340,330)}
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

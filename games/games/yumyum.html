@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#ffd6e6">
+<title>뽀야의 냠냠 대작전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 먹방 오락실 · IDEA: 체크무늬 식탁 위 간식 잔치 · PICTURE: 게임 화면 자체 · COLOUR: 딸기우유 분홍 + 빨간 고추 · LAYOUT: 제목 → 게임판 → 짧은 설명 */
+:root{color-scheme:light dark;--bg:light-dark(#fff0f5,#2a1620);--ink:light-dark(#5a1238,#ffe3ee);--sub:light-dark(#8a4a66,#e0a9c0);--card:light-dark(#ffffff,#3a1f2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Jua',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 10px;text-align:center;font-weight:400}
+#cv{width:100%;display:block;border-radius:18px;touch-action:none;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.how{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:16px;color:var(--sub)}
+.how b{color:var(--ink);font-weight:400}.how p{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>뽀야의 냠냠 대작전</h1>
+<canvas id="cv" width="680" height="500" aria-label="뽀야의 냠냠 대작전 게임 화면"></canvas>
+<div class="how">
+<p>손가락으로 <b>뽀야를 꾹 눌러 끌고</b> 다니면서 간식을 냠냠 먹어요 (컴퓨터는 화살표 키)</p>
+<p>하나 먹을 때마다 10점, 뽀야가 점점 커져요 · <b>빨간 매운 고추</b>에 닿으면 하트가 줄어요 · 60초</p>
+</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+const W=680,H=500,TOP=60,F="'Jua',system-ui,sans-serif";
+let state='ready',px=340,py=290,tx=null,ty=null,size=1,score=0,best=0,lives=3,timeLeft=60,last=0,foods=[],peppers=[],pops=[],keys={},ac=null,t=0,hurt=0,chew=0;
+try{best=+localStorage.getItem('yumyum_best')||0}catch(e){}
+const KINDS=['jelly','meringue','choco','chicken','melon','ice','donut','candy'];
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f1,f2,d,v,type){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);const g=ac.createGain();g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.02)}
+function chomp(){if(!ac)return;for(let k=0;k<3;k++){const n=ac.currentTime+k*.09,d=.05,b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let j=0;j<a.length;j++)a[j]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=2000;const g=ac.createGain();g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.4,n+.005);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(f).connect(g).connect(ac.destination);s.start(n);s.stop(n+d)}tone(300,150,.12,.15)}
+function addFood(){foods.push({kind:KINDS[Math.floor(Math.random()*KINDS.length)],x:40+Math.random()*(W-80),y:TOP+40+Math.random()*(H-TOP-80),b:Math.random()*6})}
+function addPepper(){const side=Math.random()<.5;peppers.push({x:side?20:W-20,y:TOP+40+Math.random()*(H-TOP-80),vx:(side?1:-1)*(1.6+Math.random()*1.4),vy:(Math.random()-.5)*3,r:0})}
+function start(){audio();px=340;py=290;tx=null;ty=null;size=1;score=0;lives=3;timeLeft=60;foods=[];peppers=[];pops=[];hurt=0;for(let k=0;k<6;k++)addFood();addPepper();state='play';last=performance.now()}
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','Enter'].includes(e.key)||e.code==='Space')e.preventDefault();keys[e.key]=true;if((e.code==='Space'||e.key==='Enter')&&state!=='play')start()});
+window.addEventListener('keyup',e=>keys[e.key]=false);
+function toXY(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+let down=false;cv.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='play'){start();return}down=true;[tx,ty]=toXY(e)});
+cv.addEventListener('pointermove',e=>{if(down)[tx,ty]=toXY(e)});window.addEventListener('pointerup',()=>{down=false});
+function end(){state='over';if(score>best){best=score;try{localStorage.setItem('yumyum_best',String(best))}catch(e){}}tone(600,150,.7,.18,'triangle')}
+function update(now){t++;pops.forEach(p=>p.t++);pops=pops.filter(p=>p.t<40);if(chew>0)chew--;if(state!=='play'){last=now;return}
+timeLeft-=(now-last)/1000;last=now;if(timeLeft<=0){timeLeft=0;end();return}
+const sp=4.4;let mx=0,my=0;if(keys.ArrowLeft)mx-=1;if(keys.ArrowRight)mx+=1;if(keys.ArrowUp)my-=1;if(keys.ArrowDown)my+=1;
+if(mx||my){tx=null;const l=Math.hypot(mx,my);px+=mx/l*sp;py+=my/l*sp}else if(tx!==null){const dx=tx-px,dy=ty-py,d=Math.hypot(dx,dy);if(d>4){px+=dx/d*Math.min(sp,d);py+=dy/d*Math.min(sp,d)}}
+const R=30*size;px=Math.max(R,Math.min(W-R,px));py=Math.max(TOP+R,Math.min(H-R,py));
+foods=foods.filter(f=>{if(Math.hypot(f.x-px,f.y-py)<R+16){score+=10;size=Math.min(2,size+.035);chew=18;chomp();pops.push({x:f.x,y:f.y,txt:'냠냠 +10',col:'#c2182b',t:0});return false}return true});
+while(foods.length<6)addFood();
+const want=1+Math.floor((60-timeLeft)/12);while(peppers.length<want)addPepper();
+peppers.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.08;if(p.x<20||p.x>W-20)p.vx*=-1;if(p.y<TOP+20||p.y>H-20)p.vy*=-1;
+if(hurt<=0&&Math.hypot(p.x-px,p.y-py)<R+14){lives--;hurt=70;size=Math.max(1,size-.15);tone(900,200,.4,.22,'sawtooth');if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}pops.push({x:px,y:py-R-20,txt:'으악 매워!',col:'#e8394b',t:0});if(lives<=0)end()}});
+if(hurt>0)hurt--}
+function circ(x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function ell(x,y,rx,ry,rot){c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,7);c.fill()}
+function food(f){c.save();c.translate(f.x,f.y+Math.sin(t*.08+f.b)*3);const k=f.kind;
+if(k==='jelly'){c.fillStyle='#ff4d6d';circ(0,4,10);circ(-7,-6,5);circ(7,-6,5)}
+if(k==='meringue'){c.fillStyle='#ffc9dc';ell(0,8,16,7);c.fillStyle='#ffd9e6';ell(0,-1,12,6);c.fillStyle='#ffe8f0';ell(0,-9,7,5)}
+if(k==='choco'){c.fillStyle='#6b3a1f';c.fillRect(-14,-11,28,22);c.strokeStyle='#8c5230';c.lineWidth=2;c.beginPath();c.moveTo(0,-11);c.lineTo(0,11);c.moveTo(-14,0);c.lineTo(14,0);c.stroke()}
+if(k==='chicken'){c.fillStyle='#c8761e';ell(-3,-3,13,15,-.5);c.fillStyle='#fff4e0';c.fillRect(4,6,6,12)}
+if(k==='melon'){c.fillStyle='#4caf50';c.beginPath();c.moveTo(-16,-8);c.lineTo(16,-8);c.lineTo(0,16);c.closePath();c.fill();c.fillStyle='#ff5a5a';c.beginPath();c.moveTo(-13,-6);c.lineTo(13,-6);c.lineTo(0,13);c.closePath();c.fill()}
+if(k==='ice'){c.fillStyle='#e0a85c';c.beginPath();c.moveTo(-9,0);c.lineTo(9,0);c.lineTo(0,20);c.closePath();c.fill();c.fillStyle='#ffd1e8';circ(0,-5,11)}
+if(k==='donut'){c.fillStyle='#e0a85c';circ(0,0,15);c.fillStyle='#ff8fc0';circ(0,-1,13);c.fillStyle='#ffe0c8';circ(0,0,5)}
+if(k==='candy'){c.fillStyle='#ffc46b';c.beginPath();c.moveTo(-10,0);c.lineTo(-20,-7);c.lineTo(-20,7);c.fill();c.beginPath();c.moveTo(10,0);c.lineTo(20,-7);c.lineTo(20,7);c.fill();c.fillStyle='#9b6bff';circ(0,0,11)}
+c.restore()}
+function pepper(p){c.save();c.translate(p.x,p.y);c.rotate(Math.sin(p.r)*.5);c.fillStyle='#e8231f';c.beginPath();c.moveTo(-6,-12);c.quadraticCurveTo(14,-8,10,16);c.quadraticCurveTo(-2,4,-6,-12);c.fill();c.fillStyle='#3e9c4a';c.fillRect(-8,-16,8,6);c.fillStyle='#fff';circ(2,-3,2);circ(7,0,2);c.strokeStyle='#5a0000';c.lineWidth=2;c.beginPath();c.moveTo(0,4);c.lineTo(6,6);c.stroke();c.restore()}
+function panda(){c.save();c.translate(px,py);c.scale(size,size);if(hurt>0&&Math.floor(t/5)%2)c.globalAlpha=.45;
+c.fillStyle='#2a2a2a';circ(-21,-22,10);circ(21,-22,10);c.fillStyle='#fff';c.strokeStyle='#2a2a2a';c.lineWidth=2;c.beginPath();c.arc(0,0,30,0,7);c.fill();c.stroke();
+c.fillStyle='#2a2a2a';ell(-11,-4,8,10);ell(11,-4,8,10);c.fillStyle='#fff';circ(-9,-6,2.5);circ(13,-6,2.5);c.fillStyle='#2a2a2a';ell(0,7,4,3);
+const open=chew>0?(Math.floor(chew/3)%2?7:2):3;c.fillStyle='#d9475f';ell(0,16,7,open);c.fillStyle=hurt>0?'#ff6b6b':'#ffb3c1';circ(-18,8,5);circ(18,8,5);c.restore()}
+function heart(x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle=col;c.beginPath();c.moveTo(0,-4);c.bezierCurveTo(-8,-16,-26,-8,-18,6);c.lineTo(0,22);c.lineTo(18,6);c.bezierCurveTo(26,-8,8,-16,0,-4);c.fill();c.restore()}
+function draw(now){update(now);c.fillStyle='#ffeedd';c.fillRect(0,0,W,H);c.fillStyle='#ffe0c8';for(let r=0;r<11;r++)for(let k=0;k<14;k++)if((r+k)%2)c.fillRect(k*50,TOP+r*42,50,42);
+c.fillStyle='#ffd6e6';c.fillRect(0,0,W,TOP);
+foods.forEach(food);peppers.forEach(pepper);panda();
+pops.forEach(p=>{c.globalAlpha=1-p.t/40;c.fillStyle=p.col;c.font='22px '+F;c.textAlign='center';c.fillText(p.txt,p.x,p.y-p.t);c.globalAlpha=1});
+c.fillStyle='#7a1f4a';c.font='24px '+F;c.textAlign='left';c.fillText('점수 '+score,18,38);c.textAlign='center';c.fillText(Math.ceil(timeLeft)+'초',320,38);c.textAlign='right';c.fillText('최고 '+best,W-130,38);
+for(let k=0;k<3;k++)heart(W-100+k*32,30,.7,k<lives?'#ff4d6d':'#d9d9d9');
+if(state!=='play'){c.fillStyle='rgba(255,255,255,.94)';c.fillRect(130,140,420,210);c.strokeStyle='#c2182b';c.lineWidth=3;c.strokeRect(130,140,420,210);c.fillStyle='#c2182b';c.textAlign='center';c.font='32px '+F;c.fillText(state==='ready'?'뽀야의 냠냠 대작전!':(lives<=0?'으악, 너무 매워!':'배불러~ 시간 끝!'),340,188);c.fillStyle='#3a2a1f';c.font='20px '+F;if(state==='ready'){c.fillText('간식을 냠냠 먹을수록 뽀야가 커져요',340,226);c.fillText('돌아다니는 매운 고추는 피해요!',340,254);c.fillText('갈수록 고추가 많아져요',340,282)}else{c.fillText('점수 '+score+'  ·  최고 '+best,340,240)}c.fillStyle='#c2182b';c.fillText('화면을 눌러서 '+(state==='ready'?'시작':'다시 하기'),340,326)}
+requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#d8f0c8">
+<title>토토의 당근 받기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 아기자기한 놀이터 · IDEA: 하늘에서 떨어지는 당근 · PICTURE: 게임 화면 자체 · COLOUR: 연두 들판 + 주황 당근 · LAYOUT: 제목 → 게임판 → 짧은 설명 */
+:root{color-scheme:light dark;--bg:light-dark(#f2fbe9,#16291a);--ink:light-dark(#2f4a1f,#e8f6dc);--sub:light-dark(#5a7546,#b3cfa0);--card:light-dark(#ffffff,#203a25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Jua',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.wrap{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 10px;text-align:center;font-weight:400}
+.stage{position:relative}
+#cv{width:100%;display:block;border-radius:18px;touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.pick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.82);border-radius:18px;text-align:center;padding:16px}
+.pick[hidden]{display:none}
+.pick p{margin:0;font-size:clamp(20px,5vw,28px);color:#2f4a1f}
+.pick small{font-size:16px;color:#5a7546}
+.pick button{font:inherit;font-size:clamp(22px,6vw,30px);padding:12px 40px;border-radius:16px;border:0;background:#ff8a2a;color:#fff;box-shadow:0 5px 0 #c25f10;cursor:pointer}
+.pick button:active{transform:translateY(3px);box-shadow:0 2px 0 #c25f10}
+.how{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:16px;color:var(--sub)}
+.how b{color:var(--ink);font-weight:400}.how p{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>토토의 당근 받기</h1>
+<div class="stage">
+<canvas id="cv" width="680" height="500" aria-label="토토의 당근 받기 게임 화면"></canvas>
+<div class="pick" id="pick"><p id="msg">떨어지는 당근을 받아요!</p><small id="sub">최고 점수 0점</small><button id="go">시작</button></div>
+</div>
+<div class="how">
+<p>화면을 <b>손가락으로 좌우로 끌거나</b> ← → 키로 토토를 움직여요</p>
+<p>당근 <b>+10</b> · 반짝이는 황금 당근 <b>+50</b> · 돌멩이에 맞으면 하트가 하나 줄어요(하트 3개)</p>
+</div>
+</div>
+<script>
+{
+const cv=document.getElementById('cv'),c=cv.getContext('2d'),pick=document.getElementById('pick'),msg=document.getElementById('msg'),sub=document.getElementById('sub'),go=document.getElementById('go');
+const W=680,H=500,F="'Jua',system-ui,sans-serif",GY=H-50;
+let best=0;try{best=+localStorage.getItem('carrot_best')||0}catch(e){}
+sub.textContent='최고 점수 '+best+'점';
+let px=W/2,tx=W/2,items=[],parts=[],score=0,hearts=3,t=0,spawnT=0,playing=false,hurt=0,keys={},ac=null;
+function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function tone(f,d,v,type,delay){if(!ac)return;const n=ac.currentTime+(delay||0),o=ac.createOscillator();o.type=type||'triangle';o.frequency.value=f;const g=ac.createGain();g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.02)}
+function crunch(){if(!ac)return;const n=ac.currentTime,d=.12,b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),a=b.getChannelData(0);for(let k=0;k<a.length;k++)a[k]=(Math.random()*2-1)*(1-k/a.length);const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type='bandpass';fl.frequency.value=2500;const g=ac.createGain();g.gain.value=.35;s.connect(fl).connect(g).connect(ac.destination);s.start(n)}
+function spawn(){const lvl=Math.min(1+score/300,3),r=Math.random();const kind=r<.08?'gold':r<.08+Math.min(.18+score/2000,.35)?'rock':'carrot';items.push({x:40+Math.random()*(W-80),y:-30,vy:(2+Math.random()*1.4)*lvl*.8+1,kind,rot:Math.random()*6,vr:(Math.random()-.5)*.1})}
+function toX(e){const rc=cv.getBoundingClientRect();return (e.clientX-rc.left)*W/rc.width}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();tx=toX(e);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')tx=toX(e)});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){keys[e.key]=1;e.preventDefault()}if((e.key===' '||e.key==='Enter')&&!playing){e.preventDefault();start()}});
+addEventListener('keyup',e=>{keys[e.key]=0});
+go.onclick=start;
+function start(){audio();score=0;hearts=3;items=[];parts=[];hurt=0;px=tx=W/2;playing=true;pick.hidden=true;tone(523,.15,.12);tone(784,.2,.12,'triangle',.12)}
+function end(){playing=false;let nb=false;if(score>best){best=score;nb=true;try{localStorage.setItem('carrot_best',best)}catch(e){}}msg.textContent=(nb?'새 기록! ':'')+score+'점!';sub.textContent='최고 점수 '+best+'점';go.textContent='다시 하기';pick.hidden=false;[784,659,523].forEach((f,k)=>tone(f,.3,.12,'triangle',k*.15))}
+function circ(x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function ell(x,y,rx,ry,rot){c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,7);c.fill()}
+function carrot(x,y,rot,gold){c.save();c.translate(x,y);c.rotate(rot);c.fillStyle='#4caf50';ell(-6,-22,4,10,-.4);ell(0,-24,4,11);ell(6,-22,4,10,.4);c.fillStyle=gold?'#ffd23f':'#ff8a2a';c.beginPath();c.moveTo(-13,-14);c.quadraticCurveTo(0,-20,13,-14);c.lineTo(0,26);c.closePath();c.fill();c.strokeStyle=gold?'#e0a800':'#d9661a';c.lineWidth=2;c.beginPath();c.moveTo(-7,-4);c.lineTo(-2,-4);c.moveTo(3,6);c.lineTo(7,6);c.stroke();
+if(gold){c.fillStyle='#fff';const s=Math.sin(t*.2)*3+6;c.beginPath();c.moveTo(14,-20-s);c.lineTo(16,-20);c.lineTo(14+s,-18);c.lineTo(16,-16);c.lineTo(14,-16+s);c.lineTo(12,-16);c.lineTo(14-s,-18);c.lineTo(12,-20);c.fill()}c.restore()}
+function rock(x,y,rot){c.save();c.translate(x,y);c.rotate(rot);c.fillStyle='#8a8f99';c.beginPath();c.moveTo(-20,6);c.lineTo(-14,-14);c.lineTo(4,-18);c.lineTo(20,-6);c.lineTo(16,14);c.lineTo(-6,18);c.closePath();c.fill();c.fillStyle='#b3b8c2';ell(-4,-6,7,4,-.3);c.restore()}
+function toto(x,y){c.save();c.translate(x,y);if(hurt>0&&Math.floor(hurt/4)%2)c.globalAlpha=.4;
+c.fillStyle='#f2bfa0';ell(-24,8,14,7);ell(24,8,14,7);c.fillStyle='#ffd9c2';ell(0,-18,34,30);c.fillStyle='#fff1e8';ell(0,-12,20,16);
+c.save();c.translate(-14,-70);c.rotate(-.2);c.fillStyle='#ffd9c2';ell(0,-22,10,28);c.fillStyle='#ffa8b8';ell(0,-20,5,20);c.restore();
+c.save();c.translate(14,-70);c.rotate(.2);c.fillStyle='#ffd9c2';ell(0,-22,10,28);c.fillStyle='#ffa8b8';ell(0,-20,5,20);c.restore();
+c.fillStyle='#ffd9c2';circ(0,-62,28);c.fillStyle='#e8394b';c.beginPath();c.moveTo(-12,-90);c.lineTo(-2,-85);c.lineTo(-12,-80);c.fill();c.beginPath();c.moveTo(12,-90);c.lineTo(2,-85);c.lineTo(12,-80);c.fill();
+c.fillStyle='#3a2a1f';circ(-10,-64,4.5);circ(10,-64,4.5);c.fillStyle='#fff';circ(-8.5,-66,1.6);circ(11.5,-66,1.6);c.fillStyle='#e86a7a';ell(0,-55,3.5,2.5);
+c.strokeStyle='#3a2a1f';c.lineWidth=2.5;c.beginPath();if(hurt>0){c.arc(0,-44,5,Math.PI*1.1,Math.PI*1.9)}else{c.moveTo(-6,-49);c.quadraticCurveTo(0,-43,6,-49)}c.stroke();
+c.fillStyle='#ffb3c1';circ(-19,-53,5);circ(19,-53,5);
+c.fillStyle='#c98a4a';c.beginPath();c.moveTo(-34,-6);c.lineTo(34,-6);c.lineTo(28,14);c.lineTo(-28,14);c.closePath();c.fill();c.fillStyle='#a8703a';c.fillRect(-34,-8,68,6);c.restore()}
+function heart(x,y,on){c.fillStyle=on?'#ff4d6d':'rgba(0,0,0,.15)';c.beginPath();c.moveTo(x,y+8);c.bezierCurveTo(x-16,y-4,x-8,y-16,x,y-6);c.bezierCurveTo(x+8,y-16,x+16,y-4,x,y+8);c.fill()}
+function loop(){t++;
+const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#bfe6ff');sky.addColorStop(1,'#e8f7ff');c.fillStyle=sky;c.fillRect(0,0,W,H);
+c.fillStyle='#fff';ell(120+Math.sin(t*.005)*20,70,50,16);ell(150,60,30,15);ell(520,100,44,14);
+c.fillStyle='#8bd17c';c.beginPath();c.moveTo(0,GY-20);c.quadraticCurveTo(W/2,GY-50,W,GY-20);c.lineTo(W,H);c.lineTo(0,H);c.fill();c.fillStyle='#6fbf5e';c.fillRect(0,GY+10,W,H);
+if(playing){if(keys.ArrowLeft)tx=px-14;if(keys.ArrowRight)tx=px+14;tx=Math.max(40,Math.min(W-40,tx));px+=(tx-px)*.3;
+spawnT++;if(spawnT>Math.max(18,42-score/40)){spawnT=0;spawn()}
+for(let k=items.length-1;k>=0;k--){const it=items[k];it.y+=it.vy;it.rot+=it.vr;
+if(it.y>GY-40&&it.y<GY+10&&Math.abs(it.x-px)<46){items.splice(k,1);
+if(it.kind==='rock'){if(hurt<=0){hearts--;hurt=60;tone(180,.3,.2,'square');if(hearts<=0){end()}}}
+else{const pts=it.kind==='gold'?50:10;score+=pts;crunch();tone(it.kind==='gold'?1047:784,.15,.12);if(it.kind==='gold')tone(1319,.2,.12,'triangle',.1);parts.push({x:it.x,y:GY-60,txt:'+'+pts,life:40,col:it.kind==='gold'?'#e0a800':'#ff8a2a'})}
+continue}
+if(it.y>H+30)items.splice(k,1)}
+if(hurt>0)hurt--}
+items.forEach(it=>it.kind==='rock'?rock(it.x,it.y,it.rot):carrot(it.x,it.y,it.rot,it.kind==='gold'));
+toto(px,GY);
+parts.forEach(p=>{p.y-=1.2;p.life--;c.globalAlpha=Math.max(0,p.life/40);c.fillStyle=p.col;c.font='30px '+F;c.textAlign='center';c.fillText(p.txt,p.x,p.y);c.globalAlpha=1});parts=parts.filter(p=>p.life>0);
+c.fillStyle='rgba(255,255,255,.88)';ell(90,40,74,28);c.fillStyle='#d9661a';c.font='30px '+F;c.textAlign='center';c.fillText(score+'점',90,51);
+for(let k=0;k<3;k++)heart(W-110+k*36,36,k<hearts);
+requestAnimationFrame(loop)}
+loop();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[
+{"id":"olibird","title":"올리버드","desc":"톡 누를 때마다 분홍 새 올리가 파닥! 구름 기둥 사이로 날아가요","file":"games/olibird.html","art":"bird","color":"#9fdcff","tag":"가로 화면 · 쉬움 · 어려움","added":"2026-12-08","land":true},
+{"id":"bboya-kokkok","title":"뽀야 콕콕 잡기","desc":"구멍에서 쏙 나오는 판다 뽀야를 톡! 개구리 퐁이는 누르면 안 돼요","file":"games/bboya-kokkok.html","art":"panda","color":"#8bd17c","tag":"40초 · 톡 누르기","added":"2026-12-04"},
+{"id":"yumyum","title":"뽀야의 냠냠 대작전","desc":"간식을 냠냠 먹고 쑥쑥 커져요. 빨간 매운 고추는 피해요!","file":"games/yumyum.html","art":"pepper","color":"#ff9fc0","tag":"60초 · 끌어서 움직이기","added":"2026-12-04"},
+{"id":"kkokko","title":"꼬꼬 달리기","desc":"꼬꼬꼬! 외칠수록 병아리 꼬순이가 폴짝폴짝. 거북이보다 먼저 둥지로!","file":"games/kkokko.html","art":"chick","color":"#8fd3ff","tag":"목소리 · 꼬! 외치기","added":"2026-12-04"},
+{"id":"toto-fishing","title":"토토의 무지개 낚시","desc":"배 위의 토토가 낚싯줄을 톡! 5살 단계와 9살 단계 중에 골라요","file":"games/toto-fishing.html","art":"fish","color":"#5fb0e8","tag":"5살 · 9살 단계","added":"2026-12-04"},
+{"id":"balloon","title":"풍선 톡톡","desc":"올라오는 풍선을 톡! 누르면 펑. 10개마다 별 비가 내려요","file":"games/balloon.html","art":"balloon","color":"#cfeaff","tag":"5살 · 지는 것 없음","added":"2026-12-04"},
+{"id":"cards","title":"똑같은 그림 찾기","desc":"카드를 두 장씩 뒤집어 똑같은 그림을 찾아요","file":"games/cards.html","art":"cards","color":"#ffd6a5","tag":"카드 짝 맞추기 · 4단계","added":"2026-12-04"},
+{"id":"penguin","title":"펭귄 점프","desc":"얼음판을 달리는 펭귄! 웅덩이가 나오면 점프해요","file":"games/penguin.html","art":"penguin","color":"#bfe3ff","tag":"쉬움 · 어려움","added":"2026-12-04"},
+{"id":"carrot","title":"토토의 당근 받기","desc":"떨어지는 당근을 바구니로 쏙! 돌멩이는 피해요","file":"games/carrot.html","art":"carrot","color":"#c8ecb0","tag":"끌어서 움직이기 · 하트 3개","added":"2026-12-04"}
+]
