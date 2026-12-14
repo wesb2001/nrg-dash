@@ -216,15 +216,16 @@ var XCH=['kakao','band','naver'],XNM={kakao:'카카오',band:'밴드',naver:'네
 function xsp(cs){return XCH.reduce(function(t,k){return t+(cs&&cs[k]?cs[k].spend:0)},0)}
 function xtxt(cs){return XCH.filter(function(k){return cs&&cs[k]&&cs[k].spend}).map(function(k){return ' − '+XNM[k]+' '+won(cs[k].spend)+(cs[k].est?'(추정)':'')}).join('')}
 function chCard(m,ttl){var ch=m.ch,cs=m.chSpend,a=m.acc.today;if(!ch||!cs)return '';
- var row=function(nm,sub,sp,x,est){var left=x.p-sp,cpa=x.n?Math.round(sp/x.n):null;
-  return '<tr><td><div class="nm">'+nm+'<small>'+sub+'</small></div></td><td>'+(sp?W(sp)+(est?'*':''):'-')+'</td><td>'+x.n+'</td><td>'+(x.s!=null?(x.s?W(Math.round(x.s)):'-'):'?')+'</td><td>'+(cpa?W(cpa):'-')+'</td><td class="'+(left<0?'neg':'')+'">'+(sp?sw(Math.round(left)):'+'+W(Math.round(x.p)))+'</td></tr>'};
+ var row=function(nm,sub,sp,x,est){var left=x.p-sp,cpa=x.n?Math.round(sp/x.n):null,hold=sp>0&&(sp<30000||x.n<3);
+  return '<tr><td><div class="nm">'+nm+'<small>'+sub+'</small></div></td><td>'+(sp?W(sp)+(est?'*':''):'-')+'</td><td>'+x.n+'</td><td>'+(x.s!=null?(x.s?W(Math.round(x.s)):'-'):'?')+'</td><td>'+(cpa?W(cpa):'-')+'</td><td class="'+(hold?'':(left<0?'neg':''))+'"'+(hold?' style="color:var(--t3)"':'')+'>'+(sp?sw(Math.round(left)):'+'+W(Math.round(x.p)))+(hold?'<small style="display:block;font-size:10px;color:var(--t3)">판단 보류</small>':'')+'</td></tr>'};
+ // 12/14 판단 보류(회색) — 광고 채널이 지출 3만 미만 또는 구매 3건 미만이면 남는 돈을 회색 + 「판단 보류」(손익 탭 신호등과 같은 규칙). 합계·오늘 남는 돈에는 광고비 그대로 포함
  var sv=function(o){return o.s==null?null:o.s};var oth={n:ch.content.n+ch.none.n,p:ch.content.p+ch.none.p,s:sv(ch.content)==null?null:ch.content.s+ch.none.s};
  var XK=XCH.filter(function(k){return ch[k]&&cs[k]&&(ch[k].n||cs[k].spend)}); // 12/13 카카오·밴드·네이버 — 지출이나 주문이 있을 때만 줄 표시
  var tot={n:ch.meta.n+ch.youtube.n+ch.tiktok.n+oth.n,p:ch.meta.p+ch.youtube.p+ch.tiktok.p+oth.p,s:sv(ch.meta)==null?null:ch.meta.s+ch.youtube.s+ch.tiktok.s+oth.s},tsp=a.spend+cs.youtube.spend+cs.tiktok.spend;
  XK.forEach(function(k){tot.n+=ch[k].n;tot.p+=ch[k].p;if(tot.s!=null)tot.s+=ch[k].s;tsp+=cs[k].spend});
  return '<div class="card"><div class="lbl">'+(ttl||'채널별 오늘')+' (카페24 실제 주문 기준)</div><table class="tb"><tr><th>채널</th><th>지출</th><th>구매</th><th>매출액</th><th>구매당</th><th>남는 돈</th></tr>'+
   row('메타','메타 집계 구매 '+a.pur+'건',a.spend,ch.meta)+
-  row('유튜브',(cs.youtube.clicks!=null?'클릭 '+W(cs.youtube.clicks)+' · ':'')+'구글 집계 구매 '+(cs.youtube.conv!=null?cs.youtube.conv+'건':'-')+'(실주문 업로드는 하루 뒤)',cs.youtube.spend,ch.youtube)+
+  row('유튜브',(cs.youtube.clicks!=null?'클릭 '+W(cs.youtube.clicks)+' · ':'')+'구글 화면 구매 '+(cs.youtube.conv!=null?cs.youtube.conv+'건':'-')+'(참고 · 판정은 왼쪽 카페24 구매)',cs.youtube.spend,ch.youtube)+
   row('틱톡',cs.tiktok.est?(cs.tiktok.yb?'지출 = 「광고 예산」 탭 하루 예산 '+W(cs.tiktok.daily||0)+' 기준 추정(수집 시트에 어제 줄 없음)':'지출 = 일 예산 '+W(cs.tiktok.daily||30000)+' × 지난 시간 × '+TT_PACE+' 추정'):(cs.tiktok.clicks!=null?'클릭 '+W(cs.tiktok.clicks)+' · ':'')+'틱톡 집계 구매 '+(cs.tiktok.conv!=null?cs.tiktok.conv+'건':'-'),cs.tiktok.spend,ch.tiktok,cs.tiktok.est)+
   XK.map(function(k){var c=cs[k];return row(XNM[k],c.est?'지출 = 「광고 예산」 탭 하루 예산 '+W(c.daily||0)+' 기준 추정(다음 날 실제값)':(c.clicks!=null?'클릭 '+W(c.clicks)+' · ':'')+XNM[k]+' 집계 구매 '+(c.conv!=null?c.conv+'건':'-'),c.spend,ch[k],c.est)}).join('')+
   row('광고 외','콘텐츠 '+ch.content.n+' · UTM 없음 '+ch.none.n,0,oth)+
@@ -256,7 +257,7 @@ function chxCard(nm,sp,x,est,clk,platConv,platNm,h){var n=x.n,left=Math.round(x.
   '<div class="sub" style="margin-top:8px">'+platNm+' 집계 구매 '+(platConv==null?'-':platConv+'건')+' (참고 · 판정은 카페24)</div>'+
   (h?'<div class="cmp">'+hBox('어제',h.y)+hBox('최근 7일',h.w)+'</div>':'<div class="sub">어제·7일은 손익 탭을 불러오면 표시</div>')+'</div>'}
 function chxDraw(){var el=document.getElementById('chx');if(!el||!MJ||!MJ.ch||!MJ.chSpend)return;var ch=MJ.ch,cs=MJ.chSpend;
- el.innerHTML=chxCard('유튜브',cs.youtube.spend,ch.youtube,0,cs.youtube.clicks,cs.youtube.conv,'구글(하루 뒤 실주문 업로드)',chHist(23,25))+
+ el.innerHTML=chxCard('유튜브',cs.youtube.spend,ch.youtube,0,cs.youtube.clicks,cs.youtube.conv,'구글 화면',chHist(23,25))+
   chxCard('틱톡',cs.tiktok.spend,ch.tiktok,cs.tiktok.est,cs.tiktok.est?0:cs.tiktok.clicks,cs.tiktok.est?null:cs.tiktok.conv,'틱톡',chHist(24,26))}
 /* 틱톡 지출 추정 (12/05 v0.9) — 서버(sales_dash.gs)가 수집 시트 「광고 예산」 탭의 tiktok 줄로 계산: 일 예산 × 오늘 지난 시간 × 속도 보정(스크립트 속성 SD_TT_PACE — 12/14부터 1, 이사님 「1배로」 · 코드 기본값 1.15) · 하루 상한 = 예산의 125%.
    예산이 바뀌면 그 탭만 고칠 것(기존 줄 「끝」 채우고 새 줄 추가). 화면 코드는 고칠 필요 없음. */
@@ -430,7 +431,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261214-1130';
+var BUILD='20261214-1330';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
