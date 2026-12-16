@@ -83,6 +83,9 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .cht td small{display:block;font-size:12px;font-weight:600;color:var(--c)}
 .cht .gp{display:inline-block;padding:3px 8px;border-radius:8px;background:var(--c);color:#fff}
 .cht tr.dim td{color:var(--t3);font-weight:500}
+.cht tr.tot td{border-top:2px solid var(--t1,#111);border-bottom:0;font-weight:800}
+.cht tr.tot td:first-child:before{display:none}
+@media(max-width:480px){.cht{font-size:13.5px}.cht td+td{padding-left:8px}.cht td small{white-space:normal;font-size:11px;line-height:1.35}.cht .gp{padding:3px 6px}}
 .glg{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:12px;color:var(--t2)}
 .glg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:4px;vertical-align:-1px}
 .note{font-size:12px;color:var(--t3);line-height:1.6;padding:2px 4px 20px}
@@ -338,7 +341,8 @@ function chTable(y,N,ttl,iso){var est=y.length<34||String(y[29]||'')==='',n=N(y,
   row('메타',N(y,22),ms,mp,mn)+row('유튜브',N(y,23),ys,yp,yn)+row('틱톡',N(y,24),ts,tp,tn)+
   (dx?xr.filter(function(a){return N(y,a[1])||N(y,a[2])}).map(function(a){return row(a[0],N(y,a[1]),N(y,a[3]),N(y,a[4]),N(y,a[2]))}).join(''):'')+
   (bk?'<tr style="--c:#6a4fe0"><td>계좌이체<small>'+(bkSub(bk)||'카톡·전화·문자')+' · 광고비 없음</small></td><td>–</td><td>'+W(bk.s)+'</td><td><span class="gp">'+sw(Math.round(bk.p))+'</span></td></tr>':'')+
-  '<tr class="dim" style="--c:#d5d9df"><td>광고 외<small style="color:var(--t3)">콘텐츠·UTM 없음 '+on+'건</small></td><td>–</td><td>'+W(os)+'</td><td>'+sw(Math.round(op))+'</td></tr></table>'+
+  '<tr class="dim" style="--c:#d5d9df"><td>광고 외<small style="color:var(--t3)">콘텐츠·UTM 없음 '+on+'건</small></td><td>–</td><td>'+W(os)+'</td><td>'+sw(Math.round(op))+'</td></tr>'+
+  '<tr class="tot" style="--c:var(--t2)"><td>합계<small>주문 '+W(N(y,1))+'건</small></td><td>'+W(N(y,4))+'</td><td>'+W(N(y,2))+'</td><td class="'+(N(y,5)<0?'neg':'')+'">'+sw(N(y,5))+'</td></tr></table>'+ // 12/16 이사님 「맨 밑에 합계 한 줄」 — 시트 일손익의 그날 전체 광고비·매출·남은 돈(맨 위 카드와 같은 값)
   '<div class="glg"><span style="--c:#2563eb">최고 2배↑</span><span style="--c:#1f9d55">좋음 1.3~2</span><span style="--c:#d9a400">보통 1~1.3</span><span style="--c:#f08a12">나쁨 0.7~1</span><span style="--c:#e0352b">아주 나쁨 0.7↓</span><span style="--c:#9aa1ab">보류: 광고비 3만↓·주문 3건↓</span></div>'+
   '<div class="sub" style="margin-top:4px">배수 = 그 채널 주문으로 번 이익(광고비 전) ÷ 그 채널 광고비 · 메타 '+mn+' · 유튜브 '+yn+' · 틱톡 '+tn+(dx?xr.filter(function(a){return N(y,a[2])}).map(function(a){return ' · '+a[0]+' '+N(y,a[2])}).join(''):'')+'건'+(est?' · * 주문당 평균으로 추정':'')+' · ROAS = 매출 ÷ 광고비(카드 수수료 포함)'+(miss?'<br>⚠ 어제 주문 유입(UTM)이 수집되지 않아 채널별 값이 비어 있음':'')+'</div></div>'}
 /* 12/11 손익 탭 — 새벽 수집(로그 '광고 상세 수집'·'일일 지표 재시도')이 끝나기 전에는 「어제」를 마감된 마지막 날로 고정, 시각은 로그의 실제 수집 시각(이사님 「실제 수집 시간으로」)
@@ -449,7 +453,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261215-1200';
+var BUILD='20261216-1235';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
