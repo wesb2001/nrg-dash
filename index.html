@@ -458,7 +458,7 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · '+colTxt(p);showA
 /* ── 탭 ── */
 /* ── 날짜별 (12/17) — 서버 sales_ledger.gs part=ledger: d['채널:소재'][날짜]=[광고비,주문,매출,광고비 전 이익] · t 소재 이름 · log 노션 「운영 변경 기록 DB」
    합계는 시트 일손익과 같음. 색 = 주문당 광고비 구간(MK09 「현재 판정선 표」 — 바뀌면 아래 LGZ도 고칠 것), 이름 옆 합계 칸은 위 기간 버튼(3일·7일·14일·전체)을 따라감(12/17 이사님) · 판단은 「최근 3일」 */
-var LJ=null,LGM='per',LGR=7,LGO=false,LGS=null,LGZ=[6000,9600,15000],LGJD={'034':1,'037':1,'038':1,'039':1,'044':1};
+var LJ=null,LGM='per',LGR=3,LGO=false,LGS=null,LGZ=[6000,9600,15000],LGJD={'034':1,'037':1,'038':1,'039':1,'044':1};
 var LGC=[['m','메타'],['t','틱톡'],['y','유튜브'],['k','카카오'],['b','밴드'],['n','네이버']],LGN={per:'주문당 광고비',sp:'광고비',rev:'매출',roas:'ROAS',n:'주문',left:'남은 돈'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function lgDays(){var a=[],d=new Date(LJ.to+'T00:00:00'),f=LJ.from;while(isoS(d)>=f&&a.length<60){a.push(isoS(d));d.setDate(d.getDate()-1)}return a}
@@ -495,7 +495,7 @@ function lgDraw(){var all=lgDays(),ds=all.slice(0,LGR),el=document.getElementByI
   rows.map(function(r){var k=r[0],v3=lgSum(k,ds),w=lgWord(k,all,ds),z3=w==='관찰 중'||w==='꺼짐'?'':lgZone(k,v3);
    return '<tr class="'+r[1]+(row&&K===k?' on':'')+'" onclick="lgPick(\'row\',\''+esc(k)+'\')"><th>'+esc(lgName(k))+'</th><td class="d3 '+z3+'">'+lgVal(k,v3)+'<small>'+w+'</small></td>'+
    ds.map(function(d){var v=lgGet(k,d),t=lgVal(k,v);return '<td class="'+lgZone(k,v)+(k!=='all'&&k!=='x'&&lgLogs(k,d).length?' chg':'')+(t==='–'?' no':'')+'">'+t+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
-  '<div class="sub">광고 이름을 누르면 하루하루, 날짜를 누르면 그날 모든 광고가 아래에 나옵니다. 하루 색은 주문 1~2건에도 바뀌니 끄기·예산 판단은 「최근 3일」 버튼을 눌러 보세요. 오늘 숫자는 「광고」 탭.</div></div>';
+  '<div class="sub">광고 이름을 누르면 하루하루, 날짜를 누르면 그날 모든 광고가 아래에 나옵니다. 하루 색은 주문 1~2건에도 바뀌니 끄기·예산 판단은 「최근 3일」로 보세요. 오늘 숫자는 「광고」 탭.</div></div>';
  var v,body,ttl,sub;
  if(row){v=lgSum(K,ds);ttl=lgName(K,true);sub=dl(ds[ds.length-1])+' ~ '+dl(ds[0]);body=ds.map(function(d){return lgLine(K,lgGet(K,d),dl(d),lgWhy(K,d))}).join('')}
  else{var D=LGS[1];v=lgGet('all',D);ttl=dl(D)+'요일 모든 광고';sub='그날 돈을 쓰거나 주문이 난 광고';
@@ -528,7 +528,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261217-1630';
+var BUILD='20261217-1650';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
