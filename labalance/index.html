@@ -4,6 +4,7 @@
 .wrap{max-width:560px;margin:0 auto;padding:12px 12px 40px}
 .top{display:flex;justify-content:space-between;align-items:center;color:var(--t3);font-size:13px;margin:2px 4px 10px}
 .top button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--t2)}
+.top a{color:#e86c00;font-weight:700;text-decoration:none;border:1px solid #f3c79d;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;margin-right:6px}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
 .lbl{font-size:14px;color:var(--t2);margin-bottom:6px}
 .hero{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -112,9 +113,9 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #lgD th:first-child,#lgD td:first-child{text-align:left;padding-left:0}#lgD .why{text-align:left;white-space:normal;min-width:240px;font-size:13px;line-height:1.45;color:var(--t2)}#lgD .zz{border-radius:5px;padding:2px 5px}
 
 #ptr{flex:0 0 auto;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px}
-.cmp div div,.g4 div div{background:none;padding:0}.tabs button.on{background:#e86c00}.brand{font-weight:800;color:#e86c00;font-size:15px;margin-right:6px}.top a{color:var(--t2);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;margin-right:6px}
+.cmp div div,.g4 div div{background:none;padding:0}.tabs button.on{background:#e86c00}.brand{font-weight:800;color:#e86c00;font-size:15px;margin-right:6px}.top a{color:var(--t2);font-weight:400;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;margin-right:6px}
 </style></head><body>
-<div class="head"><div class="top"><span><span class="brand">라발란스</span><span id="at">불러오는 중…</span></span><span style="white-space:nowrap;flex:none"><a href="../">누룽지</a><button onclick="loadAll()">새로고침</button></span></div>
+<div class="head"><div class="top"><span><span class="brand">라발란스</span><span id="at">불러오는 중…</span></span><span style="white-space:nowrap;flex:none;display:flex;align-items:center"><a href="../">누룽지</a><button onclick="loadAll()">새로고침</button></span></div>
 <div class="tabs"><button data-i="0" class="on">판매</button><button data-i="1">광고</button><button data-i="2">손익</button><button data-i="3">날짜별</button></div></div>
 <div id="ptr"></div><div id="pager"><section class="pg"><div class="wrap"><div id="app"></div></div></section><section class="pg"><div class="wrap"><div id="meta"><div class="card sub">광고 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap"><div id="profit"><div class="card sub">손익 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap wide"><div id="ledger"><div class="card sub">날짜별 불러오는 중…</div></div></div></section></div>
 <div class="tip" id="tip"></div>
@@ -204,7 +205,10 @@ function renderSales(r){if(r.unit)UNIT=r.unit;AT[0]=r.at+' 기준';showAt();
  tipOn(document.getElementById('hs'));tipOn(document.getElementById('ds'))}
 
 /* ── 광고 ── */
-function judge(t){if(!t.spend)return '<span class="pill p-none">-</span>';if(t.spend<30000||(t.pur&&t.pur<3))return '<span class="pill p-none">보류</span>';if(!t.pur)return '<span class="pill p-bad">손해</span>';var c=t.spend/t.pur;return c<=UNIT*.7?'<span class="pill p-good">좋음</span>':c<=UNIT?'<span class="pill p-mid">보통</span>':'<span class="pill p-bad">손해</span>'}
+/* 판정선(12/17 18:38 이사님 「제안대로」) — 원본은 노션 MK09 「현재 판정선 표」 라발란스 줄. 바뀌면 여기 LIM도 같이 고칠 것 */
+var LIM=[7000,10000,15000],LIMT='7,000원 이하 증액 후보 · 10,000원 이하 유지 · 15,000원 이하 손해 구간 · 15,000원 초과 중단 후보';
+function zone(sp,n){if(!sp)return null;if(!n)return sp>LIM[2]?['z4','중단 후보','p-bad']:['z3','주문 0','p-none'];var c=sp/n;return c<=LIM[0]?['z1','증액 후보','p-good']:c<=LIM[1]?['z2','유지','p-mid']:c<=LIM[2]?['z3','손해 구간','p-bad']:['z4','중단 후보','p-bad']}
+function judge(t){if(!t.spend)return '<span class="pill p-none">-</span>';if(t.spend<30000||(t.pur&&t.pur<3))return '<span class="pill p-none">보류</span>';var z=zone(t.spend,t.pur);return '<span class="pill '+z[2]+'">'+z[1]+'</span>'}
 function renderAds(m){if(m.unit)UNIT=m.unit;AT[1]=m.at+' 기준';showAt();
  var Y=dmode()==='y',d=Y?m.y:m.t,a=Y?m.acc.yesterday:m.acc.today,y=ymd(-1),nm=Y?'어제':'오늘',pre=d.d<'2026-12-17';
  var sp=function(c){return c==='meta'?d.meta:d.other[c]?d.other[c].spend:0},est=function(c){return d.other[c]&&d.other[c].est};
@@ -224,7 +228,7 @@ function renderAds(m){if(m.unit)UNIT=m.unit;AT[1]=m.at+' 기준';showAt();
  '<div class="card"><div class="lbl">비교 (메타 기준)</div><div class="cmp">'+cb('어제',m.acc.yesterday)+cb('최근 7일 (오늘 제외)',m.acc.last_7d)+'</div></div>'+
  '<div class="card"><div class="lbl">세트별 '+nm+'</div><table class="tb"><tr><th>세트</th><th>지출</th><th>구매</th><th>구매당</th><th>판정</th></tr>'+(sets||'<tr><td>켜진 세트가 없습니다</td></tr>')+'</table></div>'+
  (!Y&&m.ads.length?'<div class="card"><div class="lbl">소재별 오늘</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.ads.map(function(x){return '<tr><td><div class="nm">'+esc(x.name)+'<small>'+esc(x.set)+'</small></div></td><td>'+W(x.spend)+'</td><td>'+x.pur+'</td><td>'+(x.cpa?W(x.cpa):'-')+'</td></tr>'}).join('')+'</table></div>':'')+
- '<div class="note">이름에 「라발란스」가 든 캠페인만 모읍니다. 남는 돈 = 실제 주문의 광고비 전 이익 − 광고비(메타·틱톡은 해외 카드 배율 '+m.mul+' 포함). 채널은 주문의 유입(UTM)으로 나눕니다. 판정 = 메타 구매당 광고비를 1세트 이익 '+W(UNIT)+'원과 비교(70% 이하 좋음 · 이하 보통 · 넘으면 손해). 라발란스 전용 증액·중단 기준은 아직 정해지지 않았습니다. 「보류」 = 광고비 3만 원 미만 또는 구매 3건 미만. 보기 전용입니다.</div>'}
+ '<div class="note">이름에 「라발란스」가 든 캠페인만 모읍니다. 남는 돈 = 실제 주문의 광고비 전 이익 − 광고비(메타·틱톡은 해외 카드 배율 '+m.mul+' 포함). 채널은 주문의 유입(UTM)으로 나눕니다. 판정 = 메타 구매당 광고비: '+LIMT+' (1세트 이익 '+W(UNIT)+'원). 「보류」 = 광고비 3만 원 미만 또는 구매 3건 미만. 보기 전용입니다.</div>'}
 
 /* ── 손익 (시트 「일손익」) ── */
 var PJ=null,PSEL=null,GRADE=[[2,'#2563eb','최고'],[1.3,'#1f9d55','좋음'],[1,'#d9a400','보통'],[0.7,'#f08a12','나쁨'],[-1e9,'#e0352b','아주 나쁨']];
@@ -267,13 +271,13 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function lgDays(){var a=[],d=new Date(LJ.to+'T00:00:00');while(isoS(d)>=LJ.from&&a.length<60){a.push(isoS(d));d.setDate(d.getDate()-1)}return a}
 function lgGet(k,day){var z=[0,0,0,0],ks=k==='all'?Object.keys(LJ.d):k.length===1?Object.keys(LJ.d).filter(function(x){return x.charAt(0)===k}):[k];ks.forEach(function(x){var v=LJ.d[x]&&LJ.d[x][day];if(v)for(var i=0;i<4;i++)z[i]+=v[i]});return z}
 function lgSum(k,ds){return ds.reduce(function(s,d){var v=lgGet(k,d);return s.map(function(x,i){return x+v[i]})},[0,0,0,0])}
-/* 색 = 남았나·손해인가(그 광고 주문의 실제 이익과 비교). 라발란스 증액·중단 숫자가 정해지면 여기에 구간을 넣을 것 */
-function lgZone(k,v){if(k==='all'||k==='x'||!v[0])return '';if(!v[1])return 'z4';return v[3]>=v[0]?'z2':'z3'}
+/* 색 = 주문당 광고비를 라발란스 판정선(LIM)과 비교 — 광고 탭 판정과 같은 선 */
+function lgZone(k,v){if(k==='all'||k==='x'||!v[0])return '';return v[1]?zone(v[0],v[1])[0]:'z4'}
 function lgVal(k,v){if(!v[0]&&!v[1])return '–';var x=k==='x';switch(LGM){case 'per':return x||!v[0]?'–':v[1]?W(v[0]/v[1]):'주문 0';case 'sp':return v[0]?W(v[0]):'–';case 'rev':return W(v[2]);case 'roas':return x||!v[0]?'–':(v[2]/v[0]).toFixed(1);case 'n':return W(v[1]);default:return sw(v[3]-v[0])}}
 function lgCh(c){for(var i=0;i<LGC.length;i++)if(LGC[i][0]===c)return LGC[i][1];return ''}
 function lgName(k,full){if(k==='all')return '전체';if(k==='x')return '광고 외 주문';if(k.length===1)return lgCh(k)+' 전체';var t=LJ.t[k.slice(2)]||k.slice(2);return (full?lgCh(k.charAt(0))+' ':'')+t}
 function lgLogs(k,day){return (LJ.log||[]).filter(function(x){return x[0]===day&&(k==='all'||x[1]==='all'||x[1]===k||(k.length===1&&x[1].charAt(0)===k)||(k.length>1&&x[1]===k.charAt(0)+':'))}).slice().reverse()}
-function lgWord(k,v){if(k==='all'||k==='x'||!v[0])return '';if(k.length>1&&lgDays().filter(function(d){return lgGet(k,d)[0]>0}).length<3)return '관찰 중';return {z2:'남음',z3:'손해',z4:'주문 0'}[lgZone(k,v)]||''}
+function lgWord(k,v){if(k==='all'||k==='x'||!v[0])return '';if(k.length>1&&lgDays().filter(function(d){return lgGet(k,d)[0]>0}).length<3)return '관찰 중';if(v[0]<30000||(v[1]&&v[1]<3))return '보류';return v[1]?zone(v[0],v[1])[1]:'주문 0'}
 function lgRows(ds){var out=[['all','ch']];LGC.forEach(function(c){var ks=Object.keys(LJ.d).filter(function(k){return k.charAt(0)===c[0]});if(!ks.length)return;ks.sort(function(a,b){return lgSum(b,ds)[0]-lgSum(a,ds)[0]});out.push([c[0],'ch']);ks.forEach(function(k){out.push([k,'sb'])})});out.push(['x','ch']);return out}
 function lgPick(a,b){LGS=[a,b];lgDraw();var e=document.getElementById('lgDet');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})}
 function lgWhy(k,day){return lgLogs(k,day).map(function(x){return (x[2]?x[2]+' ':'')+esc(x[4])}).join('<br>')}
@@ -283,9 +287,9 @@ function lgDraw(){var all=lgDays(),ds=all.slice(0,LGR),el=document.getElementByI
  var keep=document.querySelector('.lgs'),sx=keep?keep.scrollLeft:0;if(!LGS){var r0=lgRows(ds).filter(function(r){return r[1]==='sb'})[0];LGS=['row',r0?r0[0]:'all']}
  var row=LGS[0]==='row',K=row?LGS[1]:'all',rows=lgRows(ds);
  var h='<div class="card"><div class="lbl">광고별 · 날짜별</div><div class="lgseg">'+Object.keys(LGN).map(function(k){return '<button class="'+(k===LGM?'on':'')+'" onclick="lgSetM(\''+k+'\')">'+LGN[k]+'</button>'}).join('')+'</div><div class="lgseg">'+[[3,'최근 3일'],[7,'최근 7일'],[14,'14일'],[60,'전체']].map(function(a){return '<button class="'+(a[0]===LGR?'on':'')+'" onclick="lgSetR('+a[0]+')">'+a[1]+'</button>'}).join('')+'</div>'+
- '<div class="lgk"><span><i class="z2"></i>광고비보다 이익이 큼</span><span><i class="z3"></i>손해</span><span><i class="z4"></i>주문 0</span><span><b style="color:#e03131">●</b> 그날 바꿈</span></div>'+
+ '<div class="lgk"><span>주문당 광고비</span><span><i class="z1"></i>7,000 이하 증액 후보</span><span><i class="z2"></i>10,000까지 유지</span><span><i class="z3"></i>15,000까지 손해</span><span><i class="z4"></i>초과·주문 0</span><span><b style="color:#e03131">●</b> 그날 바꿈</span></div>'+
  '<div class="lgs"><table id="lgT"><thead><tr><th>'+LGN[LGM]+'</th><th class="d3">'+(LGR===60?'전체 ':'최근 ')+ds.length+'일</th>'+ds.map(function(d){return '<th class="dy'+(LGS[1]===d?' on':'')+'" onclick="lgPick(\'day\',\''+d+'\')">'+dl(d)+'</th>'}).join('')+'</tr></thead><tbody>'+
- rows.map(function(r){var k=r[0],v=lgSum(k,ds),w=lgWord(k,v);return '<tr class="'+r[1]+(row&&K===k?' on':'')+'" onclick="lgPick(\'row\',\''+esc(k)+'\')"><th>'+esc(lgName(k))+'</th><td class="d3 '+(w==='관찰 중'?'':lgZone(k,v))+'">'+lgVal(k,v)+'<small>'+w+'</small></td>'+ds.map(function(d){var q=lgGet(k,d),t=lgVal(k,q);return '<td class="'+lgZone(k,q)+(k!=='all'&&k!=='x'&&lgLogs(k,d).length?' chg':'')+(t==='–'?' no':'')+'">'+t+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
+ rows.map(function(r){var k=r[0],v=lgSum(k,ds),w=lgWord(k,v);return '<tr class="'+r[1]+(row&&K===k?' on':'')+'" onclick="lgPick(\'row\',\''+esc(k)+'\')"><th>'+esc(lgName(k))+'</th><td class="d3 '+(w==='관찰 중'||w==='보류'?'':lgZone(k,v))+'">'+lgVal(k,v)+'<small>'+w+'</small></td>'+ds.map(function(d){var q=lgGet(k,d),t=lgVal(k,q);return '<td class="'+lgZone(k,q)+(k!=='all'&&k!=='x'&&lgLogs(k,d).length?' chg':'')+(t==='–'?' no':'')+'">'+t+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
  '<div class="sub">광고 이름을 누르면 하루하루, 날짜를 누르면 그날 모든 광고가 아래에 나옵니다. 하루 색은 주문 1~2건에도 바뀝니다.</div></div>';
  var v,body,ttl,sub;if(row){v=lgSum(K,ds);ttl=lgName(K,true);sub=dl(ds[ds.length-1])+' ~ '+dl(ds[0]);body=ds.map(function(d){return lgLine(K,lgGet(K,d),dl(d),lgWhy(K,d))}).join('')}
  else{var D=LGS[1];v=lgGet('all',D);ttl=dl(D)+'요일 모든 광고';sub='그날 돈을 쓰거나 주문이 난 광고';body=LGC.reduce(function(a,c){return a.concat(Object.keys(LJ.d).filter(function(k){return k.charAt(0)===c[0]}))},[]).concat(['x']).filter(function(k){var q=lgGet(k,D);return q[0]||q[1]}).map(function(k){return lgLine(k,lgGet(k,D),esc(lgName(k,true)),lgWhy(k,D))}).join('')}
@@ -330,7 +334,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* 깃허브 페이지 10분 캐시 때문에 옛 화면이 보이면 새로 읽음 — 화면을 고칠 때 BUILD도 바꿀 것 */
-var BUILD='20261217-1830';
+var BUILD='20261217-1850';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
