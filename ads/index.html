@@ -1,0 +1,499 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>누룽지박사 광고</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#f4f5f7"><meta name="apple-mobile-web-app-title" content="광고">
+<style>
+:root{--color-fg:#16181d;--color-fg-muted:#5f6672;--color-bg:#f4f5f7;--color-panel:#fff;--color-border-line:#e6e8ec;--color-ok:#0a7d2c;--color-warn:#a86a00;--color-bad:#c2352b;--font-anthropic-sans:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:22px;--cds-font-weight-medium:600;--cds-gap-lg:14px;--cds-pad-lg:16px;--cds-radius:14px;--cds-chart-grid:#e6e8ec;--cds-chart-reference:#8a909b;--cds-text-secondary:#5f6672;--cds-surface-popover:#fff;--cds-border:#d5d8de;--cds-shadow-popover:0 2px 10px #0003}
+*{box-sizing:border-box}body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);-webkit-text-size-adjust:100%}
+.shell{max-width:1120px;margin:0 auto;padding:12px 12px 40px}
+.dash-select{font:inherit;color:inherit;min-height:40px;border:1px solid var(--color-border-line);border-radius:10px;background:#fff;padding:0 10px}
+.bar{display:flex;align-items:center;gap:8px;margin:0 2px 12px;font-size:13px;color:#6b7280}.bar #at{flex:1}.bar .err{color:var(--color-bad);font-weight:600}
+.bar a,.bar button{font:inherit;display:inline-flex;align-items:center;min-height:40px;border:1px solid var(--color-border-line);background:#fff;border-radius:999px;padding:0 14px;color:var(--color-fg-muted);text-decoration:none}
+@media(max-width:560px){.pm #from,.pm #to{width:calc(50% - 16px);padding:0 8px;font-size:14px}}
+</style></head><body><div class="shell"><div class="bar"><span id="at">불러오는 중…</span><a href="../">판매</a><button id="re">새로고침</button></div>
+<style>
+.pm{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-variant-numeric:tabular-nums;word-break:keep-all}
+.pm *{box-sizing:border-box;min-width:0}
+.pm h1{font-size:var(--cds-font-size-title);font-weight:var(--cds-font-weight-medium);margin:0 0 6px;line-height:1.25}
+.pm h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.pm p{margin:0;line-height:1.6}
+.pm .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-body)}
+.pm .sub b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.pm .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.pm .tabs{display:flex;gap:4px;overflow-x:auto}
+.pm button{font:inherit;color:inherit;background:none;border:1px solid transparent;cursor:pointer}
+.pm button:focus-visible,.pm select:focus-visible,.pm input:focus-visible{outline:2px solid var(--color-fg);outline-offset:1px}
+.pm .tab{flex:none;min-height:44px;padding:0 16px;border-bottom:3px solid transparent;color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.pm .tab[aria-pressed=true]{color:var(--color-fg);border-bottom-color:var(--color-fg)}
+.pm .when{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pm .when input,.pm .when button,.pm .seg button{min-height:40px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-panel);color:var(--color-fg);padding:0 10px;font:inherit}
+.pm .when .step{width:40px;padding:0}
+.pm .seg{display:flex;gap:6px;flex-wrap:wrap}
+.pm .seg button[aria-pressed=true]{background-color:var(--color-fg);color:var(--color-bg)}
+.pm .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.pm .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pm .kpi{position:relative;padding:12px 14px 14px;overflow:hidden}
+.pm .kpi.s1{box-shadow:inset 6px 0 0 var(--s1)}.pm .kpi.s2{box-shadow:inset 6px 0 0 var(--s2)}.pm .kpi.s3{box-shadow:inset 6px 0 0 var(--s3)}
+.pm .kpi.s1,.pm .kpi.s2,.pm .kpi.s3{padding-left:20px}
+.pm .kpi select{width:100%;min-height:36px}
+.pm .num{font-size:var(--cds-font-size-title);font-weight:var(--cds-font-weight-medium);line-height:1.3;margin-top:8px;white-space:nowrap}
+.pm .dif{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-height:1.5em}
+.pm .good{color:var(--color-ok)}.pm .bad{color:var(--color-bad)}
+.pm .chart{position:relative;min-height:290px;margin-top:8px}
+.pm .chart svg{display:block;width:100%;height:290px;overflow:visible}
+.pm .hour{position:relative;min-height:170px;margin-top:8px}.pm .hour svg{display:block;width:100%;height:170px}
+.pm svg text{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.pm .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.6;white-space:nowrap;top:4px}
+.pm .scroll{overflow-x:auto;margin-top:12px}
+.pm table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-body)}
+.pm th,.pm td{padding:9px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--color-border-line)}
+.pm th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.pm th button{padding:4px 0;min-height:32px;font-size:inherit}
+.pm th[aria-sort=descending] button::after{content:" ▼"}.pm th[aria-sort=ascending] button::after{content:" ▲"}
+.pm th[aria-sort=descending],.pm th[aria-sort=ascending]{color:var(--color-fg)}
+.pm th:first-child,.pm td:first-child{text-align:left;position:sticky;left:0;background:var(--color-panel);white-space:normal;min-width:150px;max-width:260px;overflow-wrap:anywhere}
+.pm td:nth-child(2),.pm th:nth-child(2){text-align:left}
+.pm tr.sum td{font-weight:var(--cds-font-weight-medium);border-bottom:2px solid var(--color-fg)}
+.pm .pill{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:1px 9px;font-size:var(--cds-font-size-caption)}
+.pm .pill.ok{color:var(--color-ok)}.pm .pill.keep{color:var(--color-fg)}.pm .pill.warn{color:var(--color-warn)}.pm .pill.stop{color:var(--color-bad)}.pm .pill.wait{color:var(--color-fg-muted)}
+.pm .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pm .big{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin-top:4px;overflow-wrap:anywhere}
+.pm .note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.7}
+.pm details summary{cursor:pointer;min-height:36px}
+.pm .alert{color:var(--color-warn)}
+.pm .empty{padding:28px 0;color:var(--color-fg-muted);text-align:center}
+@media(max-width:760px){.pm .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pm .num{font-size:var(--cds-font-size-heading)}.pm .two{grid-template-columns:minmax(0,1fr)}.pm .tab{padding:0 12px}.pm th:first-child,.pm td:first-child{min-width:120px;max-width:140px}}
+</style>
+<div class="pm" lang="ko">
+  <header>
+    <h1 id="title">누룽지 퍼포먼스 마케팅</h1>
+    <p class="sub"><b data-draw="scope">—</b> <span data-draw="range">—</span> 동안 광고비 <b data-draw="s-cost">—</b>을 써서 주문 <b data-draw="s-ord">—</b>을 받았습니다. 광고비까지 뺀 남은 돈은 <b data-draw="s-net">—</b>입니다.</p>
+    <p class="note alert" data-draw="missing"></p>
+  </header>
+
+  <div class="tabs" id="channels" role="group" aria-label="채널 고르기">
+    <button class="tab" data-ch="all">종합</button>
+    <button class="tab" data-ch="meta">메타</button>
+    <button class="tab" data-ch="tiktok">틱톡</button>
+    <button class="tab" data-ch="youtube">유튜브</button>
+    <button class="tab" data-ch="kakao">카카오</button>
+    <button class="tab" data-ch="band">밴드</button>
+  </div>
+
+  <div class="when" id="period">
+    <button class="step" data-step="-1" aria-label="이전 기간">◀</button>
+    <select class="dash-select" id="preset" aria-label="기간">
+      <option value="1">어제</option><option value="3">최근 3일</option><option value="7">최근 7일</option><option value="14">최근 14일</option><option value="month">이번 달</option><option value="all">전체</option><option value="custom">직접 고르기</option>
+    </select>
+    <button class="step" data-step="1" aria-label="다음 기간">▶</button>
+    <input type="date" id="from" aria-label="시작일"><span>~</span><input type="date" id="to" aria-label="종료일">
+  </div>
+
+  <section id="trend" class="card" data-embeddable>
+    <h2>날짜별 흐름</h2>
+    <div class="kpis" style="margin-top:12px">
+      <div class="card kpi s1"><select class="dash-select" data-box="m1" aria-label="지표 1"><option value="cost">광고비</option><option value="ord">주문</option><option value="cpo">주문당 광고비</option><option value="rev">매출</option><option value="profit">광고비 전 이익</option><option value="net">남은 돈</option><option value="roas">ROAS</option><option value="imp">노출</option><option value="clk">클릭</option><option value="ctr">클릭률</option><option value="cpc">클릭당 비용</option><option value="cvr">클릭→주문</option></select><div data-draw="kpi" data-k="m1">—</div></div>
+      <div class="card kpi s2"><select class="dash-select" data-box="m2" aria-label="지표 2"><option value="cost">광고비</option><option value="ord">주문</option><option value="cpo">주문당 광고비</option><option value="rev">매출</option><option value="profit">광고비 전 이익</option><option value="net">남은 돈</option><option value="roas">ROAS</option><option value="imp">노출</option><option value="clk">클릭</option><option value="ctr">클릭률</option><option value="cpc">클릭당 비용</option><option value="cvr">클릭→주문</option></select><div data-draw="kpi" data-k="m2">—</div></div>
+      <div class="card kpi s3"><select class="dash-select" data-box="c3" aria-label="지표 3"><option value="cost">광고비</option><option value="ord">주문</option><option value="cpo">주문당 광고비</option><option value="rev">매출</option><option value="profit">광고비 전 이익</option><option value="net">남은 돈</option><option value="roas">ROAS</option><option value="imp">노출</option><option value="clk">클릭</option><option value="ctr">클릭률</option><option value="cpc">클릭당 비용</option><option value="cvr">클릭→주문</option></select><div data-draw="kpi" data-k="c3">—</div></div>
+      <div class="card kpi"><select class="dash-select" data-box="c4" aria-label="지표 4"><option value="cost">광고비</option><option value="ord">주문</option><option value="cpo">주문당 광고비</option><option value="rev">매출</option><option value="profit">광고비 전 이익</option><option value="net">남은 돈</option><option value="roas">ROAS</option><option value="imp">노출</option><option value="clk">클릭</option><option value="ctr">클릭률</option><option value="cpc">클릭당 비용</option><option value="cvr">클릭→주문</option></select><div data-draw="kpi" data-k="c4">—</div></div>
+    </div>
+    <div class="chart" data-draw="trend" data-source="series"></div>
+  </section>
+
+  <div class="two">
+    <section id="best" class="card"><h2>가장 많이 남긴 것</h2><div data-draw="best">—</div></section>
+    <section id="worst" class="card"><h2>가장 많이 잃은 것</h2><div data-draw="worst">—</div></section>
+  </div>
+
+  <section id="detail" class="card" data-embeddable>
+    <div class="bar">
+      <h2>자세히 보기</h2>
+      <div class="seg" role="group" aria-label="묶는 기준">
+        <button data-view="ch">채널별</button><button data-view="ad">광고별</button><button data-view="cr">소재별</button><button data-view="day">날짜별</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <table data-source="tablerows" data-row-key="name">
+        <thead><tr>
+          <th data-field="name">구분</th><th data-field="verdict">판정</th>
+          <th data-field="cost"><button data-sort="cost">광고비</button></th>
+          <th data-field="ord"><button data-sort="ord">주문</button></th>
+          <th data-field="cpo"><button data-sort="cpo">주문당 광고비</button></th>
+          <th data-field="rev"><button data-sort="rev">매출</button></th>
+          <th data-field="profit"><button data-sort="profit">광고비 전 이익</button></th>
+          <th data-field="net"><button data-sort="net">남은 돈</button></th>
+          <th data-field="roas"><button data-sort="roas">ROAS</button></th>
+          <th data-field="imp"><button data-sort="imp">노출</button></th>
+          <th data-field="clk"><button data-sort="clk">클릭</button></th>
+          <th data-field="ctr"><button data-sort="ctr">클릭률</button></th>
+          <th data-field="cpc"><button data-sort="cpc">클릭당</button></th>
+          <th data-field="cvr"><button data-sort="cvr">클릭→주문</button></th>
+        </tr></thead>
+        <tbody data-draw="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="hours" class="card" data-embeddable>
+    <h2>몇 시에 주문이 들어왔나</h2>
+    <div class="hour" data-draw="hours" data-source="hourrows"></div>
+  </section>
+
+  <details class="note" id="notes"><summary>숫자 보는 법</summary>
+    <p>주문·매출·이익은 카페24 실제 주문(네이버페이·카카오페이·카드·계좌이체)에서 광고 링크로 들어온 것만 셉니다. 매체 화면의 「구매」 숫자는 쓰지 않습니다. 취소된 주문은 뺍니다.</p>
+    <p>남은 돈 = 광고비 전 이익 − 광고비. 메타·틱톡 광고비에는 해외 카드 배율을 곱했습니다. 판매 대시보드의 남은 돈은 광고 없이 들어온 주문까지 더해서 이 화면보다 큽니다.</p>
+    <p>판정은 주문당 광고비 6,000원 이하 증액 후보 · 9,600원 이하 유지 · 15,000원 이하 손해 구간 · 초과 중단 후보입니다(MK09 「현재 판정선 표」, 12/18 기준). 카카오 비즈보드와 유튜브 재노출은 9,600원 이하 연장 · 15,000원 이하 소재 교체 · 초과 종료 후보로 봅니다. 쓴 날이 3일이 안 되고 광고비도 18,000원이 안 되면 「관찰 중」입니다. 고른 기간으로만 계산하므로 실제 끄기·증액은 이 표시만으로 정하지 않습니다. 손해 구간은 1개 주문 기준이라, 2개 이상 주문이 섞이면 남은 돈이 플러스일 수 있습니다.</p>
+    <p>클릭은 매체마다 기준이 다릅니다(메타는 링크 클릭). 틱톡은 그룹별 노출·클릭이 수집되지 않아, 틱톡이 섞인 광고별·소재별 줄에는 클릭 숫자를 비워 둡니다. 카카오는 소재별 광고비가 수집되지 않아 동영상·비즈보드 단위로 보입니다.</p>
+    <p>오늘 숫자는 없습니다. 주문 유입이 다음 날 새벽에 채워져서 어제까지만 보여 줍니다. 카카오 광고비는 하루 이틀 뒤에 조금 더 올라갑니다. 라발란스는 뺐습니다.</p>
+  </details>
+</div>
+
+</div><script src="d3.min.js"></script><script>
+/* 누룽지박사 광고 대시보드 (2026-12-18, 이사님 「판매처럼 폰에 다운받아서 보고 싶어」) — 서버 = sales_ads.gs part=ads
+   이 파일에는 숫자가 없습니다. 열쇠(nrgk)는 판매 대시보드와 같이 씁니다. 저장 칸은 nrgads* 로 따로입니다 */
+const BUILD='20261218-1430';
+const API='https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const dash=(()=>{
+  const L={},C={},D=[],O=[];let J=null,state='loading',memo={};
+  let P={ch:'all',preset:'7',from:'',to:'',view:'ch',sort:'',dir:-1,m1:'cost',m2:'net',c3:'rev',c4:'ord'};
+  try{const s=JSON.parse(store.get('nrgads_box')||'{}');for(const k of ['m1','m2','c3','c4'])if(['cost','ord','cpo','rev','profit','net','roas','imp','clk','ctr','cpc','cvr'].includes(s[k]))P[k]=s[k]}catch(e){}
+  const data=(i)=>memo[i]??=J?(()=>{try{return {status:'ok',data:C[i]?C[i].fn(...C[i].inputs.map((j)=>data(j).data)):L[i]({answer:{values:J[i]}})}}catch(e){console.error(i,e);return {status:'error',data:null}}})():{status:state,data:null};
+  const run=()=>{memo={};O.forEach((f)=>f());D.forEach(([n,f])=>document.querySelectorAll('[data-draw="'+n+'"]').forEach((e)=>f(e)))};
+  return {colors:['#257de0','#f0742f','#0f8f6e'],loader:(i,o)=>{L[i]=o.fn},calc:(i,o)=>{C[i]=o},draw:(n,f)=>D.push([n,f]),onData:(f)=>O.push(f),params:()=>P,data,run,
+    setParams:(p)=>{P={...P,...p};store.set('nrgads_box',JSON.stringify({m1:P.m1,m2:P.m2,c3:P.c3,c4:P.c4}));run()},
+    feed:(j)=>{J=j;Object.assign(TITLES,j.titles);run()},fail:()=>{state='error';run()},has:()=>!!J};
+})();
+const num = (x) => { const n = Number(String(x ?? '').replace(/[,\s원%]/g, '')); return Number.isFinite(n) ? n : 0; };
+const sheetRows = ({answer}) => {
+  const v = answer && answer.values;
+  if (!Array.isArray(v) || !v.length) throw new Error('시트에서 줄을 읽지 못했습니다');
+  const h = v[0];
+  return v.slice(1).filter((r) => r.some((c) => c !== '')).map((r) => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
+};
+for (const id of ['spend', 'spend_creative', 'meta_ads', 'ad_map', 'orders']) dash.loader(id, {description: '첫 줄을 열 이름으로 써서 표를 줄 단위로 바꿉니다', fn: sheetRows});
+dash.loader('rates', {description: '항목과 값 두 칸만 줄 단위로 바꿉니다', fn: ({answer}) => {
+  const v = answer && answer.values;
+  if (!Array.isArray(v)) throw new Error('시트에서 줄을 읽지 못했습니다');
+  return v.filter((r) => r[0] && r[1]).map((r) => ({item: r[0], value: r[1]}));
+}});
+
+const CH = {meta: '메타', tiktok: '틱톡', youtube: '유튜브', kakao: '카카오', band: '밴드'};
+const TITLES = {}; // 소재 이름은 서버에서 받습니다(이 저장소는 공개)
+const M = {
+  cost: {t: '광고비', u: '원', good: 0}, ord: {t: '주문', u: '건', good: 1}, cpo: {t: '주문당 광고비', u: '원', good: -1},
+  rev: {t: '매출', u: '원', good: 1}, profit: {t: '광고비 전 이익', u: '원', good: 1}, net: {t: '남은 돈', u: '원', good: 1},
+  roas: {t: 'ROAS', u: '', d: 2, good: 1}, imp: {t: '노출', u: '', good: 0}, clk: {t: '클릭', u: '', good: 0},
+  ctr: {t: '클릭률', u: '%', d: 2, good: 1}, cpc: {t: '클릭당 비용', u: '원', good: -1}, cvr: {t: '클릭→주문', u: '%', d: 1, good: 1},
+};
+const show = (k, v) => v == null || !Number.isFinite(v) ? '—' : v.toLocaleString('ko-KR', {minimumFractionDigits: M[k].d ?? 0, maximumFractionDigits: M[k].d ?? 0}) + M[k].u;
+const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const span = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+
+// 광고 하나가 어느 소재인지: 이름 앞 세 자리 번호, 없으면 찬밥
+const creativeOf = (s) => {
+  const t = String(s), m = t.match(/(?:^|[_\s]|nr|jd)0?(\d{2,3})(?=[가-힣A-Za-z_]|$)/);
+  if (/2개유도/.test(t) && /찬밥/.test(t)) return '찬밥 2개 유도판';
+  if (/^\d{1,2}$/.test(t)) { const n = t.padStart(3, '0'); return TITLES[n] || n; }
+  if (m && Number(m[1]) >= 10 && Number(m[1]) < 300) { const n = m[1].padStart(3, '0'); return TITLES[n] || n; }
+  if (/찬밥|chanbap/.test(t)) return TITLES['028'] || t;
+  if (/사장님/.test(t)) return '사장님 나레이션';
+  return t;
+};
+const sum = (rows, noClicks) => {
+  const o = {cost: 0, imp: 0, clk: 0, ord: 0, rev: 0, profit: 0}, days = new Set();
+  let hasClk = false; // noClicks: 노출·클릭이 일부만 있는 묶음은 비워 둡니다
+  for (const r of rows) { for (const k in o) o[k] += r[k] || 0; if (r.cost > 0) days.add(r.date); if (r.clk != null) hasClk = true; }
+  if (noClicks) hasClk = false;
+  const div = (a, b, d) => b > 0 ? +(a / b).toFixed(d) : null;
+  const R = Math.round, cost = R(o.cost), profit = R(o.profit);
+  return {cost, ord: o.ord, cpo: o.ord && cost > 0 ? R(o.cost / o.ord) : null, rev: R(o.rev), profit, net: profit - cost, roas: div(o.rev, o.cost, 2),
+    imp: hasClk ? o.imp : null, clk: hasClk ? o.clk : null, ctr: hasClk ? div(o.clk * 100, o.imp, 2) : null, cpc: hasClk && o.clk ? R(o.cost / o.clk) : null,
+    cvr: hasClk ? div(o.ord * 100, o.clk, 1) : null, adays: days.size};
+};
+
+dash.calc('facts', {title: '날짜·채널·광고별 원자료', description: '매체 광고비와 카페24 광고 주문을 날짜·광고 단위로 합친 줄',
+  inputs: ['spend', 'spend_creative', 'meta_ads', 'ad_map', 'orders', 'rates'],
+  fn: (spend, perAd, metaAds, adMap, orders, rates) => {
+    const rate = num((rates.find((r) => String(r.item).startsWith('해외 광고비 카드 배율')) || {}).value) || 1.026;
+    const out = [];
+    const add = (date, ch, ad, creative, x) => out.push({date, ch, ad, creative, ...x});
+    const ads = new Map();
+    for (const r of metaAds) {
+      if (!r['광고ID'] || /라발란스/.test(r['캠페인'] + r['광고'])) continue;
+      const ad = '메타 ' + r['광고'];
+      ads.set(r['광고ID'], ad);
+      if (num(r['지출']) || num(r['노출'])) add(r['날짜'], 'meta', ad, creativeOf(r['광고']), {cost: num(r['지출']) * rate, imp: num(r['노출']), clk: num(r['링크클릭'])});
+    }
+    const tik = new Map();
+    const tkName = (c) => creativeOf(c).replace('(찬밥_v1)', '(찬밥)');
+    for (const r of perAd) if (r['매체'] === 'tiktok') {
+      const c = r['소재'], cost = num(r['광고비(VAT 제외)']);
+      tik.set(r['날짜'], (tik.get(r['날짜']) || 0) + cost);
+      add(r['날짜'], 'tiktok', '틱톡 ' + tkName(c), creativeOf(c), {cost: cost * rate});
+    }
+    const ytName = (c) => /재노출/.test(c) ? '유튜브 재노출(이야기 시청자)' : '유튜브 ' + creativeOf(c.split('_').pop());
+    const kkName = (c) => /비즈보드/.test(c) ? '카카오 비즈보드 배너' : '카카오 동영상(028·043)';
+    const bdName = (c) => /동영상/.test(c) ? '밴드 동영상' : '밴드 이미지';
+    for (const r of spend) {
+      const d = r['날짜'], c = r['캠페인'], cost = num(r['광고비(VAT 제외)']), x = {cost, imp: num(r['노출']), clk: num(r['클릭'])};
+      if (/라발란스/.test(c)) continue;
+      if (r['매체'] === 'google') { const n = ytName(c); add(d, 'youtube', n, /재노출/.test(c) ? '028 재노출(이야기 시청자)' : n.slice(4), x); }
+      else if (r['매체'] === 'kakao') add(d, 'kakao', kkName(c), kkName(c), x);
+      else if (r['매체'] === 'band') add(d, 'band', bdName(c), bdName(c), x);
+      else if (r['매체'] === 'tiktok') {
+        add(d, 'tiktok', null, null, {cost: 0, imp: x.imp, clk: x.clk});
+        const gap = cost - (tik.get(d) || 0);
+        if (Math.abs(gap) > 5) add(d, 'tiktok', '틱톡 그룹 미분리', '틱톡 그룹 미분리', {cost: gap * rate});
+      }
+    }
+    const map = new Map(adMap.map((r) => [r.utm_campaign + '|' + r.utm_content, r['광고ID']]));
+    const src = {meta: 'meta', tiktok: 'tiktok', youtube: 'youtube', google: 'youtube', kakao: 'kakao', '카카오': 'kakao', band: 'band', '밴드': 'band'};
+    for (const r of orders) {
+      const ch = src[r['매체']];
+      if (r['상태'] !== '정상' || r['유입구분'] !== '광고' || !ch || r['제품'] === '라발란스') continue;
+      const c = r.campaign, t = r.content;
+      let ad, cr;
+      if (ch === 'meta') { ad = ads.get(t) || ads.get(map.get(c + '|' + t)) || ads.get(map.get(c + '|')) || '메타 ' + c; cr = creativeOf(ad); }
+      else if (ch === 'tiktok') { ad = '틱톡 ' + tkName(c); cr = creativeOf(c); }
+      else if (ch === 'youtube') { const s = /story/.test(c); ad = s ? '유튜브 재노출(이야기 시청자)' : '유튜브 ' + creativeOf(c); cr = s ? '028 재노출(이야기 시청자)' : creativeOf(c); }
+      else if (ch === 'kakao') { ad = /bz/.test(c) ? '카카오 비즈보드 배너' : '카카오 동영상(028·043)'; cr = ad; }
+      else { ad = /vid/.test(c) ? '밴드 동영상' : '밴드 이미지'; cr = ad; }
+      add(r['날짜'], ch, ad, cr, {ord: 1, rev: num(r['매출']), profit: num(r['이익(광고비 전)']), hour: parseInt(r['주문시각'], 10), api: /^\d{8}-/.test(r['주문번호'])});
+    }
+    return out;
+  }});
+
+dash.calc('period', {title: '보고 있는 기간', description: '마지막 날은 카페24 주문 유입이 다 채워진 가장 최근 날', inputs: ['facts'], fn: (facts) => {
+  if (!facts || !facts.length) return [];
+  const p = dash.params(), last = d3.max(facts.filter((r) => r.api), (r) => r.date), min = d3.min(facts, (r) => r.date);
+  let to = last, from;
+  const n = Number(p.preset);
+  if (n) from = addDays(last, 1 - n);
+  else if (p.preset === 'month') from = last.slice(0, 8) + '01';
+  else if (p.preset === 'custom' && p.from && p.to) { from = p.from; to = p.to; if (from > to) [from, to] = [to, from]; }
+  else from = min;
+  if (from < min) from = min;
+  if (to > last) to = last;
+  if (from > to) from = to;
+  const days = span(from, to);
+  return [{from, to, days, last, min, pfrom: addDays(from, -days), pto: addDays(from, -1)}];
+}});
+
+dash.calc('totals', {title: '채널별 합계와 직전 같은 기간', description: '고른 기간의 채널 합계와, 바로 앞 같은 일수의 합계', inputs: ['facts', 'period'], fn: (facts, period) => {
+  if (!facts || !period || !period.length) return [];
+  const {from, to, pfrom, pto} = period[0];
+  return ['all', ...Object.keys(CH)].map((ch) => {
+    const mine = facts.filter((r) => ch === 'all' || r.ch === ch);
+    const now = sum(mine.filter((r) => r.date >= from && r.date <= to)), before = mine.filter((r) => r.date >= pfrom && r.date <= pto), b = sum(before);
+    const row = {ch, ...now};
+    for (const k in M) row['prev_' + k] = before.some((r) => r.cost > 0) && new Set(before.filter((r) => r.cost > 0).map((r) => r.date)).size >= span(pfrom, pto) ? b[k] : null;
+    return row;
+  });
+}});
+
+dash.calc('series', {title: '날짜별 숫자', description: '고른 채널의 날짜별 합계. 기간이 7일보다 짧으면 그래프가 보이도록 7일을 그립니다', inputs: ['facts', 'period'], fn: (facts, period) => {
+  if (!facts || !period || !period.length) return [];
+  const {from, to, min} = period[0], ch = dash.params().ch;
+  let a = from; if (span(from, to) < 7) a = addDays(to, -6); if (a < min) a = min;
+  const by = d3.group(facts.filter((r) => (ch === 'all' || r.ch === ch) && r.date >= a && r.date <= to), (r) => r.date);
+  return d3.range(span(a, to)).map((i) => { const d = addDays(a, i); return {date: d, picked: d >= from ? 1 : 0, ...sum(by.get(d) || [])}; });
+}});
+
+const verdict = (name, s) => {
+  if (/저당/.test(name)) return ['저당', 'wait'];
+  if (!s.cost) return ['—', ''];
+  if (s.adays < 3 && s.cost < 18000) return ['관찰 중', 'wait'];
+  const v = s.ord ? s.cpo : Infinity, ext = /비즈보드|재노출/.test(name);
+  if (v <= 6000 && !ext) return ['증액 후보', 'ok'];
+  if (v <= 9600) return ext ? ['연장', 'ok'] : ['유지', 'keep'];
+  if (v <= 15000) return ext ? ['소재 교체', 'warn'] : ['손해 구간', 'warn'];
+  return ext ? ['종료 후보', 'stop'] : ['중단 후보', 'stop'];
+};
+const viewOf = (p) => p.ch !== 'all' && (p.view === 'ch' || p.view === 'cr') ? 'ad' : p.view;
+dash.calc('tablerows', {title: '자세히 보기 표', description: '고른 기간과 기준으로 묶은 줄', inputs: ['facts', 'period'], fn: (facts, period) => {
+  if (!facts || !period || !period.length) return [];
+  const p = dash.params(), {from, to} = period[0], view = viewOf(p);
+  const mine = facts.filter((r) => (p.ch === 'all' || r.ch === p.ch) && r.date >= from && r.date <= to);
+  const key = {ch: (r) => CH[r.ch], ad: (r) => r.ad, cr: (r) => r.creative, day: (r) => r.date}[view];
+  const rows = d3.groups(mine.filter((r) => key(r)), key).map(([name, rs]) => {
+    const s = sum(rs, (view === 'ad' || view === 'cr') && rs.some((r) => r.ch === 'tiktok')), [v, tone] = view !== 'day' ? verdict(view === 'ch' ? name : name + ' ' + (rs[0].creative || ''), s) : ['', ''];
+    return {name, verdict: v, tone, ...s};
+  }).filter((r) => r.cost || r.ord);
+  const val = (r) => r[p.sort || 'cost'] ?? -Infinity;
+  if (view === 'day' && !p.sort) rows.sort((a, b) => d3.descending(a.name, b.name));
+  else rows.sort((a, b) => (p.sort ? p.dir : -1) * d3.ascending(val(a), val(b)));
+  return [{name: '합계', verdict: '', tone: '', total: 1, ...sum(mine)}, ...rows];
+}});
+
+dash.calc('hourrows', {title: '시간대별 광고 주문', description: '고른 기간에 주문이 들어온 시각. 계좌이체는 입금 시각', inputs: ['facts', 'period'], fn: (facts, period) => {
+  if (!facts || !period || !period.length) return [];
+  const ch = dash.params().ch, {from, to} = period[0], c = Array(24).fill(0);
+  for (const r of facts) if (r.ord && (ch === 'all' || r.ch === ch) && r.date >= from && r.date <= to && r.hour >= 0 && r.hour < 24) c[r.hour]++;
+  return c.map((ord, hour) => ({hour, ord}));
+}});
+
+const $ = (s) => [...document.querySelectorAll('.pm ' + s)];
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const mark = (e, src, field, where) => { e.dataset.source = src; e.dataset.field = field; if (where) e.dataset.where = where; return e; };
+const ready = (id) => { const d = dash.data(id); return d.status === 'ok' && d.data && d.data.length ? d.data : null; };
+const mine = () => { const t = ready('totals'); return t && t.find((r) => r.ch === dash.params().ch); };
+
+// 조작: 누르면 값만 바꾸고 그림은 아래 draw가 다시 그립니다
+$('[data-ch]').forEach((b) => b.addEventListener('click', () => dash.setParams({ch: b.dataset.ch, sort: '', dir: -1})));
+$('[data-view]').forEach((b) => b.addEventListener('click', () => dash.setParams({view: b.dataset.view, sort: '', dir: -1})));
+$('[data-sort]').forEach((b) => b.addEventListener('click', () => { const p = dash.params(), k = b.dataset.sort; dash.setParams({sort: k, dir: p.sort === k ? -p.dir : -1}); }));
+$('#preset').forEach((s) => s.addEventListener('change', () => { const p = ready('period'); dash.setParams(s.value === 'custom' && p ? {preset: 'custom', from: p[0].from, to: p[0].to} : {preset: s.value}); }));
+$('[data-step]').forEach((b) => b.addEventListener('click', () => {
+  const p = ready('period'); if (!p) return;
+  const {from, to, days, last, min} = p[0], n = days * Number(b.dataset.step), t = addDays(to, n), f = addDays(from, n);
+  if (f > last || t < min) return;
+  dash.setParams({preset: 'custom', from: f < min ? min : f, to: t > last ? last : t});
+}));
+$('#from,.pm #to').forEach((i) => i.addEventListener('change', () => {
+  if (!i.value || !i.validity.valid) return;
+  const p = ready('period'); if (!p) return;
+  dash.setParams({preset: 'custom', from: p[0].from, to: p[0].to, [i.id]: i.value});
+}));
+$('[data-box]').forEach((s) => s.addEventListener('change', () => dash.setParams({[s.dataset.box]: s.value})));
+
+dash.onData(() => {
+  const p = dash.params(), view = viewOf(p), q = ready('period');
+  $('[data-ch]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ch === p.ch));
+  $('[data-view]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.view === view); b.hidden = p.ch !== 'all' && (b.dataset.view === 'ch' || b.dataset.view === 'cr'); });
+  $('#preset').forEach((s) => { s.value = p.preset; });
+  $('th[data-field]').forEach((t) => { const k = t.dataset.field; if (k === (p.sort || (view === 'day' ? '' : 'cost'))) t.setAttribute('aria-sort', p.dir < 0 ? 'descending' : 'ascending'); else t.removeAttribute('aria-sort'); });
+  if (q) $('#from,.pm #to').forEach((i) => { if (document.activeElement !== i) i.value = q[0][i.id]; });
+  $('.kpi').forEach((k) => { k.style.setProperty('--s1', dash.colors[0]); k.style.setProperty('--s2', dash.colors[1]); k.style.setProperty('--s3', dash.colors[2]); });
+});
+
+dash.draw('scope', (e) => { e.textContent = dash.params().ch === 'all' ? '전체 광고' : CH[dash.params().ch]; });
+dash.draw('range', (e) => { const p = ready('period'); e.textContent = p ? (p[0].days === 1 ? md(p[0].to) + ' 하루' : `${md(p[0].from)}~${md(p[0].to)} ${p[0].days}일`) : '—'; });
+for (const k of ['cost', 'ord', 'net']) dash.draw('s-' + k, (e) => { const r = mine(); if (r) mark(e, 'totals', k, 'ch=' + r.ch); e.textContent = r ? show(k, r[k]) : '—'; });
+dash.draw('missing', (e) => {
+  const f = ready('facts'), p = ready('period'); let t = '';
+  if (f && p) {
+    const gone = ['meta', 'tiktok', 'youtube', 'kakao'].filter((c) => { const s = f.filter((r) => r.ch === c && r.cost > 0); return s.some((r) => r.date === addDays(p[0].last, -1)) && !s.some((r) => r.date === p[0].last); });
+    if (gone.length) t = `${gone.map((c) => CH[c]).join('·')}의 ${md(p[0].last)} 광고비가 아직 없습니다. 꺼 둔 것이 아니면 새벽 수집을 확인해야 합니다.`;
+  } else if (['spend', 'spend_creative', 'meta_ads', 'ad_map', 'orders', 'rates'].some((i) => dash.data(i).status === 'error')) t = '시트를 읽지 못했습니다. 잠시 뒤 새로고침해 주세요.';
+  e.textContent = t;
+});
+
+dash.draw('kpi', (e) => {
+  const key = e.dataset.k, k = dash.params()[key], r = mine();
+  const sel = e.parentElement.querySelector('select');
+  if (sel && sel.options.length) sel.value = k;
+  if (!r) { e.textContent = '—'; return; }
+  const n = mark(el('div', 'num', show(k, r[k])), 'totals', k, 'ch=' + r.ch), b = r['prev_' + k], d = el('div', 'dif');
+  if (b != null && r[k] != null) {
+    const diff = r[k] - b, g = M[k].good * diff;
+    d.append('직전 같은 기간 ', mark(el('span', '', show(k, b)), 'totals', 'prev_' + k, 'ch=' + r.ch));
+    d.append(el('span', g > 0 ? 'good' : g < 0 ? 'bad' : '', diff === 0 ? ' 그대로' : diff > 0 ? ' ▲' : ' ▼'));
+  } else d.textContent = '직전 기간 비교 없음';
+  e.replaceChildren(n, d);
+});
+
+const short = (k, v) => M[k].u === '원' && Math.abs(v) >= 10000 ? +(v / 10000).toFixed(1) + '만' : v.toLocaleString('ko-KR', {maximumFractionDigits: 1}) + (M[k].u === '%' ? '%' : '');
+dash.draw('trend', (e) => {
+  e.replaceChildren();
+  const rows = ready('series'), p = dash.params();
+  if (!rows || !rows.some((r) => r.cost || r.ord)) { e.append(el('div', 'empty', dash.data('series').status === 'loading' ? '불러오는 중' : '이 기간에는 쓴 광고비가 없습니다')); return; }
+  // 1·2번은 왼쪽 눈금을 같이 쓰고 3번은 오른쪽. 크기가 다른 지표끼리는 한 눈금에 놓지 않습니다
+  const fam = (k) => ['cost', 'rev', 'profit', 'net'].includes(k) ? 'won' : ['cpo', 'cpc'].includes(k) ? 'unit' : k;
+  const [a, b, c] = [p.m1, p.m2, p.c3], lines = [{k: a, i: 0, right: false}];
+  if (b !== a) lines.push({k: b, i: 1, right: fam(b) !== fam(a)});
+  if (c !== a && c !== b && (!lines[1] || !lines[1].right || fam(c) === fam(b))) lines.push({k: c, i: 2, right: true});
+  const L = lines.filter((l) => !l.right), R = lines.filter((l) => l.right), col = (i) => dash.colors[i] || 'var(--color-fg-muted)';
+  const ext = (ls) => { const v = ls.flatMap((l) => rows.map((r) => r[l.k] ?? 0)); return [Math.min(0, ...v), Math.max(0, ...v)]; };
+  const [l0, l1] = ext(L), [r0, r1] = ext(R), top = d3.scaleLinear([l0, l1 || 1], [0, 1]).nice(4).domain()[1];
+  // 두 눈금의 0을 같은 높이에 놓고, 오른쪽 숫자는 왼쪽 눈금의 깔끔한 배수로
+  const need = r1 / top || 1, e10 = 10 ** Math.floor(Math.log10(need)), ratio = [1, 2, 2.5, 4, 5, 10].find((n) => n * e10 >= need * .9999) * e10;
+  const W = e.clientWidth, H = 290, mt = 30, mb = 28, svg = d3.select(e).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '날짜별 ' + lines.map((l) => M[l.k].t).join(', '));
+  const y = d3.scaleLinear([Math.min(l0, r0 / ratio), top], [H - mb, mt]).nice(4), ticks = y.ticks(5), at = (l, v) => y(l.right ? v / ratio : v);
+  const wide = (k, m) => { let w = 0; for (const t of ticks) { const q = svg.append('text').text(short(k, t * m)); w = Math.max(w, q.node().getComputedTextLength ? q.node().getComputedTextLength() : 40); q.remove(); } return w + 12; };
+  const ml = Math.max(wide(a, 1), 18), mr = R.length ? Math.max(wide(R[0].k, ratio), 18) : 18, x = d3.scalePoint(rows.map((r) => r.date), [ml + 8, W - mr - 8]);
+  if (rows.some((r) => !r.picked)) { const f = rows.find((r) => r.picked), h = x.step() / 2 || 12; svg.append('rect').attr('x', Math.max(ml, x(f.date) - h)).attr('y', mt).attr('width', Math.min(W - mr, x(rows.at(-1).date) + h) - Math.max(ml, x(f.date) - h)).attr('height', H - mt - mb).style('fill', 'var(--color-border-line)').style('opacity', .45); }
+  for (const t of ticks) {
+    svg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', y(t)).attr('y2', y(t)).style('stroke', t === 0 && y.domain()[0] < 0 ? 'var(--cds-chart-reference)' : 'var(--cds-chart-grid)');
+    svg.append('text').attr('x', ml - 6).attr('y', y(t)).attr('dy', '.35em').attr('text-anchor', 'end').text(short(a, t));
+    if (R.length && (t >= 0 || r0 < 0)) svg.append('text').attr('x', W - mr + 6).attr('y', y(t)).attr('dy', '.35em').text(short(R[0].k, t * ratio));
+  }
+  const every = Math.max(1, Math.ceil(rows.length / Math.max(2, (W - ml - mr) / 52)));
+  rows.forEach((r, i) => { if ((rows.length - 1 - i) % every === 0) svg.append('text').attr('x', x(r.date)).attr('y', H - 8).attr('text-anchor', 'middle').text(md(r.date)); });
+  for (const l of lines) {
+    const has = rows.filter((r) => r[l.k] != null);
+    svg.append('path').attr('d', d3.line().defined((r) => r[l.k] != null).x((r) => x(r.date)).y((r) => at(l, r[l.k]))(rows)).attr('fill', 'none').style('stroke', col(l.i)).attr('stroke-width', 2.5);
+    svg.append('g').selectAll('circle').data(has).join('circle').attr('cx', (r) => x(r.date)).attr('cy', (r) => at(l, r[l.k])).attr('r', 3.5).style('fill', col(l.i));
+  }
+  for (const [ls, side] of [[L, '(왼쪽)'], [R, '(오른쪽)']]) if (ls.length) {
+    const t = svg.append('text').attr('x', ls === R ? W : 0).attr('y', 12).attr('text-anchor', ls === R ? 'end' : 'start');
+    ls.forEach((l, i) => { if (i) t.append('tspan').text(' · '); t.append('tspan').style('fill', col(l.i)).text(M[l.k].t + (i === ls.length - 1 ? side : '')); });
+  }
+  const tip = el('div', 'tip'); tip.hidden = true; e.append(tip);
+  if (c !== a && c !== b && !lines.some((l) => l.k === c)) e.append(el('div', 'sub', `${M[c].t}은(는) 눈금이 달라 선으로 그리지 않았습니다`));
+  const guide = svg.append('line').attr('y1', mt).attr('y2', H - mb).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+  const away = () => { tip.hidden = true; guide.style('display', 'none'); };
+  svg.on('pointermove pointerdown', (ev) => {
+    const [px] = d3.pointer(ev, svg.node()), r = rows[d3.leastIndex(rows, (a, b) => Math.abs(x(a.date) - px) - Math.abs(x(b.date) - px))];
+    tip.replaceChildren(el('div', '', md(r.date)), ...[...new Set([p.m1, p.m2, p.c3, p.c4])].map((k) => el('div', '', `${M[k].t} ${show(k, r[k])}`)));
+    tip.hidden = false; guide.style('display', null).attr('x1', x(r.date)).attr('x2', x(r.date));
+    const w = tip.offsetWidth; tip.style.left = (x(r.date) + 12 + w > W ? Math.max(0, x(r.date) - w - 12) : x(r.date) + 12) + 'px';
+  }).on('pointerleave', away);
+});
+
+const extreme = (sign) => (e) => {
+  const rows = ready('tablerows');
+  const one = rows && rows.filter((r) => !r.total && Math.sign(r.net) === sign).sort((a, b) => sign * (b.net - a.net))[0];
+  if (!one) { e.replaceChildren(el('div', 'sub', rows ? '없음' : '—')); return; }
+  const w = 'name=' + encodeURIComponent(one.name), l = el('div', 'sub');
+  l.append('남은 돈 ', mark(el('b', sign > 0 ? 'good' : 'bad', show('net', one.net)), 'tablerows', 'net', w), ' · 주문당 광고비 ', mark(el('b', '', show('cpo', one.cpo)), 'tablerows', 'cpo', w));
+  e.replaceChildren(el('div', 'big', viewOf(dash.params()) === 'day' ? md(one.name) : one.name), l);
+};
+dash.draw('best', extreme(1));
+dash.draw('worst', extreme(-1));
+
+dash.draw('rows', (tb) => {
+  const rows = ready('tablerows'), p = dash.params();
+  if (!rows || rows.length < 2) { const td = el('td', 'empty', dash.data('tablerows').status === 'loading' ? '불러오는 중' : '이 기간에는 쓴 광고비가 없습니다'); td.colSpan = 14; const tr = el('tr'); tr.append(td); tb.replaceChildren(tr); return; }
+  const day = viewOf(p) === 'day';
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = el('tr', r.total ? 'sum' : ''); tr.dataset.key = encodeURIComponent(r.name);
+    const v = el('td'); if (r.verdict) v.append(r.tone ? el('span', 'pill ' + r.tone, r.verdict) : r.verdict);
+    tr.append(el('td', '', day && !r.total ? md(r.name) : r.name), v, ...['cost', 'ord', 'cpo', 'rev', 'profit', 'net', 'roas', 'imp', 'clk', 'ctr', 'cpc', 'cvr'].map((k) => el('td', k === 'net' ? (r.net < 0 ? 'bad' : r.net > 0 ? 'good' : '') : '', show(k, r[k]))));
+    return tr;
+  }));
+});
+
+dash.draw('hours', (e) => {
+  e.replaceChildren();
+  const rows = ready('hourrows');
+  if (!rows || !rows.some((r) => r.ord)) { e.append(el('div', 'empty', rows ? '이 기간에는 광고 주문이 없습니다' : '—')); return; }
+  const W = e.clientWidth, H = 170, svg = d3.select(e).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '시간대별 광고 주문 건수');
+  const x = d3.scaleBand(d3.range(24), [0, W]).padding(.2), y = d3.scaleLinear([0, d3.max(rows, (r) => r.ord)], [H - 24, 20]);
+  svg.selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.hour)).attr('width', x.bandwidth()).attr('y', (r) => y(r.ord)).attr('height', (r) => H - 24 - y(r.ord)).style('fill', dash.colors[0]);
+  rows.forEach((r) => {
+    if (r.ord) svg.append('text').attr('x', x(r.hour) + x.bandwidth() / 2).attr('y', y(r.ord) - 5).attr('text-anchor', 'middle').text(r.ord);
+    if (r.hour % (W < 520 ? 4 : 2) === 0) svg.append('text').attr('x', x(r.hour) + x.bandwidth() / 2).attr('y', H - 6).attr('text-anchor', r.hour ? 'middle' : 'start').text(r.hour + '시');
+  });
+});
+
+/* ── 받아 오기: 직전 숫자를 먼저 그리고 뒤에서 새로 받음 ── */
+const at=document.getElementById('at');let last=0,busy=false;
+const key=()=>{const k=(location.hash.match(/k=([0-9a-f]+)/)||[])[1];if(k)store.set('nrgk',k);return k||store.get('nrgk')||''};
+const stamp=(j)=>{const p=dash.data('period').data;at.textContent=j.at+' 기준'+(p&&p.length?' · '+md(p[0].last)+'까지':'')};
+const bad=(m)=>{at.replaceChildren(el('span','err',m));if(!dash.has())dash.fail()};
+async function load(n=0){
+  const k=key();if(!k){bad('열쇠가 없습니다. 판매 대시보드를 먼저 한 번 열어 주세요');return}
+  if(busy&&!n)return;busy=true;if(dash.has())at.textContent=at.textContent.replace(/ · 갱신 중…$/,'')+' · 갱신 중…';
+  try{const t=await(await fetch(API+'?format=json&part=ads&k='+k,{cache:'no-store'})).text(),j=JSON.parse(t);
+    if(j.error){busy=false;bad(j.error==='key'?'열쇠가 맞지 않습니다. 판매 대시보드를 다시 열어 주세요':'불러오기 실패: '+j.error);return}
+    if(!j.orders)throw new Error('part');
+    last=Date.now();busy=false;store.set('nrgads_c',t);dash.feed(j);stamp(j)}
+  catch(e){if(n<2){setTimeout(()=>load(n+1),2500);return}busy=false;bad('불러오기 실패. 새로고침을 눌러 주세요')}
+}
+try{const c=JSON.parse(store.get('nrgads_c')||'null');if(c&&c.orders){dash.feed(c);stamp(c)}else dash.run()}catch(e){dash.run()}
+load();document.getElementById('re').addEventListener('click',()=>{load();checkUpdate()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>600000)load()});
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;dash.run()}});
+function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then((r)=>r.text()).then((t)=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(()=>{})}
+setTimeout(checkUpdate,3000);
+</script></body></html>
