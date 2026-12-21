@@ -1,4 +1,7 @@
 [
+{"id":"duck","title":"아기 오리 데려오기","desc":"엄마 오리를 움직여 길 잃은 아기 오리를 둥지로! 악어는 피해요","file":"games/duck.html","art":"duck","color":"#4cc3bb","tag":"밀어서 움직이기 · 하트 3개","added":"2026-12-20"},
+{"id":"tteoktower","title":"달토끼 떡탑","desc":"톡 눌러 떡을 반듯하게 쌓아요. 40층까지 가면 달에 도착!","file":"games/tteoktower.html","art":"tteok","color":"#f58f72","tag":"톡 누르기 · 쌓기","added":"2026-12-20"},
+{"id":"nurungji","title":"누룽지 굽기 대작전","desc":"노란 칸에 딱 맞춰 뒤집고 꺼내서 손님 누룽지를 구워요","file":"games/nurungji.html","art":"nurungji","color":"#f6c98b","tag":"5판 · 딱 맞춰 누르기","added":"2026-12-20"},
 {"id":"olibird","title":"올리버드","desc":"톡 누를 때마다 분홍 새 올리가 파닥! 구름 기둥 사이로 날아가요","file":"games/olibird.html","art":"bird","color":"#9fdcff","tag":"가로 화면 · 쉬움 · 어려움","added":"2026-12-08","land":true},
 {"id":"bboya-kokkok","title":"뽀야 콕콕 잡기","desc":"구멍에서 쏙 나오는 판다 뽀야를 톡! 개구리 퐁이는 누르면 안 돼요","file":"games/bboya-kokkok.html","art":"panda","color":"#8bd17c","tag":"40초 · 톡 누르기","added":"2026-12-04"},
 {"id":"yumyum","title":"뽀야의 냠냠 대작전","desc":"간식을 냠냠 먹고 쑥쑥 커져요. 빨간 매운 고추는 피해요!","file":"games/yumyum.html","art":"pepper","color":"#ff9fc0","tag":"60초 · 끌어서 움직이기","added":"2026-12-04"},
