@@ -252,7 +252,7 @@ function chTag(c){if(!c)return '';var t,cl;
  else{t='유입 미확인';cl='background:#fff;color:#8a909b;box-shadow:inset 0 0 0 1px #c4c8cf'}
  return ' <span style="display:inline-block;padding:0 6px;border-radius:6px;font-size:11px;line-height:17px;'+cl+'">'+t+'</span>'}
 function cmpBox(lbl,a){return '<div><div class="k">'+lbl+'</div><div class="v">'+won(a.spend)+'</div><div class="k">구매 '+a.pur+' · 구매당 '+(a.cpa?W(a.cpa):'-')+' · 랜딩→구매 '+pct(a.lpr)+'</div></div>'}
-/* 채널별 오늘 (12/02 v0.5) — 구매·이익 = 카페24 실제 주문(UTM), 지출 = 메타 API · 구글 매시간 · 틱톡은 API 승인 전이라 오늘은 일 예산 비례 추정 */
+/* 채널별 오늘 (12/02 v0.5) — 구매·이익 = 카페24 실제 주문(UTM), 지출 = 메타 API · 구글 매시간 · 틱톡은 06~23시 매시간 실제 지출 수집(12/22), 오늘 줄이 없을 때만 일 예산 비례 추정 */
 var XCH=['kakao','band','naver'],XNM={kakao:'카카오',band:'밴드',naver:'네이버검색'};
 function xsp(cs){return XCH.reduce(function(t,k){return t+(cs&&cs[k]?cs[k].spend:0)},0)}
 function xtxt(cs){return XCH.filter(function(k){return cs&&cs[k]&&cs[k].spend}).map(function(k){return ' − '+XNM[k]+' '+won(cs[k].spend)+(cs[k].est?'(추정)':'')}).join('')}
@@ -268,14 +268,14 @@ function chCard(m,ttl){var ch=m.ch,cs=m.chSpend,a=m.acc.today;if(!ch||!cs)return
  return '<div class="card"><div class="lbl">'+(ttl||'채널별 오늘')+' (카페24 + 계좌이체 기준)</div><table class="tb"><tr><th>채널</th><th>지출</th><th>구매</th><th>매출액</th><th>구매당</th><th>남는 돈</th></tr>'+
   row('메타','메타 집계 구매 '+a.pur+'건',a.spend,ch.meta)+
   row('유튜브',(cs.youtube.clicks!=null?'클릭 '+W(cs.youtube.clicks)+' · ':'')+'구글 화면 구매 '+(cs.youtube.conv!=null?cs.youtube.conv+'건':'-')+'(참고 · 판정은 왼쪽 카페24 구매)',cs.youtube.spend,ch.youtube)+
-  row('틱톡',cs.tiktok.est?(cs.tiktok.yb?'지출 = 「광고 예산」 탭 하루 예산 '+W(cs.tiktok.daily||0)+' 기준 추정(수집 시트에 어제 줄 없음)':'지출 = 일 예산 '+W(cs.tiktok.daily||30000)+' × 지난 시간 × '+TT_PACE+' 추정'):(cs.tiktok.clicks!=null?'클릭 '+W(cs.tiktok.clicks)+' · ':'')+'틱톡 집계 구매 '+(cs.tiktok.conv!=null?cs.tiktok.conv+'건':'-'),cs.tiktok.spend,ch.tiktok,cs.tiktok.est)+
+  row('틱톡',cs.tiktok.est?(cs.tiktok.yb?'지출 = 「광고 예산」 탭 하루 예산 '+W(cs.tiktok.daily||0)+' 기준 추정(수집 시트에 어제 줄 없음)':'실제 지출 수집 전 — 하루 예산 '+W(cs.tiktok.daily||0)+' × 지난 시간으로 추정'):(ttl?'':'실제 지출(매시간 수집) · ')+(cs.tiktok.clicks!=null?'클릭 '+W(cs.tiktok.clicks)+' · ':'')+'틱톡 집계 구매 '+(cs.tiktok.conv!=null?cs.tiktok.conv+'건':'-'),cs.tiktok.spend,ch.tiktok,cs.tiktok.est)+
   XK.map(function(k){var c=cs[k];return row(XNM[k],c.est?'지출 = 「광고 예산」 탭 하루 예산 '+W(c.daily||0)+' 기준 추정(다음 날 실제값)':(c.clicks!=null?'클릭 '+W(c.clicks)+' · ':'')+XNM[k]+' 집계 구매 '+(c.conv!=null?c.conv+'건':'-'),c.spend,ch[k],c.est)}).join('')+
   (bk.n?row('계좌이체',(bkSub(bk)||'카톡·전화·문자·간단주문')+' · 광고비 없음',0,bk):'')+
   row('광고 외','콘텐츠 '+ch.content.n+' · UTM 없음 '+ch.none.n,0,oth)+
   '<tr><td><div class="nm"><b>합계</b></div></td><td><b>'+W(tsp)+'</b></td><td><b>'+tot.n+'</b></td><td><b>'+(tot.s!=null?W(Math.round(tot.s)):'?')+'</b></td><td>'+(tot.n?W(Math.round(tsp/tot.n)):'-')+'</td><td class="'+(tot.p-tsp<0?'neg':'')+'"><b>'+sw(Math.round(tot.p-tsp))+'</b></td></tr></table>'+
   (m.inflowOk?'':'<div class="sub" style="margin-top:6px">⚠ 카페24 유입(UTM) 집계를 못 불러와 채널 구분이 비어 있을 수 있습니다</div>')+'</div>'}
 /* 유튜브·틱톡 오늘 (12/03, 이사님 「메타 오늘처럼 틱톡하고 유튜브도 자세히」)
-   오늘 = 광고 탭 데이터(카페24 실제 주문 UTM · 유튜브 지출 매시간 · 틱톡 지출 추정) / 어제·7일 = 손익 탭 시트 일손익 X~AA열(새벽 마감 수집 뒤, 12/11부터 마감 전에는 그 전날까지) */
+   오늘 = 광고 탭 데이터(카페24 실제 주문 UTM · 유튜브·틱톡 지출 매시간) / 어제·7일 = 손익 탭 시트 일손익 X~AA열(새벽 마감 수집 뒤, 12/11부터 마감 전에는 그 전날까지) */
 var MJ=null,PJ=null;
 function cpaPill(sp,n){if(!sp)return '<span class="pill p-none">-</span>';
  if(!n)return sp>=9600?'<span class="pill p-bad">손해</span>':'<span class="pill p-none">대기</span>';
@@ -302,9 +302,8 @@ function chxCard(nm,sp,x,est,clk,platConv,platNm,h){var n=x.n,left=Math.round(x.
 function chxDraw(){var el=document.getElementById('chx');if(!el||!MJ||!MJ.ch||!MJ.chSpend)return;var ch=MJ.ch,cs=MJ.chSpend;
  el.innerHTML=chxCard('유튜브',cs.youtube.spend,ch.youtube,0,cs.youtube.clicks,cs.youtube.conv,'구글 화면',chHist(23,25))+
   chxCard('틱톡',cs.tiktok.spend,ch.tiktok,cs.tiktok.est,cs.tiktok.est?0:cs.tiktok.clicks,cs.tiktok.est?null:cs.tiktok.conv,'틱톡',chHist(24,26))}
-/* 틱톡 지출 추정 (12/05 v0.9) — 서버(sales_dash.gs)가 수집 시트 「광고 예산」 탭의 tiktok 줄로 계산: 일 예산 × 오늘 지난 시간 × 속도 보정(스크립트 속성 SD_TT_PACE — 12/14부터 1, 이사님 「1배로」 · 코드 기본값 1.15) · 하루 상한 = 예산의 125%.
+/* 틱톡 지출 — 12/22부터 예약 작업이 06~23시 매시간 실제 지출을 수집 시트에 넣고, 서버는 오늘 줄이 있으면 그 값을 씀. 아래 추정은 오늘 줄이 없을 때만 (12/05 v0.9) — 서버(sales_dash.gs)가 수집 시트 「광고 예산」 탭의 tiktok 줄로 계산: 일 예산 × 오늘 지난 시간 × 속도 보정(스크립트 속성 SD_TT_PACE — 12/14부터 1, 이사님 「1배로」 · 코드 기본값 1.15) · 하루 상한 = 예산의 125%.
    예산이 바뀌면 그 탭만 고칠 것(기존 줄 「끝」 채우고 새 줄 추가). 화면 코드는 고칠 필요 없음. */
-var TT_PACE=1; // 12/14 1.15 → 1 (이사님: 늘 예산보다 많이 잡힘) · 안내 문구 표시용 — 실제 계산은 서버 값
 function renderMeta(m){if(dmode()==='y'){renderMetaY(m);return}var a=m.acc.today,c=m.cafe,cs=m.chSpend,oth=c.other||0,left=c.profit==null?null:c.profit-a.spend-oth;
  AT[1]=m.at+' 기준 · 5분마다';showAt();
  var rows=m.sets.map(function(s){var t=s.t;return '<tr class="'+(s.on?'on':'offs')+'"><td><div class="nm"><span class="dot"></span>'+s.name+'<small>'+s.camp+(s.budget?' · 일 '+W(s.budget):'')+'</small></div></td><td>'+W(t.spend)+'</td><td>'+t.pur+'</td><td>'+(t.cpa?W(t.cpa):'-')+'</td><td>'+judge(s)+'</td></tr>'}).join('');
@@ -321,7 +320,7 @@ function renderMeta(m){if(dmode()==='y'){renderMetaY(m);return}var a=m.acc.today
   '<div class="card"><div class="lbl">세트별 오늘</div><table class="tb"><tr><th>세트</th><th>지출</th><th>구매</th><th>구매당</th><th>판정</th></tr>'+rows+'</table></div>'+
   (m.topAds.length?'<div class="card"><div class="lbl">오늘 팔고 있는 소재</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.topAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
   (m.idleAds.length?'<div class="card"><div class="lbl">지출만 나간 소재 (5천원 이상 · 구매 0)</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.idleAds.map(function(x){return ad(x)}).join('')+'</table></div>':'')+
-  '<div class="note">채널별 매출액 = 그 채널 카페24 실제 주문의 결제 금액(네이버 포인트 포함, 취소·입금 전 제외). 채널별 구매·남는 돈 = 카페24 실제 주문을 유입 UTM(youtube·tiktok·그 외 광고 = 메타)으로 나눈 값, 남는 돈 = 그 주문의 광고비 전 이익 − 그 채널 광고비. 유튜브 지출은 구글 매시간 수집(최대 1시간 늦음), 틱톡 지출 *는 API 승인 전이라 일 예산 비례 추정(다음 날 실제값으로 바뀜). 메타 지출에는 저당 세트도 들어 있음. 광고를 보고 나중에 검색해서 산 주문은 UTM이 없어 「광고 외」로 잡힙니다. 계좌이체 = 손익 시트 「수기주문」 탭(카톡·전화·문자 주문, 입금 확인 시각 기준, 계좌이체 수수료 0) — 광고비 없이 따로 한 줄, 「광고 외」에는 안 들어감. 메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 유튜브·틱톡 카드 판정 = 카페24 구매당 광고비(MK09 12/03: 6,000 이하 증액 후보 · 9,600 이하 유지 · 15,000 이하 손해 · 넘으면 중단 후보), 어제·7일은 손익 탭 시트(새벽 마감 수집 뒤 — 틱톡은 카드 배율 1.026 포함) 숫자이고 남는 돈은 그날 주문당 평균 이익으로 추정. 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
+  '<div class="note">채널별 매출액 = 그 채널 카페24 실제 주문의 결제 금액(네이버 포인트 포함, 취소·입금 전 제외). 채널별 구매·남는 돈 = 카페24 실제 주문을 유입 UTM(youtube·tiktok·그 외 광고 = 메타)으로 나눈 값, 남는 돈 = 그 주문의 광고비 전 이익 − 그 채널 광고비. 유튜브 지출은 구글 매시간 수집(최대 1시간 늦음), 틱톡 지출은 틱톡 광고 화면의 실제 금액을 아침 6시~밤 11시에 매시간 수집(1시간 남짓 늦을 수 있음). 지출에 *가 붙으면 아직 수집된 값이 없어 하루 예산으로 추정한 금액. 메타 지출에는 저당 세트도 들어 있음. 광고를 보고 나중에 검색해서 산 주문은 UTM이 없어 「광고 외」로 잡힙니다. 계좌이체 = 손익 시트 「수기주문」 탭(카톡·전화·문자 주문, 입금 확인 시각 기준, 계좌이체 수수료 0) — 광고비 없이 따로 한 줄, 「광고 외」에는 안 들어감. 메타 숫자는 몇 분 늦게 들어오고, 구매는 카페24와 다를 수 있습니다(돈 계산은 카페24 기준). 유튜브·틱톡 카드 판정 = 카페24 구매당 광고비(MK09 12/03: 6,000 이하 증액 후보 · 9,600 이하 유지 · 15,000 이하 손해 · 넘으면 중단 후보), 어제·7일은 손익 탭 시트(새벽 마감 수집 뒤 — 틱톡은 카드 배율 1.026 포함) 숫자이고 남는 돈은 그날 주문당 평균 이익으로 추정. 판정 = 메타 구매당 광고비 vs 주문당 이익(누룽지 '+W(PROFIT.nrg)+' · 저당 '+W(PROFIT.jd)+', MK09) — 70% 이하 좋음 · 이하 보통 · 넘으면 손해. 보기 전용입니다.</div>';
  document.getElementById('meta').innerHTML=html;MJ=m;chxDraw()}
 
 /* 12/11 광고 탭 「어제 마감」 — 「어제 남는 돈(실시간 계산)」 = 어제 카페24 주문 광고비 전 이익 − 메타 어제(API) − 유튜브 어제(수집 시트) − 틱톡 어제(수집 시트, 없으면 「광고 예산」 탭 기준 추정 *)
@@ -471,7 +470,7 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · '+colTxt(p);showA
    합계는 시트 일손익과 같음. 색 = 주문당 광고비 구간(MK09 「현재 판정선 표」 — 바뀌면 아래 LGZ도 고칠 것), 이름 옆 합계 칸은 위 기간 버튼(3일·7일·14일·전체)을 따라감(12/17 이사님) · 판단은 「최근 3일」 */
 var LJ=null,LGM='per',LGR=3,LGO=false,LGS=null,LGZ=[6000,9600,15000],LGJD={'034':1,'037':1,'038':1,'039':1,'044':1};
 /* ── 「오늘」 칸 (12/20 11:51 이사님 「여기 화면에 오늘 진행되는 상황도」) — LT = {at,day,d,t,est}. LJ.d에 오늘 날짜로 끼워 넣되 lgDays()·합계(최근 3일 등)에는 넣지 않음
-   틱톡·카카오 오늘 광고비는 하루 예산 × 지난 시간 추정(*). 색은 주문 0이면 9,600원 넘게 썼을 때만 빨강(아직 이른 시간을 손해로 보지 않게) */
+   카카오 오늘 광고비는 하루 예산 × 지난 시간 추정(*), 틱톡은 12/22부터 매시간 실제 지출(수집 전이면 추정 *). 색은 주문 0이면 9,600원 넘게 썼을 때만 빨강(아직 이른 시간을 손해로 보지 않게) */
 var LT=null,LTD=null;
 function lgMerge(){if(LTD)Object.keys(LJ.d).forEach(function(k){delete LJ.d[k][LTD];if(!Object.keys(LJ.d[k]).length)delete LJ.d[k]});LTD=null;
  if(!LT||LT.none||!LT.d||LT.day!==isoS(new Date())||LT.day<=LJ.to)return;LTD=LT.day;
@@ -543,7 +542,7 @@ function lgDraw(){var all=lgDays(),ds=all.slice(0,LGR),el=document.getElementByI
   rows.map(function(r){var k=r[0],v3=lgSum(k,ds),w=lgWord(k,all,ds),z3=w==='관찰 중'||w==='꺼짐'?'':lgZone(k,v3);
    return '<tr class="'+r[1]+(row&&K===k?' on':'')+'" onclick="lgPick(\'row\',\''+esc(k)+'\')"><th>'+esc(lgName(k))+lgSt(k)+'</th><td class="d3 '+z3+'">'+lgVal(k,v3)+'<small>'+w+'</small></td>'+
    (LTD?[LTD]:[]).concat(ds).map(function(d){var v=lgGet(k,d),t=lgVal(k,v),td=d===LTD;if(t!=='–'&&t!=='주문 0')t+=lgStar(k,d);return '<td class="'+(td?'td ':'')+lgZone(k,v,td)+(k!=='all'&&k!=='x'&&lgLogs(k,d).length?' chg':'')+(t==='–'?' no':'')+'">'+t+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
-  '<div class="sub">광고 이름을 누르면 하루하루, 날짜를 누르면 그날 모든 광고가 아래에 나옵니다. 하루 색은 주문 1~2건에도 바뀌니 끄기·예산 판단은 「최근 3일」로 보세요.'+(LTD?' 오늘은 아직 진행 중이라 「최근」 합계에 넣지 않았고, 주문 유입이 늦게 잡혀 나중에 숫자가 좋아질 수 있습니다. <b>*</b> = 틱톡·카카오 오늘 광고비는 하루 예산으로 추정.':' 오늘 숫자를 불러오는 중이거나 아직 없습니다.')+'</div></div>';
+  '<div class="sub">광고 이름을 누르면 하루하루, 날짜를 누르면 그날 모든 광고가 아래에 나옵니다. 하루 색은 주문 1~2건에도 바뀌니 끄기·예산 판단은 「최근 3일」로 보세요.'+(LTD?' 오늘은 아직 진행 중이라 「최근」 합계에 넣지 않았고, 주문 유입이 늦게 잡혀 나중에 숫자가 좋아질 수 있습니다. <b>*</b> = 아직 실제 광고비가 없어 하루 예산으로 추정(카카오, 틱톡은 수집 전일 때만).':' 오늘 숫자를 불러오는 중이거나 아직 없습니다.')+'</div></div>';
  var v,body,ttl,sub;
  if(row){v=lgSum(K,ds);ttl=lgName(K,true);sub=dl(ds[ds.length-1])+' ~ '+dl(ds[0]);body=(LTD?lgLine(K,lgGet(K,LTD),'오늘 '+lgHm(),lgWhy(K,LTD),1):'')+ds.map(function(d){return lgLine(K,lgGet(K,d),dl(d),lgWhy(K,d))}).join('')}
  else{var D=LGS[1];v=lgGet('all',D);ttl=D===LTD?'오늘 모든 광고 · '+lgHm()+'까지':dl(D)+'요일 모든 광고';sub=D===LTD?'오늘 돈을 쓰거나 주문이 난 광고 · 진행 중':'그날 돈을 쓰거나 주문이 난 광고';
@@ -552,7 +551,7 @@ function lgDraw(){var all=lgDays(),ds=all.slice(0,LGR),el=document.getElementByI
  h+='<div class="card" id="lgDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:19px;font-weight:800">'+esc(ttl)+'</div><div class="sub" style="margin-top:2px">'+sub+(row&&LTD?' 합계(오늘 제외)':'')+'</div>'+(row?lgSt(K,true):'')+'</div><button onclick="lgTop()" style="flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-size:13px;color:var(--t2)">표로 올라가기</button></div>'+
   '<div class="lgf">'+box('광고비',v[0]?W(v[0]):'–')+box('매출',W(v[2]))+box('ROAS',nx?'–':(v[2]/v[0]).toFixed(1))+box('주문당 광고비',nx?'–':v[1]?W(v[0]/v[1]):'주문 0')+box('남은 돈',sw(g),g<0?' neg':'')+'</div>'+
   '<div class="lgs"><table id="lgD"><thead><tr><th>'+(row?'날짜':'광고')+'</th><th>광고비</th><th>매출</th><th>ROAS</th><th>주문</th><th>주문당 광고비</th><th>남은 돈</th><th class="why">그날 바꾼 것</th></tr></thead><tbody>'+body+'</tbody></table></div></div>'+
-  '<div class="note">'+(LJ.logErr?'⚠ 노션 「운영 변경 기록 DB」를 못 읽어 「그날 바꾼 것」이 비어 있습니다. ':'')+'주문·매출 = 카페24 + 계좌이체(라발란스 제외) · 광고비 = 메타·틱톡은 카드 수수료 포함 · 남은 돈 = 광고비 전 이익 − 광고비 · 날짜별 합계는 손익 탭과 같습니다. 12월 1일부터 쌓이고 새벽 수집 뒤 어제 줄이 추가됩니다. 「미분류」 = 소재별로 나누지 못한 금액. · 오늘 = 메타는 광고 관리자(약 10분마다), 유튜브는 구글 매시간 수집, 틱톡·카카오는 하루 예산 × 지난 시간 추정이고 내일 새벽 실제 값으로 바뀝니다. 날짜별은 카드 수수료를 포함해 「광고」 탭의 오늘 광고비보다 조금 많습니다. · 켜짐·꺼짐 = 지금 기준. 메타는 광고 관리자에서 약 10분마다, 틱톡·유튜브·카카오·밴드는 노션 「운영 변경 기록 DB」와 광고비로 판단해서 기록 없이 직접 끄시면 다음 날 새벽에 바뀝니다. 어제까지 돈을 쓴 광고는 꺼졌어도 표에 남습니다.</div>';
+  '<div class="note">'+(LJ.logErr?'⚠ 노션 「운영 변경 기록 DB」를 못 읽어 「그날 바꾼 것」이 비어 있습니다. ':'')+'주문·매출 = 카페24 + 계좌이체(라발란스 제외) · 광고비 = 메타·틱톡은 카드 수수료 포함 · 남은 돈 = 광고비 전 이익 − 광고비 · 날짜별 합계는 손익 탭과 같습니다. 12월 1일부터 쌓이고 새벽 수집 뒤 어제 줄이 추가됩니다. 「미분류」 = 소재별로 나누지 못한 금액. · 오늘 = 메타는 광고 관리자(약 10분마다), 유튜브·틱톡은 실제 지출을 매시간 수집(틱톡은 아침 6시~밤 11시), 카카오는 하루 예산 × 지난 시간 추정이고 내일 새벽 실제 값으로 바뀝니다. 틱톡 오늘 광고비는 소재별로 나뉘지 않고 「미분류」 한 줄에 모이며, 내일 새벽에 소재별로 나뉩니다. 날짜별은 카드 수수료를 포함해 「광고」 탭의 오늘 광고비보다 조금 많습니다. · 켜짐·꺼짐 = 지금 기준. 메타는 광고 관리자에서 약 10분마다, 틱톡·유튜브·카카오·밴드는 노션 「운영 변경 기록 DB」와 광고비로 판단해서 기록 없이 직접 끄시면 다음 날 새벽에 바뀝니다. 어제까지 돈을 쓴 광고는 꺼졌어도 표에 남습니다.</div>';
  el.innerHTML=h;var n=document.querySelector('.lgs');if(n)n.scrollLeft=sx}
 function lgSetM(k){LGM=k;lgDraw()}function lgSetR(n){LGR=n;lgDraw()}function lgSetO(){LGO=!LGO;lgDraw()}
 function lgTop(){var g=document.getElementById('ledger').closest('.pg');if(g)g.scrollTo({top:0,behavior:'smooth'})}
@@ -576,7 +575,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261220-1330';
+var BUILD='20261222-0932';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
