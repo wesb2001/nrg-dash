@@ -551,7 +551,7 @@ function lgDraw(){var all=lgDays(),ds=all.slice(0,LGR),el=document.getElementByI
  h+='<div class="card" id="lgDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:19px;font-weight:800">'+esc(ttl)+'</div><div class="sub" style="margin-top:2px">'+sub+(row&&LTD?' 합계(오늘 제외)':'')+'</div>'+(row?lgSt(K,true):'')+'</div><button onclick="lgTop()" style="flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-size:13px;color:var(--t2)">표로 올라가기</button></div>'+
   '<div class="lgf">'+box('광고비',v[0]?W(v[0]):'–')+box('매출',W(v[2]))+box('ROAS',nx?'–':(v[2]/v[0]).toFixed(1))+box('주문당 광고비',nx?'–':v[1]?W(v[0]/v[1]):'주문 0')+box('남은 돈',sw(g),g<0?' neg':'')+'</div>'+
   '<div class="lgs"><table id="lgD"><thead><tr><th>'+(row?'날짜':'광고')+'</th><th>광고비</th><th>매출</th><th>ROAS</th><th>주문</th><th>주문당 광고비</th><th>남은 돈</th><th class="why">그날 바꾼 것</th></tr></thead><tbody>'+body+'</tbody></table></div></div>'+
-  '<div class="note">'+(LJ.logErr?'⚠ 노션 「운영 변경 기록 DB」를 못 읽어 「그날 바꾼 것」이 비어 있습니다. ':'')+'주문·매출 = 카페24 + 계좌이체(라발란스 제외) · 광고비 = 메타·틱톡은 카드 수수료 포함 · 남은 돈 = 광고비 전 이익 − 광고비 · 날짜별 합계는 손익 탭과 같습니다. 12월 1일부터 쌓이고 새벽 수집 뒤 어제 줄이 추가됩니다. 「미분류」 = 소재별로 나누지 못한 금액. · 오늘 = 메타는 광고 관리자(약 10분마다), 유튜브·틱톡은 실제 지출을 매시간 수집(틱톡은 아침 6시~밤 11시), 카카오는 하루 예산 × 지난 시간 추정이고 내일 새벽 실제 값으로 바뀝니다. 틱톡 오늘 광고비는 소재별로 나뉘지 않고 「미분류」 한 줄에 모이며, 내일 새벽에 소재별로 나뉩니다. 날짜별은 카드 수수료를 포함해 「광고」 탭의 오늘 광고비보다 조금 많습니다. · 켜짐·꺼짐 = 지금 기준. 메타는 광고 관리자에서 약 10분마다, 틱톡·유튜브·카카오·밴드는 노션 「운영 변경 기록 DB」와 광고비로 판단해서 기록 없이 직접 끄시면 다음 날 새벽에 바뀝니다. 어제까지 돈을 쓴 광고는 꺼졌어도 표에 남습니다.</div>';
+  '<div class="note">'+(LJ.logErr?'⚠ 노션 「운영 변경 기록 DB」를 못 읽어 「그날 바꾼 것」이 비어 있습니다. ':'')+'주문·매출 = 카페24 + 계좌이체(라발란스 제외) · 광고비 = 메타·틱톡은 카드 수수료 포함 · 남은 돈 = 광고비 전 이익 − 광고비 · 날짜별 합계는 손익 탭과 같습니다. 12월 1일부터 쌓이고 새벽 수집 뒤 어제 줄이 추가됩니다. 「미분류」 = 소재별로 나누지 못한 금액. · 오늘 = 메타는 광고 관리자(약 10분마다), 유튜브·틱톡은 실제 지출을 매시간 수집(틱톡은 아침 6시~밤 11시), 카카오는 하루 예산 × 지난 시간 추정이고 내일 새벽 실제 값으로 바뀝니다. 날짜별은 카드 수수료를 포함해 「광고」 탭의 오늘 광고비보다 조금 많습니다. · 켜짐·꺼짐 = 지금 기준. 메타는 광고 관리자에서 약 10분마다, 틱톡·유튜브·카카오·밴드는 노션 「운영 변경 기록 DB」와 광고비로 판단해서 기록 없이 직접 끄시면 다음 날 새벽에 바뀝니다. 어제까지 돈을 쓴 광고는 꺼졌어도 표에 남습니다.</div>';
  el.innerHTML=h;var n=document.querySelector('.lgs');if(n)n.scrollLeft=sx}
 function lgSetM(k){LGM=k;lgDraw()}function lgSetR(n){LGR=n;lgDraw()}function lgSetO(){LGO=!LGO;lgDraw()}
 function lgTop(){var g=document.getElementById('ledger').closest('.pg');if(g)g.scrollTo({top:0,behavior:'smooth'})}
@@ -575,7 +575,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261222-0932';
+var BUILD='20261222-0940';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
