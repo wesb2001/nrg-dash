@@ -110,7 +110,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #lgT th .st,#lgDet .st{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;line-height:1.2;margin-top:3px;color:var(--t3);white-space:nowrap}.st.on{color:#0b7a4b!important}
 .st:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}.st.on:before{background:currentColor}#lgDet .st{font-size:13px;margin-top:5px}
 #lgT .td{border-right:1px dashed #9aa1ab}#lgT thead th.td{text-decoration:none}#lgT thead th.td small{display:block;font-size:11px;font-weight:500;color:var(--t2)}#lgT tbody td.td{font-weight:700}#lgD tr.td td{background:#f4f7fd}
-#lgT .d3{border-right:2px solid var(--t1)}#lgT .d3 small{display:block;font-size:11px;font-weight:500;color:var(--t2)}
+#lgT .d3{border-right:2px solid var(--t1)}#lgT .d0{box-shadow:inset 2px 0 #f07a12,inset -2px 0 #f07a12}#lgT thead .d0{color:#b85a00;box-shadow:inset 2px 0 #f07a12,inset -2px 0 #f07a12,inset 0 2px #f07a12}#lgT .d3 small,#lgT .d0 small{display:block;font-size:11px;font-weight:500;color:var(--t2)}
 #lgT td.chg{position:relative}#lgT td.chg:after{content:"";position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:#e03131}
 #lgT tr.on th:first-child{box-shadow:inset 4px 0 #e03131;padding-left:10px}#lgT thead th.on{box-shadow:inset 0 -4px #e03131}#lgT .no{color:var(--t3)}
 .lgf{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.lgf>div{background:#f7f8fa;border-radius:12px;padding:9px 10px}.lgf .k{font-size:12px;color:var(--t3)}.lgf .v{font-size:18px;font-weight:700;white-space:nowrap}
@@ -119,9 +119,12 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #lgD th:first-child,#lgD td:first-child{text-align:left;padding-left:0}#lgD .why{text-align:left;white-space:normal;min-width:240px;font-size:13px;line-height:1.45;color:var(--t2)}#lgD .zz{border-radius:5px;padding:2px 5px}
 
 #ptr{flex:0 0 auto;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px}
+.top #at{min-width:0;word-break:keep-all}
+@media(max-width:400px){.top{font-size:12px;margin:2px 0 10px}.top a,.top button{padding:6px 9px!important;font-size:12.5px!important}.top a{margin-right:4px!important}}
+@media(max-width:400px){.brand{display:block;margin:0}}
 .cmp div div,.g4 div div{background:none;padding:0}.tabs button.on{background:#e86c00}.brand{font-weight:800;color:#e86c00;font-size:15px;margin-right:6px}.top a{color:var(--t2);font-weight:400;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;margin-right:6px}
 </style></head><body>
-<div class="head"><div class="top"><span><span class="brand">라발란스</span><span id="at">불러오는 중…</span></span><span style="white-space:nowrap;flex:none;display:flex;align-items:center"><a href="../">누룽지</a><button onclick="loadAll()">새로고침</button></span></div>
+<div class="head"><div class="top"><span><span class="brand">라발란스</span><span id="at">불러오는 중…</span></span><span style="white-space:nowrap;flex:none;display:flex;align-items:center"><a href="ads/" style="color:#e86c00;border-color:#f6cfa6">퍼포먼스</a><a href="../">누룽지</a><button onclick="loadAll()">새로고침</button></span></div>
 <div class="tabs"><button data-i="0" class="on">판매</button><button data-i="1">광고</button><button data-i="2">손익</button><button data-i="3">날짜별</button></div></div>
 <div id="ptr"></div><div id="pager"><section class="pg"><div class="wrap"><div id="app"></div></div></section><section class="pg"><div class="wrap"><div id="meta"><div class="card sub">광고 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap"><div id="profit"><div class="card sub">손익 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap wide"><div id="ledger"><div class="card sub">날짜별 불러오는 중…</div></div></div></section></div>
 <div class="tip" id="tip"></div>
@@ -184,7 +187,7 @@ function sdMd(iso){return iso.slice(5).replace('-','/')}
 function dl(iso){var x=new Date(iso+'T00:00:00');return (x.getMonth()+1)+'/'+x.getDate()+' '+dowS(x)}
 
 /* ── 판매 ── */
-function renderSales(r){if(r.unit)UNIT=r.unit;AT[0]=r.at+' 기준';showAt();
+function renderSales(r){if(r.unit)UNIT=r.unit;AT[0]=r.at+' 기준 · 10분마다';showAt();
  var t=r.today,Y=dmode()==='y',y=ymd(-1),nowH=new Date().getHours(),big=Y?r.y_all:t;
  var box=function(k,o,cur,avg,sub){return '<div><div class="k">'+k+'</div>'+(o?'<div class="v">'+(avg?delta1(cur,o.n):delta(cur,o.n))+'</div><div class="n0">'+o.n+'건</div><div class="k">'+man(o.amt||0)+'원'+(sub||'')+'</div>':'<div class="v" style="color:var(--t3)">-</div><div class="k">아직 없음</div>')+'</div>'};
  var dy=function(o){var k=isoS(ymd(o)),f=r.daily.filter(function(x){return x.iso===k&&x.iso>=r.start})[0];return f||null};
@@ -212,13 +215,14 @@ function renderSales(r){if(r.unit)UNIT=r.unit;AT[0]=r.at+' 기준';showAt();
 
 /* ── 광고 ── */
 /* 판정선(12/17 18:38 이사님 「제안대로」) — 원본은 노션 MK09 「현재 판정선 표」 라발란스 줄. 바뀌면 여기 LIM도 같이 고칠 것 */
+var BASE=['meta','youtube','tiktok'];
 var LIM=[7000,10000,15000],LIMT='7,000원 이하 증액 후보 · 10,000원 이하 유지 · 15,000원 이하 손해 구간 · 15,000원 초과 중단 후보';
 function zone(sp,n){if(!sp)return null;if(!n)return sp>LIM[2]?['z4','중단 후보','p-bad']:['z3','주문 0','p-none'];var c=sp/n;return c<=LIM[0]?['z1','증액 후보','p-good']:c<=LIM[1]?['z2','유지','p-mid']:c<=LIM[2]?['z3','손해 구간','p-bad']:['z4','중단 후보','p-bad']}
 function judge(t){if(!t.spend)return '<span class="pill p-none">-</span>';if(t.spend<30000||(t.pur&&t.pur<3))return '<span class="pill p-none">보류</span>';var z=zone(t.spend,t.pur);return '<span class="pill '+z[2]+'">'+z[1]+'</span>'}
-function renderAds(m){if(m.unit)UNIT=m.unit;AT[1]=m.at+' 기준';showAt();ADJ=m;LT=m.td||null;if(LJ)renderLedger(LJ);
+function renderAds(m){if(m.unit)UNIT=m.unit;AT[1]=m.at+' 기준 · 10분마다';showAt();ADJ=m;LT=m.td||null;if(LJ)renderLedger(LJ);
  var Y=dmode()==='y',d=Y?m.y:m.t,a=Y?m.acc.yesterday:m.acc.today,y=ymd(-1),nm=Y?'어제':'오늘',pre=d.d<'2026-12-17';
  var sp=function(c){return c==='meta'?d.meta:d.other[c]?d.other[c].spend:0},est=function(c){return d.other[c]&&d.other[c].est};
- var chs=ADS.filter(function(c){return c==='meta'||sp(c)||d.ch[c].n});
+ var chs=ADS.filter(function(c){return BASE.indexOf(c)>=0||sp(c)||d.ch[c].n});
  var row=function(c){var x=d.ch[c],s=sp(c),l=x.p-s,hold=s>0&&(s<30000||x.n<3),o=d.other[c],sub=c==='meta'?'메타 집계 구매 '+a.pur+'건':o&&o.est?'「광고 예산」 탭 하루 '+W(o.daily||0)+' 기준 추정':o?'클릭 '+W(o.clicks||0)+' · 집계 구매 '+(Math.round((o.conv||0)*10)/10):'';
   return '<tr><td><div class="nm">'+CHN[c]+'<small>'+sub+'</small></div></td><td>'+(s?W(s)+(est(c)?'*':''):'-')+'</td><td>'+x.n+'</td><td>'+(x.s?W(x.s):'-')+'</td><td>'+(s&&x.n?W(s/x.n):'-')+'</td><td class="'+(!hold&&l<0?'neg':'')+'"'+(hold?' style="color:var(--t3)"':'')+'>'+(s||x.n?sw(l):'-')+(hold?'<small style="display:block;font-size:10px">판단 보류</small>':'')+'</td></tr>'};
  var oth=['content','none'].reduce(function(s,c){return {n:s.n+d.ch[c].n,s:s.s+d.ch[c].s,p:s.p+d.ch[c].p}},{n:0,s:0,p:0}),bk=d.ch.bank,S=0;Object.keys(d.ch).forEach(function(c){S+=d.ch[c].s});
@@ -232,9 +236,21 @@ function renderAds(m){if(m.unit)UNIT=m.unit;AT[1]=m.at+' 기준';showAt();ADJ=m;
  '<tr><td><b>합계</b></td><td><b>'+W(d.sp)+'</b></td><td><b>'+d.n+'</b></td><td><b>'+W(S)+'</b></td><td>'+(d.n?W(d.sp/d.n):'-')+'</td><td class="'+(d.left<0?'neg':'')+'"><b>'+sw(d.left)+'</b></td></tr></table>'+(d.infOk?'':'<div class="sub">⚠ 유입(UTM) 집계를 못 불러와 채널 구분이 비어 있을 수 있습니다</div>')+'</div>'+
  '<div class="card"><div class="lbl">메타 '+nm+' (메타 화면 숫자)</div><div class="g4"><div><div class="k">광고비</div><div class="v">'+won(a.spend)+'</div></div><div><div class="k">메타 구매</div><div class="v">'+a.pur+'건</div></div><div><div class="k">클릭 · 클릭당</div><div class="v">'+W(a.clicks)+' · '+(a.clicks?W(a.spend/a.clicks):'-')+'</div></div><div><div class="k">랜딩→구매율</div><div class="v">'+pct(a.lpr)+'</div></div></div></div>'+
  '<div class="card"><div class="lbl">비교 (메타 기준)</div><div class="cmp">'+cb('어제',m.acc.yesterday)+cb('최근 7일 (오늘 제외)',m.acc.last_7d)+'</div></div>'+
+ (Y?'':'<div id="chx"></div>')+
  '<div class="card"><div class="lbl">세트별 '+nm+'</div><table class="tb"><tr><th>세트</th><th>지출</th><th>구매</th><th>구매당</th><th>판정</th></tr>'+(sets||'<tr><td>켜진 세트가 없습니다</td></tr>')+'</table></div>'+
- (!Y&&m.ads.length?'<div class="card"><div class="lbl">소재별 오늘</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+m.ads.map(function(x){return '<tr><td><div class="nm">'+esc(x.name)+'<small>'+esc(x.set)+'</small></div></td><td>'+W(x.spend)+'</td><td>'+x.pur+'</td><td>'+(x.cpa?W(x.cpa):'-')+'</td></tr>'}).join('')+'</table></div>':'')+
- '<div class="note">이름에 「라발란스」가 든 캠페인만 모읍니다. 남는 돈 = 실제 주문의 광고비 전 이익 − 광고비(메타·틱톡은 해외 카드 배율 '+m.mul+' 포함). 채널은 주문의 유입(UTM)으로 나눕니다. 판정 = 메타 구매당 광고비: '+LIMT+' (1세트 이익 '+W(UNIT)+'원). 「보류」 = 광고비 3만 원 미만 또는 구매 3건 미만. 보기 전용입니다.</div>'}
+ (Y?'':adBox('오늘 팔고 있는 소재',m.ads.filter(function(x){return x.pur>0}))+adBox('지출만 나간 소재 (5천원 이상 · 구매 0)',m.ads.filter(function(x){return !x.pur&&x.spend>=5000})))+
+ '<div class="note">이름에 「라발란스」가 든 캠페인만 모읍니다. 남는 돈 = 실제 주문의 광고비 전 이익 − 광고비(메타·틱톡은 해외 카드 배율 '+m.mul+' 포함). 채널은 주문의 유입(UTM)으로 나눕니다. 판정 = 메타 구매당 광고비: '+LIMT+' (1세트 이익 '+W(UNIT)+'원). 「보류」 = 광고비 3만 원 미만 또는 구매 3건 미만. 유튜브 광고비는 구글에서 매시간 가져와 최대 1시간 늦습니다. 유튜브·틱톡 카드 판정 = 실제 주문의 주문당 광고비(같은 판정선), 어제·7일은 새벽 마감 숫자입니다. 보기 전용입니다.</div>';chxDraw()}
+/* 유튜브·틱톡 오늘 카드 (12/22 16:30 이사님 「최대한 누룽지랑 똑같이」) — 오늘 = 광고 탭 자료, 어제·7일 = 손익 탭 자료(마감된 날만) */
+function adBox(t,l){return l.length?'<div class="card"><div class="lbl">'+t+'</div><table class="tb"><tr><th>소재</th><th>지출</th><th>구매</th><th>구매당</th></tr>'+l.map(function(x){return '<tr><td><div class="nm">'+esc(x.name)+'<small>'+esc(x.set)+'</small></div></td><td>'+W(x.spend)+'</td><td>'+x.pur+'</td><td>'+(x.cpa?W(x.cpa):'-')+'</td></tr>'}).join('')+'</table></div>':''}
+function cpaPill(sp,n){if(!sp)return '<span class="pill p-none">-</span>';if(!n)return sp>LIM[1]?'<span class="pill p-bad">손해</span>':'<span class="pill p-none">대기</span>';var z=zone(sp,n);return '<span class="pill '+z[2]+'">'+z[1]+'</span>'}
+function pDays(p){var cut=isoS(ymd(p.closed===false?-1:0));return p.days.filter(function(d){return d.d<cut})}
+function hBox(l,ds,c){var o={sp:0,n:0,s:0,p:0};ds.forEach(function(d){var x=d.ch[c];if(x)['sp','n','s','p'].forEach(function(k){o[k]+=x[k]})});
+ return '<div><div class="k">'+l+'</div><div class="v">'+won(o.sp)+'</div><div class="k">구매 '+o.n+' · 구매당 '+(o.n?W(o.sp/o.n):'-')+' · ROAS '+(o.sp?Math.round(o.s/o.sp*100)+'%':'-')+' · 남는 돈 '+(o.sp||o.n?sw(o.p-o.sp):'-')+'</div></div>'}
+function chxCard(c,nm){var d=ADJ.t,o=d.other[c],x=d.ch[c],sp=o.spend,n=x.n,left=x.p-sp,ds=PJ?pDays(PJ):null;
+ return '<div class="card"><div class="lbl">'+CHN[c]+' 오늘 '+cpaPill(sp,n)+'</div><div class="g4"><div><div class="k">오늘 광고비'+(o.est?' (추정)':'')+'</div><div class="v">'+won(sp)+(o.est?'*':'')+'</div></div><div><div class="k">실제 주문</div><div class="v">'+n+'건</div></div><div><div class="k">구매당 광고비</div><div class="v">'+(sp&&n?W(sp/n)+'원':'-')+'</div></div><div><div class="k">남는 돈</div><div class="v '+(left<0?'neg':'')+'">'+(sp||n?sw(left)+'원':'-')+'</div></div>'+
+ (o.clicks?'<div><div class="k">클릭 · 클릭당</div><div class="v">'+W(o.clicks)+' · '+W(sp/o.clicks)+'</div></div><div><div class="k">클릭→구매율</div><div class="v">'+pct(n/o.clicks)+'</div></div>':'')+'</div><div class="sub" style="margin-top:8px">'+nm+' 집계 구매 '+(o.conv==null?'-':Math.round(o.conv*10)/10+'건')+' (참고 · 판정은 실제 주문)</div>'+
+ (ds?'<div class="cmp">'+hBox('어제',ds.filter(function(z){return z.d===isoS(ymd(PJ.closed===false?-2:-1))}),c)+hBox('최근 7일',ds.slice(0,7),c)+'</div>':'<div class="sub">어제·7일은 손익 탭을 불러오면 표시</div>')+'</div>'}
+function chxDraw(){var e=document.getElementById('chx');if(e&&ADJ)e.innerHTML=chxCard('youtube','구글 화면')+chxCard('tiktok','틱톡')}
 
 /* ── 손익 (시트 「일손익」) ── */
 var PJ=null,PSEL=null,GRADE=[[2,'#2563eb','최고'],[1.3,'#1f9d55','좋음'],[1,'#d9a400','보통'],[0.7,'#f08a12','나쁨'],[-1e9,'#e0352b','아주 나쁨']];
@@ -245,17 +261,34 @@ function pnlSvg(d,sel){var w=520,h=170,b=18,top=18,mx=1,mn=0;d.forEach(function(
  d.forEach(function(x,i){var X=i*cw,bh=(h-b-top)*Math.abs(x.left)/span,y=x.left>=0?zero-bh:zero,on=sel===x.d;s+='<g data-d="'+x.d+'" style="cursor:pointer" data-tip="'+sdMd(x.d)+' · 남은 돈 '+sw(x.left)+'<br>주문 '+x.n+' · 매출 '+W(x.s)+'<br>이익 '+W(x.p)+' − 광고비 '+W(x.a)+'"><rect x="'+X+'" y="0" width="'+cw+'" height="'+h+'" fill="transparent"/>'+(bh?'<rect x="'+(X+4)+'" y="'+y+'" width="'+(cw-8)+'" height="'+bh+'" rx="3" fill="'+(x.left<0?'#e34948':'#1baf7a')+'"'+(sel&&!on?' opacity=".35"':'')+(on?' stroke="#111" stroke-width="2"':'')+'/>':'')+'</g>';
   if(d.length<9||i%2===(d.length-1)%2)s+='<text x="'+(X+cw/2)+'" y="'+(h-4)+'" text-anchor="middle">'+sdMd(x.d)+'</text>'});
  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+zero+'" y2="'+zero+'" stroke="#c8ccd3"/></svg>'}
-function chTable(y,ttl){var chs=ADS.filter(function(c){return c==='meta'||y.ch[c]}),z={n:0,s:0,p:0,sp:0};
+function chTable(y,ttl){var chs=ADS.filter(function(c){return BASE.indexOf(c)>=0||y.ch[c]}),z={n:0,s:0,p:0,sp:0};
  return '<div class="card"><div class="lbl">채널별 '+ttl+'</div><table class="cht"><tr><th>채널</th><th>광고비</th><th>매출</th><th>남는 돈</th></tr>'+chs.map(function(c){var x=y.ch[c]||z,g=grade(x.p,x.sp,x.n);return '<tr style="--c:'+g.c+'"><td>'+CHN[c]+'<small>'+x.n+'건 · '+g.t+(x.sp?' · ROAS '+Math.round(x.s/x.sp*100)+'%':'')+'</small></td><td>'+(x.sp?W(x.sp):'–')+'</td><td>'+W(x.s)+'</td><td><span class="gp">'+sw(x.p-x.sp)+'</span></td></tr>'}).join('')+
  ['bank','content','none'].filter(function(c){return y.ch[c]&&y.ch[c].n}).map(function(c){var x=y.ch[c];return '<tr class="dim" style="--c:'+CHB[c]+'"><td>'+CHN[c]+'<small style="color:var(--t3)">'+x.n+'건 · 광고비 없음</small></td><td>–</td><td>'+W(x.s)+'</td><td>'+sw(x.p)+'</td></tr>'}).join('')+
  '<tr class="tot" style="--c:var(--t2)"><td>합계<small>주문 '+y.n+'건</small></td><td>'+W(y.a)+'</td><td>'+W(y.s)+'</td><td class="'+(y.left<0?'neg':'')+'">'+sw(y.left)+'</td></tr></table>'+
  '<div class="glg"><span style="--c:#2563eb">최고 2배↑</span><span style="--c:#1f9d55">좋음 1.3~2</span><span style="--c:#d9a400">보통 1~1.3</span><span style="--c:#f08a12">나쁨 0.7~1</span><span style="--c:#e0352b">아주 나쁨 0.7↓</span><span style="--c:#9aa1ab">보류: 광고비 3만↓·주문 3건↓</span></div><div class="sub" style="margin-top:4px">배수 = 그 채널 주문으로 번 이익(광고비 전) ÷ 그 채널 광고비</div></div>'}
-function renderProfit(p){PJ=p;AT[2]=p.at+' 기준'+(p.logt&&p.logt.last?' · '+(p.closed?'마감 ':'마감 전 · ')+p.logt.last.slice(-5):'');showAt();
- var cut=isoS(ymd(p.closed===false?-1:0)),ds=p.days.filter(function(d){return d.d<cut}),el=document.getElementById('profit');
+function adSvg(wk){var adL=ADS.filter(function(c){return BASE.indexOf(c)>=0||wk.ch[c]}).map(function(c){var x=wk.ch[c]||{n:0,p:0,sp:0};return {c:CHB[c],nm:CHN[c],p:x.p,sp:x.sp,n:x.n,l:x.p-x.sp}});
+ var w=520,h=250,top=26,b=44,ph=h-top-b,mx=1,mn=0;adL.forEach(function(a){mx=Math.max(mx,Math.max(0,a.p),a.sp);mn=Math.min(mn,a.l)});
+  var span=mx-mn,zero=top+ph*mx/span,Y=function(v){return v/span*ph},cw=w/adL.length,bw=Math.min(96,cw-30),s='',m=function(v){return sman(v).replace('+','')};
+  adL.forEach(function(a,i){var x=i*cw+(cw-bw)/2,cx=i*cw+cw/2,pf=Math.max(0,a.p),lh=Y(Math.abs(a.l)),neg=a.l<0,ah=neg?Y(pf):Y(a.sp);
+   s+='<g data-tip="'+a.nm+' · '+a.n+'건<br>이익 '+W(pf)+'<br>광고비 '+W(a.sp)+'<br>남은 돈 '+sw(a.l)+(a.n?' (건당 '+sw(Math.round(a.l/a.n))+')':'')+'"><rect x="'+(i*cw)+'" y="0" width="'+cw+'" height="'+h+'" fill="transparent"/>';
+   if(neg){if(lh)s+='<rect x="'+x+'" y="'+zero+'" width="'+bw+'" height="'+lh+'" fill="#e34948"/>';
+    if(ah)s+='<rect x="'+x+'" y="'+(zero-ah)+'" width="'+bw+'" height="'+ah+'" fill="#c4c8cf"/>';}
+   else{s+='<rect x="'+x+'" y="'+(zero-lh)+'" width="'+bw+'" height="'+lh+'" fill="#1baf7a"/>';
+    s+='<rect x="'+x+'" y="'+(zero-lh-ah)+'" width="'+bw+'" height="'+ah+'" fill="#c4c8cf"/>';}
+   var lab=function(y,t,c){return '<text x="'+cx+'" y="'+y+'" text-anchor="middle" style="font-size:15px;font-weight:700;fill:'+c+'">'+t+'</text>'};
+   if(!neg){if(lh>=22)s+=lab(zero-lh/2+5,m(a.l),'#fff');if(ah>=22)s+=lab(zero-lh-ah/2+5,m(a.sp),'#333')}
+   else{if(lh>=22)s+=lab(zero+lh/2+5,m(a.l),'#fff');if(ah>=22)s+=lab(zero-ah/2+5,'광고비 '+m(a.sp),'#333')}
+   s+=lab(zero-(neg?ah:lh+ah)-7,m(pf),'#111');
+   s+='<text x="'+cx+'" y="'+(h-b+20)+'" text-anchor="middle" style="font-size:15px;font-weight:700;fill:'+a.c+'">'+a.nm+'</text>'+
+     '<text x="'+cx+'" y="'+(h-b+38)+'" text-anchor="middle" style="font-size:12px">'+(lh<22||ah<22?'남은 '+sman(a.l)+' · 광고비 '+m(a.sp):a.n+'건 · 건당 '+(a.n?sman(Math.round(a.l/a.n)):'-'))+'</text></g>'});
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+zero+'" y2="'+zero+'" stroke="#c8ccd3"/></svg>'}
+function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준'+(p.logt&&p.logt.last?' · '+(p.closed?'마감 ':'마감 전 · ')+p.logt.last.slice(-5):'');showAt();
+ var ds=pDays(p),el=document.getElementById('profit');
  if(!ds.length){el.innerHTML='<div class="card"><div class="lbl">손익</div><div style="font-size:20px;font-weight:800;line-height:1.4">첫 마감 전입니다</div><div class="sub">판매 시작일은 '+sdMd(p.start)+'입니다. 새벽 수집(보통 04~05시)이 끝나면 하루 손익이 여기에 쌓이기 시작합니다. 오늘 실시간 숫자는 「광고」 탭에서 보시면 됩니다.</div></div>';return}
  var sel=PSEL&&ds.filter(function(d){return d.d===PSEL})[0];if(!sel)PSEL=null;
- var y=sel||ds[0],wk=add(ds.slice(0,7)),al=add(ds),nD=Math.min(7,ds.length),lb=(sel?'':y.d===isoS(ymd(-1))?'어제 ':'')+sdMd(y.d)+'('+dowS(new Date(y.d+'T00:00:00'))+')',per=wk.n?wk.left/wk.n:null;
+ var y=sel||ds[0],y0=ds[0].d,wk=add(ds.slice(0,7)),al=add(ds),nD=Math.min(7,ds.length),lb=(sel?'':y.d===isoS(ymd(-1))?'어제 ':'')+sdMd(y.d)+'('+dowS(new Date(y.d+'T00:00:00'))+')',per=wk.n?wk.left/wk.n:null;
  var msg=[];if(y.left<0)msg.push(['bad',lb+' '+W(-y.left)+'원 손해'+(y.n?' — 주문당 광고비 '+W(y.a/y.n)+' > 주문당 이익 '+W(y.p/y.n):' — 광고비만 나가고 주문 0건')]);
+ if(per<0)msg.push(['bad','최근 '+nD+'일 평균 주문 1건 팔 때마다 '+W(-per)+'원씩 손해']);
  if(wk.left<0&&ds.length>1)msg.push(['bad','최근 '+nD+'일 합계 '+W(-wk.left)+'원 손해']);
  var best=ds.slice(0,14).sort(function(a,b){return b.left-a.left})[0];if(best&&best.left>0)msg.push(['good','가장 많이 남은 날 '+sdMd(best.d)+' '+sman(best.left)+'원']);
  var mini=function(k,v,s,w){return '<div class="mini'+(w?' warn':'')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="k">'+s+'</div></div>'};
@@ -264,12 +297,14 @@ function renderProfit(p){PJ=p;AT[2]=p.at+' 기준'+(p.logt&&p.logt.last?' · '+(
  '<div class="card"><div class="lbl">'+lb+' 남은 돈</div><div class="big '+(y.left<0?'minus':'plus')+'">'+sw(y.left)+'원</div><div class="pg4"><div><div class="k">주문</div><div class="v">'+y.n+'<em>건</em></div><div class="s">'+y.q+'세트 · 2세트 이상 '+y.two+'건</div></div><div><div class="k">매출</div><div class="v">'+W(y.s)+'</div><div class="s">주문당 '+(y.n?W(y.s/y.n):'-')+'</div></div><div><div class="k">이익 (광고비 전)</div><div class="v pf">'+W(y.p)+'</div><div class="s">매출의 '+(y.s?Math.round(y.p/y.s*100):0)+'%</div></div><div><div class="k">광고비</div><div class="v">− '+W(y.a)+'</div><div class="s">'+(y.a?'ROAS '+Math.round(y.s/y.a*100)+'%':'-')+'</div></div></div></div>'+
  chTable(y,lb)+
  '<div class="card"><div class="lbl">최근 '+nD+'일</div><div class="row3">'+mini('남은 돈',sman(wk.left),'주문 '+wk.n+'건',wk.left<0)+mini('주문 1건당 남는 돈',per==null?'-':sw(per),wk.n?'이익 '+W(wk.p/wk.n)+' − 광고비 '+W(wk.a/wk.n):'주문 0건',per<0)+mini('2세트 이상 비중',wk.n?Math.round(wk.two/wk.n*100)+'%':'-',wk.two+'건')+'</div></div>'+
+ '<div class="card"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><span style="color:var(--t2)">이 속도로 한 달이면</span><span style="font-weight:700" class="'+(wk.left<0?'neg':'')+'">'+sman(wk.left/nD*30)+'원</span></div><div class="sub">최근 '+nD+'일 속도로 환산 · '+(+y0.slice(5,7))+'월 누적 '+sman(add(ds.filter(function(d){return d.d.slice(0,7)===y0.slice(0,7)})).left)+'원</div></div>'+
  '<div class="card"><div class="lbl">판매 시작('+sdMd(p.start)+') 뒤 누적 · '+ds.length+'일</div><div class="row3">'+mini('남은 돈',sman(al.left),'',al.left<0)+mini('매출',man(al.s),al.n+'건 · '+al.q+'세트')+mini('광고비',man(al.a),al.n?'주문당 '+W(al.a/al.n):'')+'</div></div>'+
  (msg.length?'<div class="card">'+msg.map(function(m){return '<div style="font-size:14px;line-height:1.6;padding:3px 0"><span style="color:'+(m[0]==='bad'?'var(--down)':'var(--up)')+';font-weight:700">'+(m[0]==='bad'?'⚠ ':'▲ ')+'</span>'+m[1]+'</div>'}).join('')+'</div>':'')+
  '<div class="card"><div class="lbl">일별 남은 돈 <span style="font-size:12px;color:var(--t3)">· 막대를 누르면 그날로 바뀜 · 오늘은 빼고</span></div><div id="pnl">'+pnlSvg(ds.slice(0,14).reverse(),PSEL)+'</div></div>'+
  '<div class="card"><div class="lbl">어디서 팔렸나 (최근 '+nD+'일 · 광고비 전 이익)</div><div style="display:flex;height:12px;border-radius:5px;overflow:hidden;gap:2px;margin:4px 0 10px">'+order.map(function(c){return '<div style="width:'+Math.max(0,wk.ch[c].p)/tot*100+'%;background:'+CHB[c]+'"></div>'}).join('')+'</div><div style="font-size:13px;color:var(--t2);line-height:1.8">'+(order.map(function(c){return '<div><span class="dot" style="background:'+CHB[c]+'"></span>'+CHN[c]+' '+wk.ch[c].n+'건 · '+man(wk.ch[c].p)+'원</div>'}).join('')||'아직 주문이 없습니다')+'</div></div>'+
+ '<div class="card"><div class="lbl">광고별 남는 돈 (최근 '+nD+'일)</div><div style="display:flex;gap:14px;font-size:12px;color:var(--t2);margin:2px 0 6px"><span><span class="dot" style="background:#1baf7a"></span>남은 돈</span><span><span class="dot" style="background:#c4c8cf"></span>광고비</span><span>막대 맨 위 = 이익(광고비 전)</span></div><div id="adb">'+adSvg(wk)+'</div></div>'+
  '<div class="note">구글 시트 「라발란스_자사몰 광고·손익 (DGD 내부)」 일손익 탭 숫자입니다. 공급가·택배비·수수료를 바꾸려면 그 시트의 「손익기준」 탭만 고치면 됩니다. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다.</div>';
- var pn=document.getElementById('pnl');tipOn(pn);pn.addEventListener('click',function(e){var g=e.target.closest('[data-d]');if(g)pSel(g.getAttribute('data-d'))})}
+ var pn=document.getElementById('pnl');tipOn(pn);pn.addEventListener('click',function(e){var g=e.target.closest('[data-d]');if(g)pSel(g.getAttribute('data-d'))});tipOn(document.getElementById('adb'))}
 
 /* ── 날짜별: d['채널:소재'][날짜]=[광고비,주문,매출,광고비 전 이익] ── */
 /* 「오늘」 칸·켜짐 표시 (12/20 이사님 13:49 「라발란스에도 다 적용해 줘. 오늘 날짜까지」) — 누룽지 ../index.html 날짜별과 같은 방식.
@@ -281,15 +316,19 @@ function lgMerge(){if(LTD)Object.keys(LJ.d).forEach(function(k){delete LJ.d[k][L
   var o=LJ.d[K]=LJ.d[K]||{},v=LT.d[k],w=o[LTD]||[0,0,0,0];o[LTD]=w.map(function(x,i){return x+v[i]});q=K.slice(2);if(q&&!LJ.t[q])LJ.t[q]=LT.t[q]||q})}
 function lgHm(){return String(ADJ&&ADJ.at||'').split(' ').pop()}
 function lgEst(k){return !!(LTD&&LT.est&&LT.est[k.charAt(0)]&&k!=='all'&&k!=='x'&&lgGet(k,LTD)[0])}
-function lgStar(k,d,t){return d===LTD&&t!=='–'&&t!=='주문 0'&&lgEst(k)&&/^(per|sp|roas|left)$/.test(LGM)?'*':''}
+function lgStar(k,d,t){return d===LTD&&t!=='–'&&lgEst(k)&&/^(per|sp|roas|left)$/.test(LGM)?'*':''}
 /* 켜짐·꺼짐: 메타 = 광고 탭의 실제 세트 상태(약 10분마다) · 나머지 = 운영 변경 기록 DB + 마지막으로 돈 쓴 날 */
 function lgKeyOf(t){var m=String(t||'').match(/(?:^|[^0-9,.:\/])(0\d{2})([A-Za-z]?)(?![A-Za-z0-9])/);return m?m[1]+m[2].toUpperCase():''}
 function lgTy(x){var ty=String(x[3]||''),h=String(x[4]||'').split(' — ')[0];if(/^(예산|일정|소재 교체)/.test(ty)){if(/켬|켜짐/.test(h))return '켜기';if(/끔|꺼짐/.test(h))return '끄기'}return ty}
+function lgEnd(x){var t=String(x[4]||'').replace(/^\s*\d+\/\d+\s+[\dx]+:[\dx]+\s*/,'').replace(/\d{1,2}\/\d{1,2}(?:\s+\d{1,2}:\d{2})?\s*→\s*(?=\d{1,2}\/\d{1,2})/g,''),D='(\\d{1,2})\\/(\\d{1,2})(?:\\([월화수목금토일]\\))?(?:\\s+(\\d{1,2}):(\\d{2}))?',out='';
+ [D+'\\s*(?:까지|종료|연장)','(?:종료|~)\\s*'+D].forEach(function(p){var re=new RegExp(p,'g'),m;while((m=re.exec(t))){var y=+x[0].slice(0,4)+(+m[1]<+x[0].slice(5,7)-6?1:0),v=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2)+' '+(m[3]?('0'+m[3]).slice(-2)+':'+m[4]:'24:00');if(v>out)out=v}});return out}
 function lgSets(){var t=ADJ&&ADJ.sets&&String(ADJ.at||'').match(/(\d+)\/(\d+) (\d+):(\d+)/);if(!t)return null;var n=new Date(),d=new Date(n.getFullYear(),t[1]-1,+t[2],+t[3],+t[4]);if(d-n>864e5)d.setFullYear(d.getFullYear()-1);return n-d>3*36e5?null:ADJ.sets}
 function lgLive(k){if(k.length<3||k==='all')return null;var c=k.charAt(0),q=k.slice(2),sp=Object.keys(LJ.d[k]||{}).filter(function(d){return LJ.d[k][d][0]>0}).sort().pop()||'';if(!sp||q==='기타')return null;
  var ev=(LJ.log||[]).filter(function(x){return x[1]===k&&/^(끄기|켜기|새 광고)/.test(lgTy(x))}).map(function(x){return {w:x[0]+' '+(x[2]||'00:00'),off:/^끄기/.test(lgTy(x))}}).sort(function(a,b){return a.w<b.w?-1:1}),e=ev.pop(),cut=e&&e.off?' · '+dl(e.w.slice(0,10)).split(' ')[0]+' 끔':'';
  if(c==='m'){var ss=lgSets();if(!ss)return {on:null,why:'확인 중'};var on=ss.filter(function(s){return s.on&&lgKeyOf(s.name)===q})[0];return on?{on:1,why:on.end?' · '+on.end+'까지':''}:{on:0,why:cut}}
- if(cut&&(sp<=e.w.slice(0,10)||lgEst(k)))return {on:0,why:cut};return {on:sp>=LJ.to?1:0,why:''}}
+ if(cut&&(sp<=e.w.slice(0,10)||lgEst(k)))return {on:0,why:cut};
+ var n=new Date(),now=isoS(n)+' '+('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2),pl=(LJ.log||[]).filter(function(x){return x[1]===k&&/^(켜기|새 광고|일정)/.test(lgTy(x))}).sort(function(a,b){return a[0]+a[2]<b[0]+b[2]?-1:1}).pop(),en=pl?lgEnd(pl):'',mdE=en?+en.slice(5,7)+'/'+ +en.slice(8,10):'';
+ if(en&&now>=en&&sp<=en.slice(0,10))return {on:0,why:' · '+mdE+' 종료'};return sp>=LJ.to?{on:1,why:en&&now<en?' · '+mdE+'까지':''}:{on:0,why:''}}
 function lgSt(k,full){if(k==='all'||k==='x')return '';
  if(k.length===1){var ss=k==='m'?lgSets():null,n=ss?ss.filter(function(s){return s.on}).length:Object.keys(LJ.d).filter(function(x){var l=x.charAt(0)===k&&lgLive(x);return l&&l.on}).length;return '<span class="st'+(n?' on':'')+'">'+(k==='m'&&!ss?'확인 중':n?n+'개 켜짐':'모두 꺼짐')+'</span>'}
  var l=lgLive(k);return l?'<span class="st'+(l.on?' on':'')+'">'+(l.on===null?l.why:(l.on?'켜짐':'꺼짐')+(full?l.why:''))+'</span>':''}
@@ -300,29 +339,32 @@ function lgDays(){var a=[],d=new Date(LJ.to+'T00:00:00');while(isoS(d)>=LJ.from&
 function lgGet(k,day){var z=[0,0,0,0],ks=k==='all'?Object.keys(LJ.d):k.length===1?Object.keys(LJ.d).filter(function(x){return x.charAt(0)===k}):[k];ks.forEach(function(x){var v=LJ.d[x]&&LJ.d[x][day];if(v)for(var i=0;i<4;i++)z[i]+=v[i]});return z}
 function lgSum(k,ds){return ds.reduce(function(s,d){var v=lgGet(k,d);return s.map(function(x,i){return x+v[i]})},[0,0,0,0])}
 /* 색 = 주문당 광고비를 라발란스 판정선(LIM)과 비교 — 광고 탭 판정과 같은 선 */
-function lgZone(k,v,td){if(k==='all'||k==='x'||!v[0]||(td&&!v[1]&&v[0]<LIM[1]))return '';return v[1]?zone(v[0],v[1])[0]:'z4'}
-function lgVal(k,v){if(!v[0]&&!v[1])return '–';var x=k==='x';switch(LGM){case 'per':return x||!v[0]?'–':v[1]?W(v[0]/v[1]):'주문 0';case 'sp':return v[0]?W(v[0]):'–';case 'rev':return W(v[2]);case 'roas':return x||!v[0]?'–':(v[2]/v[0]).toFixed(1);case 'n':return W(v[1]);default:return sw(v[3]-v[0])}}
+function lgZone(k,v,td){if(k==='all'||k==='x'||!v[0]||(!v[1]&&v[0]<=LIM[1]))return '';return zone(v[0],v[1]||1)[0]}
+function lgVal(k,v){if(!v[0]&&!v[1])return '–';var x=k==='x';switch(LGM){case 'per':return x||!v[0]?'–':W(v[0]/(v[1]||1));case 'sp':return v[0]?W(v[0]):'–';case 'rev':return W(v[2]);case 'roas':return x||!v[0]?'–':(v[2]/v[0]).toFixed(1);case 'n':return W(v[1]);default:return sw(v[3]-v[0])}}
 function lgCh(c){for(var i=0;i<LGC.length;i++)if(LGC[i][0]===c)return LGC[i][1];return ''}
 function lgName(k,full){if(k==='all')return '전체';if(k==='x')return '광고 외 주문';if(k.length===1)return lgCh(k)+' 전체';var t=LJ.t[k.slice(2)]||k.slice(2);return (full?lgCh(k.charAt(0))+' ':'')+t}
 function lgLogs(k,day){return (LJ.log||[]).filter(function(x){return x[0]===day&&(k==='all'||x[1]==='all'||x[1]===k||(k.length===1&&x[1].charAt(0)===k)||(k.length>1&&x[1]===k.charAt(0)+':'))}).slice().reverse()}
-function lgWord(k,v){if(k==='all'||k==='x')return '';if(lgOff(k))return '꺼짐';if(!v[0])return k.length>1?'관찰 중':'';if(k.length>1&&lgDays().filter(function(d){return lgGet(k,d)[0]>0}).length<3)return '관찰 중';if(v[0]<30000||(v[1]&&v[1]<3))return '보류';return v[1]?zone(v[0],v[1])[1]:'주문 0'}
+function lgWord(k,v){if(k==='all'||k==='x')return '';if(lgOff(k))return '꺼짐';if(!v[0])return k.length>1?'관찰 중':'';if(k.length>1&&lgDays().filter(function(d){return lgGet(k,d)[0]>0}).length<3)return '관찰 중';var z=lgZone(k,v);return {z1:'증액 후보',z2:'유지',z3:'손해 구간',z4:'중단 후보'}[z]||''}
 function lgRows(ds){var out=[['all','ch']];LGC.forEach(function(c){var ks=Object.keys(LJ.d).filter(function(k){return k.charAt(0)===c[0]});if(!ks.length)return;ks.sort(function(a,b){return lgSum(b,ds)[0]-lgSum(a,ds)[0]});ks=ks.filter(function(k){return LGO||!lgOff(k)||lgGet(k,ds[0])[0]>0||(LTD&&(lgGet(k,LTD)[0]||lgGet(k,LTD)[1]))});if(!ks.length)return;out.push([c[0],'ch']);ks.forEach(function(k){out.push([k,'sb'])})});out.push(['x','ch']);return out}
 function lgPick(a,b){LGS=[a,b];lgDraw();var e=document.getElementById('lgDet');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})}
 function lgWhy(k,day){return lgLogs(k,day).map(function(x){return (x[2]?x[2]+' ':'')+esc(x[4])}).join('<br>')}
-function lgLine(k,v,head,why,td){var g=v[3]-v[0],x=k==='x'||!v[0];return '<tr'+(td?' class="td"':'')+'><td>'+head+'</td><td>'+(v[0]?W(v[0])+(td&&lgEst(k)?'*':''):'–')+'</td><td>'+W(v[2])+'</td><td>'+(x?'–':(v[2]/v[0]).toFixed(1))+'</td><td>'+v[1]+'</td><td>'+(x?'–':'<span class="zz '+lgZone(k,v,td)+'">'+(v[1]?W(v[0]/v[1]):'주문 0')+'</span>')+'</td><td class="'+(g<0?'neg':'')+'">'+sw(g)+'</td><td class="why">'+why+'</td></tr>'}
-function renderLedger(j){LJ=j;lgMerge();AT[3]=LTD?'오늘 '+lgHm()+' 기준 · 10분마다':j.at+' 기준'+(j.to>=j.from?' · '+sdMd(j.to)+'까지':'');showAt();lgDraw()}
+function lgLine(k,v,head,why,td){var g=v[3]-v[0],x=k==='x'||!v[0];return '<tr'+(td?' class="td"':'')+'><td>'+head+'</td><td>'+(v[0]?W(v[0])+(td&&lgEst(k)?'*':''):'–')+'</td><td>'+W(v[2])+'</td><td>'+(x?'–':(v[2]/v[0]).toFixed(1))+'</td><td>'+v[1]+'</td><td>'+(x?'–':'<span class="zz '+lgZone(k,v,td)+'">'+W(v[0]/(v[1]||1))+'</span>')+'</td><td class="'+(g<0?'neg':'')+'">'+sw(g)+'</td><td class="why">'+why+'</td></tr>'}
+function lgFixT(){Object.keys(LJ.t).forEach(function(q){if(!/^0\d\d/.test(q)||!/「\d+」/.test(LJ.t[q]))return;var nm='';(LJ.log||[]).some(function(x){var m=String(x[4]).match(new RegExp(q.slice(0,3)+'[A-Za-z]?\\s*「([^」]+)」'));if(m)nm=m[1];return m});LJ.t[q]=q+(nm?' 「'+nm+'」':'')})}
+function renderLedger(j){LJ=j;lgMerge();lgFixT();AT[3]=LTD?'오늘 '+lgHm()+' 기준 · 10분마다':j.at+' 기준'+(j.to>=j.from?' · '+sdMd(j.to)+'까지':'');showAt();lgDraw()}
 function lgDraw(){var all=lgDays(),ds=all.slice(0,LGR),el=document.getElementById('ledger');if(!ds.length){el.innerHTML='<div class="card"><div class="lbl">광고별 · 날짜별</div><div style="font-size:20px;font-weight:800;line-height:1.4">첫 마감 전입니다</div><div class="sub">새벽 수집(보통 04~05시)이 끝나면 '+sdMd(LJ.from)+' 하루치부터 쌓입니다. 오늘 실시간은 「광고」 탭입니다.</div></div>';return}
  var keep=document.querySelector('.lgs'),sx=keep?keep.scrollLeft:0;if(LGS&&LGS[0]==='day'&&LGS[1]!==LTD&&all.indexOf(LGS[1])<0)LGS=null;if(!LGS){var r0=lgRows(ds).filter(function(r){return r[1]==='sb'})[0];LGS=['row',r0?r0[0]:'all']}
  var row=LGS[0]==='row',K=row?LGS[1]:'all',rows=lgRows(ds);
+ /* 「오늘 포함 n일」 칸 — 누룽지와 같음: 오늘 + 어제부터 n−1일(전체는 오늘 + 전부) */
+ var ts=LTD?[LTD].concat(LGR===60||ds.length<LGR?ds:ds.slice(0,-1)):null,md=function(d){return +d.slice(5,7)+'/'+ +d.slice(8)},rg=function(a){return md(a[0])+(a.length>1?'~'+md(a[a.length-1]):'')},nz=function(w){return w==='관찰 중'||w==='꺼짐'};
  var h='<div class="card"><div class="lbl">광고별 · 날짜별</div><div class="lgseg">'+Object.keys(LGN).map(function(k){return '<button class="'+(k===LGM?'on':'')+'" onclick="lgSetM(\''+k+'\')">'+LGN[k]+'</button>'}).join('')+'</div><div class="lgseg">'+[[3,'최근 3일'],[7,'최근 7일'],[14,'14일'],[60,'전체']].map(function(a){return '<button class="'+(a[0]===LGR?'on':'')+'" onclick="lgSetR('+a[0]+')">'+a[1]+'</button>'}).join('')+'<button class="'+(LGO?'on':'')+'" onclick="lgSetO()">꺼진 광고 '+(LGO?'숨기기':'더 보기')+'</button></div>'+
- '<div class="lgk"><span>주문당 광고비</span><span><i class="z1"></i>7,000 이하 증액 후보</span><span><i class="z2"></i>10,000까지 유지</span><span><i class="z3"></i>15,000까지 손해</span><span><i class="z4"></i>초과·주문 0</span><span><b style="color:#e03131">●</b> 그날 바꿈</span></div>'+
- '<div class="lgs"><table id="lgT"><thead><tr><th>'+LGN[LGM]+'</th><th class="d3">'+(LGR===60?'전체 ':'최근 ')+ds.length+'일</th>'+(LTD?'<th class="dy td'+(LGS[1]===LTD?' on':'')+'" onclick="lgPick(\'day\',\''+LTD+'\')">오늘<small>'+lgHm()+'까지</small></th>':'')+ds.map(function(d){return '<th class="dy'+(LGS[1]===d?' on':'')+'" onclick="lgPick(\'day\',\''+d+'\')">'+dl(d)+'</th>'}).join('')+'</tr></thead><tbody>'+
- rows.map(function(r){var k=r[0],v=lgSum(k,ds),w=lgWord(k,v);return '<tr class="'+r[1]+(row&&K===k?' on':'')+'" onclick="lgPick(\'row\',\''+esc(k)+'\')"><th>'+esc(lgName(k))+lgSt(k)+'</th><td class="d3 '+(w==='관찰 중'||w==='보류'||w==='꺼짐'?'':lgZone(k,v))+'">'+lgVal(k,v)+'<small>'+w+'</small></td>'+(LTD?[LTD]:[]).concat(ds).map(function(d){var q=lgGet(k,d),t=lgVal(k,q),td=d===LTD;t+=lgStar(k,d,t);return '<td class="'+(td?'td ':'')+lgZone(k,q,td)+(k!=='all'&&k!=='x'&&lgLogs(k,d).length?' chg':'')+(t==='–'?' no':'')+'">'+t+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
- '<div class="sub">광고 이름을 누르면 하루하루, 날짜를 누르면 그날 모든 광고가 아래에 나옵니다. 하루 색은 주문 1~2건에도 바뀝니다.'+(LTD?' 오늘은 아직 진행 중이라 「최근」 합계에 넣지 않았고, 주문 유입이 늦게 잡혀 나중에 숫자가 좋아질 수 있습니다.'+(LGC.some(function(c){return lgEst(c[0])})?' <b>*</b> = 오늘 광고비를 하루 예산으로 추정.':''):' 오늘 숫자를 불러오는 중이거나 아직 없습니다.')+'</div></div>';
+ '<div class="lgk"><span>주문당 광고비</span><span><i class="z1"></i>7,000 이하 증액 후보</span><span><i class="z2"></i>10,000까지 유지</span><span><i class="z3"></i>15,000까지 손해</span><span><i class="z4"></i>초과</span><span><b style="color:#e03131">●</b> 그날 바꿈</span></div>'+
+ '<div class="lgs"><table id="lgT"><thead><tr><th>'+LGN[LGM]+'</th>'+(ts?'<th class="d0">오늘 포함 '+ts.length+'일<small>'+(ts.length<4?['오늘'].concat(ts.slice(1).map(md)).join('·'):'오늘~'+md(ts[ts.length-1]))+'</small></th>':'')+'<th class="d3">'+(LGR===60?'전체 ':'최근 ')+ds.length+'일<small>'+rg(ds)+'</small></th>'+(LTD?'<th class="dy td'+(LGS[1]===LTD?' on':'')+'" onclick="lgPick(\'day\',\''+LTD+'\')">오늘<small>'+lgHm()+'까지</small></th>':'')+ds.map(function(d){return '<th class="dy'+(LGS[1]===d?' on':'')+'" onclick="lgPick(\'day\',\''+d+'\')">'+dl(d)+'</th>'}).join('')+'</tr></thead><tbody>'+
+ rows.map(function(r){var k=r[0],v=lgSum(k,ds),w=lgWord(k,v),v0=ts&&lgSum(k,ts),w0=ts&&lgWord(k,v0),t0=ts&&lgVal(k,v0);return '<tr class="'+r[1]+(row&&K===k?' on':'')+'" onclick="lgPick(\'row\',\''+esc(k)+'\')"><th>'+esc(lgName(k))+lgSt(k)+'</th>'+(ts?'<td class="d0 '+(nz(w0)?'':lgZone(k,v0))+'">'+t0+lgStar(k,LTD,t0)+'<small>'+w0+'</small></td>':'')+'<td class="d3 '+(nz(w)?'':lgZone(k,v))+'">'+lgVal(k,v)+'<small>'+w+'</small></td>'+(LTD?[LTD]:[]).concat(ds).map(function(d){var q=lgGet(k,d),t=lgVal(k,q),td=d===LTD;t+=lgStar(k,d,t);return '<td class="'+(td?'td ':'')+lgZone(k,q,td)+(k!=='all'&&k!=='x'&&lgLogs(k,d).length?' chg':'')+(t==='–'?' no':'')+'">'+t+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
+ '<div class="sub">광고 이름을 누르면 하루하루, 날짜를 누르면 그날 모든 광고가 아래에 나옵니다. 하루 색은 주문 1~2건에도 바뀌니 끄기·예산 판단은 「최근 3일」로 보세요. 주문이 아직 없으면 그때까지 쓴 광고비가 그대로 나옵니다(10,000원까지는 색 없음).'+(LTD?' 「오늘 포함」 칸은 흐름 보기용입니다 — 오늘은 진행 중이고 주문 유입이 늦게 잡혀 실제보다 나쁘게 나올 수 있습니다. 「최근」 칸에는 오늘을 넣지 않았습니다.'+(LGC.some(function(c){return lgEst(c[0])})?' <b>*</b> = 오늘 광고비를 하루 예산으로 추정.':''):' 오늘 숫자를 불러오는 중이거나 아직 없습니다.')+'</div></div>';
  var v,body,ttl,sub;if(row){v=lgSum(K,ds);ttl=lgName(K,true);sub=dl(ds[ds.length-1])+' ~ '+dl(ds[0])+(LTD?' 합계(오늘 제외)':'');body=(LTD?lgLine(K,lgGet(K,LTD),'오늘 '+lgHm(),lgWhy(K,LTD),1):'')+ds.map(function(d){return lgLine(K,lgGet(K,d),dl(d),lgWhy(K,d))}).join('')}
  else{var D=LGS[1];v=lgGet('all',D);ttl=D===LTD?'오늘 모든 광고 · '+lgHm()+'까지':dl(D)+'요일 모든 광고';sub=D===LTD?'오늘 돈을 쓰거나 주문이 난 광고 · 진행 중':'그날 돈을 쓰거나 주문이 난 광고';body=LGC.reduce(function(a,c){return a.concat(Object.keys(LJ.d).filter(function(k){return k.charAt(0)===c[0]}))},[]).concat(['x']).filter(function(k){var q=lgGet(k,D);return q[0]||q[1]}).map(function(k){return lgLine(k,lgGet(k,D),esc(lgName(k,true)),lgWhy(k,D),D===LTD)}).join('')}
  var box=function(k,x,c){return '<div><div class="k">'+k+'</div><div class="v'+(c||'')+'">'+x+'</div></div>'},g=v[3]-v[0],nx=K==='x'||!v[0];
- h+='<div class="card" id="lgDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:19px;font-weight:800">'+esc(ttl)+'</div><div class="sub" style="margin-top:2px">'+sub+'</div>'+(row?lgSt(K,true):'')+'</div><button onclick="lgTop()" style="flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-size:13px;color:var(--t2)">표로 올라가기</button></div><div class="lgf">'+box('광고비',v[0]?W(v[0]):'–')+box('매출',W(v[2]))+box('ROAS',nx?'–':(v[2]/v[0]).toFixed(1))+box('주문당 광고비',nx?'–':v[1]?W(v[0]/v[1]):'주문 0')+box('남은 돈',sw(g),g<0?' neg':'')+'</div>'+
+ h+='<div class="card" id="lgDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:19px;font-weight:800">'+esc(ttl)+'</div><div class="sub" style="margin-top:2px">'+sub+'</div>'+(row?lgSt(K,true):'')+'</div><button onclick="lgTop()" style="flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-size:13px;color:var(--t2)">표로 올라가기</button></div><div class="lgf">'+box('광고비',v[0]?W(v[0]):'–')+box('매출',W(v[2]))+box('ROAS',nx?'–':(v[2]/v[0]).toFixed(1))+box('주문당 광고비',nx?'–':W(v[0]/(v[1]||1)))+box('남은 돈',sw(g),g<0?' neg':'')+'</div>'+
  '<div class="lgs"><table id="lgD"><thead><tr><th>'+(row?'날짜':'광고')+'</th><th>광고비</th><th>매출</th><th>ROAS</th><th>주문</th><th>주문당 광고비</th><th>남은 돈</th><th class="why">그날 바꾼 것</th></tr></thead><tbody>'+body+'</tbody></table></div></div><div class="note">'+(LJ.logErr?'⚠ 노션 「운영 변경 기록 DB」를 못 읽어 「그날 바꾼 것」이 비어 있습니다. ':'')+'광고비 = 메타·틱톡은 카드 배율 포함 · 남은 돈 = 광고비 전 이익 − 광고비 · 날짜별 합계는 손익 탭과 같습니다. 「미분류」 = 소재를 알 수 없는 금액. · 오늘 = 「광고」 탭과 같은 숫자(약 10분마다)이고 내일 새벽 수집 뒤 확정 값으로 바뀝니다. · 켜짐·꺼짐 = 지금 기준(메타는 실제 세트 상태). 어제까지 돈을 쓴 광고는 꺼졌어도 표에 남습니다.</div>';
  el.innerHTML=h;var n=document.querySelector('.lgs');if(n)n.scrollLeft=sx}
 function lgSetM(k){LGM=k;lgDraw()}function lgSetR(n){LGR=n;lgDraw()}function lgSetO(){LGO=!LGO;lgDraw()}
@@ -362,7 +404,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* 깃허브 페이지 10분 캐시 때문에 옛 화면이 보이면 새로 읽음 — 화면을 고칠 때 BUILD도 바꿀 것 */
-var BUILD='20261220-1420';
+var BUILD='20261222-1700';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
