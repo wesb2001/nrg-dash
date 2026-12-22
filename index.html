@@ -111,7 +111,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 #lgT .sb th:first-child{padding-left:10px;font-weight:500}#lgT .ch th:first-child,#lgT .ch td{font-weight:800}
 #lgT th .st,#lgDet .st{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;line-height:1.2;margin-top:3px;color:var(--t3);white-space:nowrap}.st.on{color:#0b7a4b!important}
 .st:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}.st.on:before{background:currentColor}#lgDet .st{font-size:13px;margin-top:5px}
-#lgT .d3{border-right:2px solid var(--t1)}#lgT .d3 small{display:block;font-size:11px;font-weight:500;color:var(--t2)}
+#lgT .d3{border-right:2px solid var(--t1)}#lgT .d0{box-shadow:inset 2px 0 #257de0,inset -2px 0 #257de0}#lgT thead .d0{color:#1b63b5;box-shadow:inset 2px 0 #257de0,inset -2px 0 #257de0,inset 0 2px #257de0}#lgT .d3 small,#lgT .d0 small{display:block;font-size:11px;font-weight:500;color:var(--t2)}
 #lgT td.chg{position:relative}#lgT td.chg:after{content:"";position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:#e03131}
 #lgT .td{border-right:1px dashed #9aa1ab}#lgT thead th.td{text-decoration:none}#lgT thead th.td small{display:block;font-size:11px;font-weight:500;color:var(--t2)}#lgT tbody td.td{font-weight:700}#lgD tr.td td{background:#f4f7fd}
 #lgT tr.on th:first-child{box-shadow:inset 4px 0 #e03131;padding-left:10px}#lgT thead th.on{box-shadow:inset 0 -4px #e03131}#lgT .no{color:var(--t3)}
@@ -536,14 +536,16 @@ function lgDraw(){var all=lgDays(),ds=all.slice(0,LGR),el=document.getElementByI
  if(LGS&&LGS[0]==='day'&&LGS[1]!==LTD&&all.indexOf(LGS[1])<0)LGS=null;if(!LGS){var r0=lgRows(ds).filter(function(r){return r[1]==='sb'})[0];LGS=['row',r0?r0[0]:'all']}
  var row=LGS[0]==='row',K=row?LGS[1]:'all',rows=lgRows(ds);
  var seg=function(items,cur,fn){return '<div class="lgseg">'+items.map(function(a){return '<button class="'+(a[0]===cur?'on':'')+'" onclick="'+fn+'(\''+a[0]+'\')">'+a[1]+'</button>'}).join('')+'</div>'};
+ /* 「오늘 포함 n일」 칸 (12/22 12:05 이사님 시안 1) — 오늘 + 어제부터 n−1일(전체는 오늘 + 전부). 끄기 판단은 오늘을 뺀 「최근 n일」 칸 */
+ var ts=LTD?[LTD].concat(LGR===60||ds.length<LGR?ds:ds.slice(0,-1)):null,md=function(d){return +d.slice(5,7)+'/'+ +d.slice(8)},rg=function(a){return md(a[0])+(a.length>1?'~'+md(a[a.length-1]):'')};
  var h='<div class="card"><div class="lbl">광고별 · 날짜별</div>'+seg(Object.keys(LGN).map(function(k){return [k,LGN[k]]}),LGM,'lgSetM')+
   '<div class="lgseg">'+[[3,'최근 3일'],[7,'최근 7일'],[14,'14일'],[60,'전체']].map(function(a){return '<button class="'+(a[0]===LGR?'on':'')+'" onclick="lgSetR('+a[0]+')">'+a[1]+'</button>'}).join('')+'<button class="'+(LGO?'on':'')+'" onclick="lgSetO()">꺼진 광고 '+(LGO?'숨기기':'더 보기')+'</button></div>'+
   '<div class="lgk"><span>주문당 광고비</span><span><i class="z1"></i>'+W(LGZ[0])+' 이하 증액 후보</span><span><i class="z2"></i>'+W(LGZ[1])+'까지 유지</span><span><i class="z3"></i>'+W(LGZ[2])+'까지 손해</span><span><i class="z4"></i>초과</span><span><b style="color:#e03131">●</b> 그날 바꿈</span></div>'+
-  '<div class="lgs"><table id="lgT"><thead><tr><th>'+LGN[LGM]+'</th><th class="d3">'+(LGR===60?'전체 ':'최근 ')+ds.length+'일</th>'+(LTD?'<th class="dy td'+(LGS[1]===LTD?' on':'')+'" onclick="lgPick(\'day\',\''+LTD+'\')">오늘<small>'+lgHm()+'까지</small></th>':'')+ds.map(function(d){return '<th class="dy'+(LGS[1]===d?' on':'')+'" onclick="lgPick(\'day\',\''+d+'\')">'+dl(d)+'</th>'}).join('')+'</tr></thead><tbody>'+
-  rows.map(function(r){var k=r[0],v3=lgSum(k,ds),w=lgWord(k,all,ds),z3=w==='관찰 중'||w==='꺼짐'?'':lgZone(k,v3);
-   return '<tr class="'+r[1]+(row&&K===k?' on':'')+'" onclick="lgPick(\'row\',\''+esc(k)+'\')"><th>'+esc(lgName(k))+lgSt(k)+'</th><td class="d3 '+z3+'">'+lgVal(k,v3)+'<small>'+w+'</small></td>'+
+  '<div class="lgs"><table id="lgT"><thead><tr><th>'+LGN[LGM]+'</th>'+(ts?'<th class="d0">오늘 포함 '+ts.length+'일<small>'+(ts.length<4?['오늘'].concat(ts.slice(1).map(md)).join('·'):'오늘~'+md(ts[ts.length-1]))+'</small></th>':'')+'<th class="d3">'+(LGR===60?'전체 ':'최근 ')+ds.length+'일<small>'+rg(ds)+'</small></th>'+(LTD?'<th class="dy td'+(LGS[1]===LTD?' on':'')+'" onclick="lgPick(\'day\',\''+LTD+'\')">오늘<small>'+lgHm()+'까지</small></th>':'')+ds.map(function(d){return '<th class="dy'+(LGS[1]===d?' on':'')+'" onclick="lgPick(\'day\',\''+d+'\')">'+dl(d)+'</th>'}).join('')+'</tr></thead><tbody>'+
+  rows.map(function(r){var k=r[0],v3=lgSum(k,ds),w=lgWord(k,all,ds),nz=function(w){return w==='관찰 중'||w==='꺼짐'},z3=nz(w)?'':lgZone(k,v3),v0=ts&&lgSum(k,ts),w0=ts&&lgWord(k,all,ts),t0=ts&&lgVal(k,v0);
+   return '<tr class="'+r[1]+(row&&K===k?' on':'')+'" onclick="lgPick(\'row\',\''+esc(k)+'\')"><th>'+esc(lgName(k))+lgSt(k)+'</th>'+(ts?'<td class="d0 '+(nz(w0)?'':lgZone(k,v0))+'">'+t0+(t0==='–'?'':lgStar(k,LTD))+'<small>'+w0+'</small></td>':'')+'<td class="d3 '+z3+'">'+lgVal(k,v3)+'<small>'+w+'</small></td>'+
    (LTD?[LTD]:[]).concat(ds).map(function(d){var v=lgGet(k,d),t=lgVal(k,v),td=d===LTD;if(t!=='–')t+=lgStar(k,d);return '<td class="'+(td?'td ':'')+lgZone(k,v,td)+(k!=='all'&&k!=='x'&&lgLogs(k,d).length?' chg':'')+(t==='–'?' no':'')+'">'+t+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'+
-  '<div class="sub">광고 이름을 누르면 하루하루, 날짜를 누르면 그날 모든 광고가 아래에 나옵니다. 하루 색은 주문 1~2건에도 바뀌니 끄기·예산 판단은 「최근 3일」로 보세요. 주문이 아직 없으면 그때까지 쓴 광고비가 그대로 나옵니다(9,600원까지는 색 없음).'+(LTD?' 오늘은 아직 진행 중이라 「최근」 합계에 넣지 않았고, 주문 유입이 늦게 잡혀 나중에 숫자가 좋아질 수 있습니다. <b>*</b> = 아직 실제 광고비가 없어 하루 예산으로 추정(카카오, 틱톡은 수집 전일 때만).':' 오늘 숫자를 불러오는 중이거나 아직 없습니다.')+'</div></div>';
+  '<div class="sub">광고 이름을 누르면 하루하루, 날짜를 누르면 그날 모든 광고가 아래에 나옵니다. 하루 색은 주문 1~2건에도 바뀌니 끄기·예산 판단은 「최근 3일」로 보세요. 주문이 아직 없으면 그때까지 쓴 광고비가 그대로 나옵니다(9,600원까지는 색 없음).'+(LTD?' 「오늘 포함」 칸은 흐름 보기용입니다 — 오늘은 진행 중이고 주문 유입이 늦게 잡혀 실제보다 나쁘게 나올 수 있습니다. 「최근」 칸에는 오늘을 넣지 않았습니다. <b>*</b> = 아직 실제 광고비가 없어 하루 예산으로 추정(카카오, 틱톡은 수집 전일 때만).':' 오늘 숫자를 불러오는 중이거나 아직 없습니다.')+'</div></div>';
  var v,body,ttl,sub;
  if(row){v=lgSum(K,ds);ttl=lgName(K,true);sub=dl(ds[ds.length-1])+' ~ '+dl(ds[0]);body=(LTD?lgLine(K,lgGet(K,LTD),'오늘 '+lgHm(),lgWhy(K,LTD),1):'')+ds.map(function(d){return lgLine(K,lgGet(K,d),dl(d),lgWhy(K,d))}).join('')}
  else{var D=LGS[1];v=lgGet('all',D);ttl=D===LTD?'오늘 모든 광고 · '+lgHm()+'까지':dl(D)+'요일 모든 광고';sub=D===LTD?'오늘 돈을 쓰거나 주문이 난 광고 · 진행 중':'그날 돈을 쓰거나 주문이 난 광고';
@@ -576,7 +578,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261222-1205';
+var BUILD='20261222-1210';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
