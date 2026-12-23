@@ -119,6 +119,9 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 @media(max-width:700px){.lgf{grid-template-columns:repeat(2,1fr)}}@media(min-width:701px){#lgT{width:100%;font-size:15px}#lgT th:first-child{width:200px;max-width:220px;font-size:15px}}
 #lgD{border-collapse:collapse;font-size:14px;min-width:100%}#lgD th{font-size:12px;color:var(--t3);font-weight:600}#lgD th,#lgD td{padding:8px 8px;text-align:right;white-space:nowrap;width:auto;border-bottom:1px solid var(--line);vertical-align:top}
 #lgD th:first-child,#lgD td:first-child{text-align:left;padding-left:0}#lgD .why{text-align:left;white-space:normal;min-width:240px;font-size:13px;line-height:1.45;color:var(--t2)}#lgD .zz{border-radius:5px;padding:2px 5px}
+/* 12/23 날짜별 상세 그래프 3개 */
+.lgg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:16px 0 4px}.lgg .gt{font-size:14px;font-weight:700}.lgg .gt small{font-size:12px;font-weight:500;color:var(--t3);margin-left:5px}.lgg svg{display:block;margin-top:4px}
+@media(max-width:700px){.lgg{grid-template-columns:1fr;gap:14px}}
 
 #ptr{flex:0 0 auto;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px}
 </style></head><body>
@@ -529,6 +532,37 @@ function lgRows(ds){var out=[['all','ch']];LGC.forEach(function(c){var ks=Object
   var live=ks.filter(function(k){return LGO||!lgOff(k,ds)||lgGet(k,ds[0])[0]>0||(LTD&&(lgGet(k,LTD)[0]>0||lgGet(k,LTD)[1]>0))});if(!live.length)return;out.push([c[0],'ch']);live.forEach(function(k){out.push([k,'sb'])})});out.push(['x','ch']);return out}
 function lgPick(a,b){LGS=[a,b];lgDraw();var e=document.getElementById('lgDet');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})}
 function lgLine(k,v,head,why,td){var z=lgZone(k,v,td),g=v[3]-v[0],x=k==='x'||!v[0];return '<tr'+(td?' class="td"':'')+'><td>'+head+'</td><td>'+(v[0]?W(v[0])+(td&&lgEst(k)?'*':''):'–')+'</td><td>'+W(v[2])+'</td><td>'+(x?'–':(v[2]/v[0]).toFixed(1))+'</td><td>'+v[1]+'</td><td>'+(x?'–':'<span class="zz '+z+'">'+(W(v[0]/(v[1]||1)))+'</span>')+'</td><td class="'+(g<0?'neg':'')+'">'+sw(Math.round(g))+'</td><td class="why">'+why+'</td></tr>'}
+/* ── 그래프 3개 (12/23 13:35 이사님 「이 화면에서 그래프도 — 로아스·주문당 광고비·남은 돈」) — 광고 이름을 눌렀을 때 상세 카드 안. 왼쪽이 옛날, 오른쪽 끝이 오늘(흐리게)
+   3일·7일을 골라도 흐름이 보이게 최소 14일, 광고 시작 전 빈 날은 앞에서 자름. 값·색 기준은 아래 표(lgLine)와 같음 */
+function lgGraphs(k){var ds=lgDays().slice(0,Math.max(LGR,14)).reverse(),has=function(d){var v=lgGet(k,d);return v[0]||v[1]};
+ while(ds.length&&!has(ds[0]))ds.shift();var full=ds.slice();if(LTD&&has(LTD))ds.push(LTD);if(ds.length<2)return '';
+ var md=function(d){return +d.slice(5,7)+'/'+ +d.slice(8)},sm=lgSum(k,full),noz=k==='all'||!!LGJD[k.slice(2)],
+  P=ds.map(function(d){var v=lgGet(k,d);return {d:d,v:v,td:d===LTD,roas:v[0]?v[2]/v[0]:null,per:v[0]?v[0]/(v[1]||1):null,left:v[0]||v[1]?Math.round(v[3]-v[0]):null,z:lgZone(k,v),chg:lgLogs(k,d).length>0}}),
+  ZC={z1:'#7fa8f5',z2:'#6cc188',z3:'#f2a94a',z4:'#ea7a72','':'#b4bac4'},w=360,ht=176,L=6,R=6,T=20,B=30,n=P.length,bw=(w-L-R)/n,X=function(i){return L+bw*(i+.5)},every=Math.ceil(n/7);
+ var chart=function(key,ttl,sub,fmt,refs,line){var vals=P.map(function(p){return p[key]}).filter(function(x){return x!=null});if(!vals.length)return '';
+  var hi=Math.max.apply(null,vals.concat([0])),lo=Math.min.apply(null,vals.concat([0]));refs=refs.filter(function(q){return q[0]<=hi*1.6});refs.forEach(function(q){hi=Math.max(hi,q[0])});if(hi===lo)hi=lo+1;
+  var y0=lo<0?ht-B-14:ht-B,Y=function(v){return T+(hi-v)/(hi-lo)*(y0-T)},s='',zero=Y(0);
+  s+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+zero+'" y2="'+zero+'" stroke="#c8ccd3"/>';
+  refs.forEach(function(q){s+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y(q[0])+'" y2="'+Y(q[0])+'" stroke="#9aa1ab" stroke-dasharray="3 3"/>'});
+  if(line){var path='',pen=false;P.forEach(function(p,i){if(p[key]==null){pen=false;return}if(p.td){return}path+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(p[key]).toFixed(1);pen=true});s+='<path d="'+path+'" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>';
+   var a=P[n-2],b=P[n-1];if(b.td&&a[key]!=null&&b[key]!=null)s+='<line x1="'+X(n-2)+'" y1="'+Y(a[key])+'" x2="'+X(n-1)+'" y2="'+Y(b[key])+'" stroke="#257de0" stroke-width="2" stroke-dasharray="3 3"/>'}
+  P.forEach(function(p,i){var v=p[key];if(v==null)return;
+   if(line)s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+(p.td?'#fff':'#257de0')+'" stroke="'+(p.td?'#257de0':'#fff')+'" stroke-width="2"/>';
+   else{var c=key==='left'?(v<0?'#ea7a72':'#4f8fe8'):ZC[p.z],t=Math.min(Y(v),zero),hh=Math.max(1.5,Math.abs(Y(v)-zero)),q=Math.min(bw*.68,26);s+='<rect x="'+(X(i)-q/2)+'" y="'+t+'" width="'+q+'" height="'+hh+'" rx="2.5" fill="'+c+'"'+(p.td?' opacity=".5"':'')+'/>'}});
+  /* 숫자는 가장 높은 날·낮은 날(주문당 광고비는 높은 날만)·맨 오른쪽만 — 나머지는 누르면 나옴 */
+  var done=P.map(function(p,i){return i}).filter(function(i){return P[i][key]!=null&&!P[i].td}),srt=done.slice().sort(function(a,b){return P[a][key]-P[b][key]}),lab=[],last=P.map(function(p,i){return i}).filter(function(i){return P[i][key]!=null}).pop();
+  [last,srt[srt.length-1],key==='per'?null:srt[0]].forEach(function(i){if(i==null||lab.some(function(j){return Math.abs(X(j)-X(i))<46&&(P[j][key]<0)===(P[i][key]<0)}))return;lab.push(i);var v=P[i][key],dn=line&&i===last&&i>0&&P[i-1][key]>v&&Y(v)+20<zero,up=v>=0&&!dn,tx=Math.max(24,Math.min(w-24,X(i)));
+   s+='<text x="'+tx+'" y="'+(up?Y(v)-(line?9:5):Y(v)+(line?18:13))+'" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#16181d" stroke="#fff" stroke-width="3" paint-order="stroke">'+fmt(v)+'</text>'});
+  P.forEach(function(p,i){if(p.chg)s+='<circle cx="'+X(i)+'" cy="'+(ht-B+6)+'" r="2.5" fill="#e03131"/>';
+   if(p.td||((n-1-i)%every===0&&!(P[n-1].td&&i===n-2&&bw<36)))s+='<text x="'+Math.max(14,Math.min(w-14,X(i)))+'" y="'+(ht-6)+'" text-anchor="middle" style="font-size:11.5px;fill:#5f6672">'+(p.td?'오늘':md(p.d))+'</text>';
+   var est=p.td&&lgEst(k)?'*':'',tip='<b>'+(p.td?'오늘 '+lgHm()+'까지':md(p.d))+'</b><br>'+ttl+' '+(p[key]==null?'–':fmt(p[key])+est)+'<br>주문 '+p.v[1]+' · 광고비 '+W(p.v[0])+est;
+   s+='<rect x="'+(X(i)-bw/2)+'" y="0" width="'+bw+'" height="'+ht+'" fill="transparent" data-tip="'+esc(tip)+'"/>'});
+  return '<div><div class="gt">'+ttl+'<small>'+sub+'</small></div><svg viewBox="0 0 '+w+' '+ht+'" width="100%" role="img" aria-label="'+ttl+' 그래프">'+s+'</svg></div>'};
+ var av=sm[0]?sm[2]/sm[0]:0;
+ return '<div class="lgg">'+chart('roas','ROAS','점선 = 평균 '+av.toFixed(1),function(v){return v.toFixed(1)},av?[[av]]:[],true)+
+  chart('per','주문당 광고비','낮을수록 좋음'+(noz?'':' · 점선 '+W(LGZ[1])+' / '+W(LGZ[2])),function(v){return W(v)},noz?[]:[[LGZ[1]],[LGZ[2]]],false)+
+  chart('left','남은 돈','파랑 이익 · 빨강 손해',function(v){return sw(v)},[],false)+'</div>'+
+  '<div class="sub" style="margin-bottom:12px">'+md(full[0])+'~'+(LTD&&ds[ds.length-1]===LTD?'오늘(흐린 표시, 진행 중)':md(full[full.length-1]))+' · 그래프를 누르면 그날 숫자 · <b style="color:#e03131">●</b> 그날 바꿈</div>'}
 function lgWhy(k,day){return lgLogs(k,day).map(function(x){return (x[2]?x[2]+' ':'')+esc(x[4])}).join('<br>')}
 function renderLedger(j){LJ=j;lgMerge();AT[3]=(LTD?'오늘 '+lgHm()+' 기준 · 10분마다':j.at+' 기준 · '+mdS(new Date(j.to+'T00:00:00'))+'까지');showAt();lgDraw()}
 function lgDraw(){var all=lgDays(),ds=all.slice(0,LGR),el=document.getElementById('ledger');if(!ds.length){el.innerHTML='<div class="card sub">아직 모인 날짜가 없습니다</div>';return}
@@ -552,10 +586,11 @@ function lgDraw(){var all=lgDays(),ds=all.slice(0,LGR),el=document.getElementByI
   body=LGC.reduce(function(a,c){return a.concat(Object.keys(LJ.d).filter(function(k){return k.charAt(0)===c[0]}).sort(function(x,y){return lgGet(y,D)[0]-lgGet(x,D)[0]}))},[]).concat(['x']).filter(function(k){var q=lgGet(k,D);return q[0]||q[1]}).map(function(k){return lgLine(k,lgGet(k,D),esc(lgName(k,true)),lgWhy(k,D),D===LTD)}).join('')}
  var box=function(k,x,c){return '<div><div class="k">'+k+'</div><div class="v'+(c||'')+'">'+x+'</div></div>'},g=Math.round(v[3]-v[0]),nx=K==='x'||!v[0];
  h+='<div class="card" id="lgDet"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-size:19px;font-weight:800">'+esc(ttl)+'</div><div class="sub" style="margin-top:2px">'+sub+(row&&LTD?' 합계(오늘 제외)':'')+'</div>'+(row?lgSt(K,true):'')+'</div><button onclick="lgTop()" style="flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-size:13px;color:var(--t2)">표로 올라가기</button></div>'+
-  '<div class="lgf">'+box('광고비',v[0]?W(v[0]):'–')+box('매출',W(v[2]))+box('ROAS',nx?'–':(v[2]/v[0]).toFixed(1))+box('주문당 광고비',nx?'–':W(v[0]/(v[1]||1)))+box('남은 돈',sw(g),g<0?' neg':'')+'</div>'+
+  '<div class="lgf">'+box('광고비',v[0]?W(v[0]):'–')+box('매출',W(v[2]))+box('ROAS',nx?'–':(v[2]/v[0]).toFixed(1))+box('주문당 광고비',nx?'–':W(v[0]/(v[1]||1)))+box('남은 돈',sw(g),g<0?' neg':'')+'</div>'+(row&&K!=='x'?lgGraphs(K):'')+
   '<div class="lgs"><table id="lgD"><thead><tr><th>'+(row?'날짜':'광고')+'</th><th>광고비</th><th>매출</th><th>ROAS</th><th>주문</th><th>주문당 광고비</th><th>남은 돈</th><th class="why">그날 바꾼 것</th></tr></thead><tbody>'+body+'</tbody></table></div></div>'+
   '<div class="note">'+(LJ.logErr?'⚠ 노션 「운영 변경 기록 DB」를 못 읽어 「그날 바꾼 것」이 비어 있습니다. ':'')+'주문·매출 = 카페24 + 계좌이체(라발란스 제외) · 광고비 = 메타·틱톡은 카드 수수료 포함 · 남은 돈 = 광고비 전 이익 − 광고비 · 날짜별 합계는 손익 탭과 같습니다. 12월 1일부터 쌓이고 새벽 수집 뒤 어제 줄이 추가됩니다. 「미분류」 = 소재별로 나누지 못한 금액. · 오늘 = 메타는 광고 관리자(약 10분마다), 유튜브·틱톡은 실제 지출을 매시간 수집(틱톡은 아침 6시~밤 11시), 카카오는 하루 예산 × 지난 시간 추정이고 내일 새벽 실제 값으로 바뀝니다. 날짜별은 카드 수수료를 포함해 「광고」 탭의 오늘 광고비보다 조금 많습니다. · 켜짐·꺼짐 = 지금 기준. 메타는 광고 관리자에서 약 10분마다, 틱톡·유튜브·카카오·밴드는 노션 「운영 변경 기록 DB」와 광고비로 판단해서 기록 없이 직접 끄시면 다음 날 새벽에 바뀝니다. 어제까지 돈을 쓴 광고는 꺼졌어도 표에 남습니다.</div>';
  el.innerHTML=h;var n=document.querySelector('.lgs');if(n)n.scrollLeft=sx}
+tipOn(document.getElementById('ledger'));
 function lgSetM(k){LGM=k;lgDraw()}function lgSetR(n){LGR=n;lgDraw()}function lgSetO(){LGO=!LGO;lgDraw()}
 function lgTop(){var g=document.getElementById('ledger').closest('.pg');if(g)g.scrollTo({top:0,behavior:'smooth'})}
 var pager=document.getElementById('pager'),tabs=[].slice.call(document.querySelectorAll('.tabs button'));
@@ -578,7 +613,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261222-1210';
+var BUILD='20261223-1350';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
