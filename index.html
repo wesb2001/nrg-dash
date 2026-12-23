@@ -502,9 +502,10 @@ function lgSets(){var m=LGM_;if(!m){try{m=LGM_=JSON.parse(cLoad(1)||'null')}catc
 function lgKeyOf(t){var m=String(t).match(/(?:^|\D)(0\d\d)(?!\d)/);return m?m[1]:/찬밥/.test(t)?'찬밥':''}
 function lgEnd(x){var t=String(x[4]||'').replace(/^\s*\d+\/\d+\s+[\dx]+:[\dx]+\s*/,'').replace(/\d{1,2}\/\d{1,2}(?:\s+\d{1,2}:\d{2})?\s*→\s*(?=\d{1,2}\/\d{1,2})/g,''),D='(\\d{1,2})\\/(\\d{1,2})(?:\\([월화수목금토일]\\))?(?:\\s+(\\d{1,2}):(\\d{2}))?',out='';
  [D+'\\s*(?:까지|종료|연장)','(?:종료|~)\\s*'+D].forEach(function(p){var re=new RegExp(p,'g'),m;while((m=re.exec(t))){var y=+x[0].slice(0,4)+(+m[1]<+x[0].slice(5,7)-6?1:0),v=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2)+' '+(m[3]?('0'+m[3]).slice(-2)+':'+m[4]:'24:00');if(v>out)out=v}});return out}
+/* 12/23 13:55 이사님 「설마누룽지가 켜져 있는데 꺼진 걸로 나옴」 — 「자동 생성 영상 12개 끔」처럼 광고 안의 영상 몇 개만 끄고 켠 기록은 광고 전체의 켜기·끄기로 보지 않음 */
 /* 12/20 13:15 이사님 「카카오 동영상 다시 켰는데 반영 안 됨」 — 다시 켜면서 예산도 바꾸면 기록 종류가 「예산」이라 켜기로 안 잡혔음. 예산·일정·소재 교체 기록은 글 앞부분의 켬·끔도 봄 */
-function lgTy(x){var ty=String(x[3]||''),h=String(x[4]||'').split(' — ')[0];if(/^(예산|일정|소재 교체)/.test(ty)){if(/켬|켜짐/.test(h))return '켜기';if(/끔|꺼짐/.test(h))return '끄기'}return ty}
-function lgSpent(k){return Object.keys(LJ.d[k]||{}).filter(function(d){return LJ.d[k][d][0]>0&&(d!==LTD||/[my]/.test(k.charAt(0)))}).sort().pop()||''}
+function lgTy(x){var ty=String(x[3]||''),h=String(x[4]||'').split(' — ')[0];if(/영상\s*\d+\s*개/.test(h)&&/^(켜기|끄기)/.test(ty))return '기타';if(/^(예산|일정|소재 교체)/.test(ty)){if(/켬|켜짐/.test(h))return '켜기';if(/끔|꺼짐/.test(h))return '끄기'}return ty}
+function lgSpent(k){return Object.keys(LJ.d[k]||{}).filter(function(d){return LJ.d[k][d][0]>0&&(d!==LTD||/[my]/.test(k.charAt(0))||(k.charAt(0)==='t'&&!(LT.est&&LT.est.t)))}).sort().pop()||''}
 function lgLive(k){if(k.length<3||k==='all')return null;var c=k.charAt(0),cr=k.slice(2),n=new Date(),now=isoS(n)+' '+('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2),sp=lgSpent(k)||(LTD&&lgGet(k,LTD)[0]?LTD:''),md=function(v){return +v.slice(5,7)+'/'+ +v.slice(8,10)};
  if(!sp)return null;
  var ev=(LJ.log||[]).filter(function(x){if(x[1]!==k)return false;var t=String(x[4]||''),h=lgKeyOf(t.split(' — ')[0]);
@@ -613,7 +614,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261223-1350';
+var BUILD='20261223-1405';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);

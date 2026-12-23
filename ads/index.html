@@ -164,7 +164,7 @@
 </div><script src="d3.min.js"></script><script>
 /* 누룽지박사 광고 대시보드 (2026-12-18, 이사님 「판매처럼 폰에 다운받아서 보고 싶어」) — 서버 = sales_ads.gs part=ads
    이 파일에는 숫자가 없습니다. 열쇠(nrgk)는 판매 대시보드와 같이 씁니다. 저장 칸은 nrgads* 로 따로입니다 */
-const BUILD='20261220-1330';
+const BUILD='20261223-1405';
 const API='https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const dash=(()=>{
@@ -365,6 +365,7 @@ const endOf = (x) => { // 기록 글에서 끝나는 때: 「12/21 08:00까지�
 // 12/20 13:15 이사님 「카카오 동영상 다시 켰는데 반영 안 됨」 — 다시 켜면서 예산도 바꾸면 기록 종류가 「예산」이라 켜기로 안 잡혔음. 예산·일정·소재 교체 기록은 글 앞부분의 켬·끔도 봄
 const tyOf = (x) => {
   const ty = String(x[3] || ''), h = String(x[4] || '').split(' — ')[0];
+  if (/영상\s*\d+\s*개/.test(h) && /^(켜기|끄기)/.test(ty)) return '기타'; // 12/23 광고 안의 영상 몇 개만 끄고 켠 기록은 광고 전체로 보지 않음
   if (/^(예산|일정|소재 교체)/.test(ty)) { if (/켬|켜짐/.test(h)) return '켜기'; if (/끔|꺼짐/.test(h)) return '끄기'; }
   return ty;
 };

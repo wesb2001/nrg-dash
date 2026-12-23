@@ -319,7 +319,7 @@ function lgEst(k){return !!(LTD&&LT.est&&LT.est[k.charAt(0)]&&k!=='all'&&k!=='x'
 function lgStar(k,d,t){return d===LTD&&t!=='–'&&lgEst(k)&&/^(per|sp|roas|left)$/.test(LGM)?'*':''}
 /* 켜짐·꺼짐: 메타 = 광고 탭의 실제 세트 상태(약 10분마다) · 나머지 = 운영 변경 기록 DB + 마지막으로 돈 쓴 날 */
 function lgKeyOf(t){var m=String(t||'').match(/(?:^|[^0-9,.:\/])(0\d{2})([A-Za-z]?)(?![A-Za-z0-9])/);return m?m[1]+m[2].toUpperCase():''}
-function lgTy(x){var ty=String(x[3]||''),h=String(x[4]||'').split(' — ')[0];if(/^(예산|일정|소재 교체)/.test(ty)){if(/켬|켜짐/.test(h))return '켜기';if(/끔|꺼짐/.test(h))return '끄기'}return ty}
+function lgTy(x){var ty=String(x[3]||''),h=String(x[4]||'').split(' — ')[0];if(/영상\s*\d+\s*개/.test(h)&&/^(켜기|끄기)/.test(ty))return '기타';if(/^(예산|일정|소재 교체)/.test(ty)){if(/켬|켜짐/.test(h))return '켜기';if(/끔|꺼짐/.test(h))return '끄기'}return ty}
 function lgEnd(x){var t=String(x[4]||'').replace(/^\s*\d+\/\d+\s+[\dx]+:[\dx]+\s*/,'').replace(/\d{1,2}\/\d{1,2}(?:\s+\d{1,2}:\d{2})?\s*→\s*(?=\d{1,2}\/\d{1,2})/g,''),D='(\\d{1,2})\\/(\\d{1,2})(?:\\([월화수목금토일]\\))?(?:\\s+(\\d{1,2}):(\\d{2}))?',out='';
  [D+'\\s*(?:까지|종료|연장)','(?:종료|~)\\s*'+D].forEach(function(p){var re=new RegExp(p,'g'),m;while((m=re.exec(t))){var y=+x[0].slice(0,4)+(+m[1]<+x[0].slice(5,7)-6?1:0),v=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2)+' '+(m[3]?('0'+m[3]).slice(-2)+':'+m[4]:'24:00');if(v>out)out=v}});return out}
 function lgSets(){var t=ADJ&&ADJ.sets&&String(ADJ.at||'').match(/(\d+)\/(\d+) (\d+):(\d+)/);if(!t)return null;var n=new Date(),d=new Date(n.getFullYear(),t[1]-1,+t[2],+t[3],+t[4]);if(d-n>864e5)d.setFullYear(d.getFullYear()-1);return n-d>3*36e5?null:ADJ.sets}
@@ -404,7 +404,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* 깃허브 페이지 10분 캐시 때문에 옛 화면이 보이면 새로 읽음 — 화면을 고칠 때 BUILD도 바꿀 것 */
-var BUILD='20261222-1700';
+var BUILD='20261223-1405';
 function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
 loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
