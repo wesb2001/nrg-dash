@@ -125,7 +125,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 
 #ptr{flex:0 0 auto;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px}
 </style></head><body>
-<div class="head"><div class="top"><span id="at">불러오는 중…</span><span style="white-space:nowrap;flex:none;display:flex;align-items:center"><a href="ads/" style="color:#1c62d1;border-color:#b6d0f5">퍼포먼스</a><a href="labalance/">라발란스</a><button onclick="loadAll(true)">새로고침</button></span></div>
+<div class="head"><div class="top"><span id="at">불러오는 중…</span><span style="white-space:nowrap;flex:none;display:flex;align-items:center"><a href="ads/" style="color:#1c62d1;border-color:#b6d0f5">퍼포먼스</a><a href="labalance/">라발란스</a><button onclick="loadAll(true);checkUpdate()">새로고침</button></span></div>
 <div class="tabs"><button data-i="0" class="on">판매</button><button data-i="1">광고</button><button data-i="2">손익</button><button data-i="3">날짜별</button></div></div>
 <div id="ptr"></div><div id="pager"><section class="pg"><div class="wrap"><div id="app"></div></div></section><section class="pg"><div class="wrap"><div id="meta"><div class="card sub">광고 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap"><div id="profit"><div class="card sub">손익 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap wide"><div id="ledger"><div class="card sub">날짜별 장부 불러오는 중…</div></div></div></section></div>
 <div class="tip" id="tip"></div>
@@ -625,9 +625,14 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261225-2150';
-function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
+var BUILD='20261226-0920';
+var UPD=Date.now();
+function checkUpdate(){UPD=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
+/* 12/26 09:08 이사님 「범인은 남편이 누룽지에 포함돼 있어」 — 12/25에 고쳤는데 켜 둔 탭은 숫자만 새로 받고 화면 코드는 옛것이라 그대로 보였음
+   → 탭을 켜 둬도 10분마다, 다른 탭에서 돌아올 때, 「새로고침」 버튼을 누를 때 새 버전이면 스스로 다시 엶 */
+function updTick(){if(!document.hidden&&Date.now()-UPD>=600000)checkUpdate()}
+setInterval(updTick,60000);document.addEventListener('visibilitychange',updTick);
 fromCache();loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
 setInterval(load,60000);setInterval(loadMeta,300000);setInterval(loadProfit,600000);setInterval(function(){if(CUR===3&&!document.hidden)loadToday()},300000);
 </script></body></html>
