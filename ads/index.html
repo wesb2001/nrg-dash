@@ -164,7 +164,7 @@
 </div><script src="d3.min.js"></script><script>
 /* 누룽지박사 광고 대시보드 (2026-12-18, 이사님 「판매처럼 폰에 다운받아서 보고 싶어」) — 서버 = sales_ads.gs part=ads
    이 파일에는 숫자가 없습니다. 열쇠(nrgk)는 판매 대시보드와 같이 씁니다. 저장 칸은 nrgads* 로 따로입니다 */
-const BUILD='20261226-0930';
+const BUILD='20261226-0940';
 const API='https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const dash=(()=>{
@@ -354,7 +354,7 @@ dash.calc('tablerows', {title: '자세히 보기 표', description: '고른 기�
 const LIVE = {meta: null, log: null, mFail: false, lFail: false};
 const nowKst = () => new Date(Date.now() + 324e5).toISOString().slice(0, 16).replace('T', ' ');
 const endOf = (x) => { // 기록 글에서 끝나는 때: 「12/21 08:00까지」 「12/22 08:00 종료」 「종료 12/19 01:00」 「12/18~12/22」
-  const t = String(x[4] || '').replace(/^\s*\d+\/\d+\s+[\dx]+:[\dx]+\s*/, '').replace(/\d{1,2}\/\d{1,2}(?:\s+\d{1,2}:\d{2})?\s*→\s*(?=\d{1,2}\/\d{1,2})/g, ''), D = '(\\d{1,2})\\/(\\d{1,2})(?:\\([월화수목금토일]\\))?(?:\\s+(\\d{1,2}):(\\d{2}))?';
+  const t = String(x[4] || '').replace(/20\d\d-(\d\d)-(\d\d)/g,'$1/$2').replace(/^\s*\d+\/\d+\s+[\dx]+:[\dx]+\s*/, '').replace(/\d{1,2}\/\d{1,2}(?:\s+\d{1,2}:\d{2})?\s*→\s*(?=\d{1,2}\/\d{1,2})/g, ''), D = '(\\d{1,2})\\/(\\d{1,2})(?:\\([월화수목금토일]\\))?(?:\\s+(\\d{1,2}):(\\d{2}))?';
   let out = null;
   for (const re of [D + '\\s*(?:까지|종료|연장)', '(?:종료|~)\\s*' + D]) for (const m of t.matchAll(new RegExp(re, 'g'))) {
     const y = +x[0].slice(0, 4) + (+m[1] < +x[0].slice(5, 7) - 6 ? 1 : 0), v = `${y}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')} ${m[3] ? m[3].padStart(2, '0') + ':' + m[4] : '24:00'}`;
@@ -383,7 +383,7 @@ dash.calc('live', {inputs: ['facts', 'period'], fn: (facts, period) => {
   const list = d3.groups(facts.filter((r) => r.ad && r.cost > 0), (r) => r.ad).map(([ad, rs]) => ({ad, ch: rs[0].ch, cr: rs[0].creative, spent: d3.max(rs, (r) => r.date)}));
   const out = list.map((a) => {
     const ev = (log || []).filter((x) => hitLog(x, a.ch, a.ad, a.cr)).map((x) => ({w: x[0] + ' ' + (/^\d\d:\d\d/.test(x[2] || '') ? x[2] : '00:00'), type: tyOf(x), x})).sort((p, q) => d3.ascending(p.w, q.w));
-    const sw = ev.filter((e) => /^(끄기|켜기|새 광고)/.test(e.type)).at(-1), plan = ev.filter((e) => /^(켜기|새 광고|일정)/.test(e.type)).at(-1), end = plan ? endOf(plan.x) : null;
+    const sw = ev.filter((e) => /^(끄기|켜기|새 광고)/.test(e.type)).at(-1), plan = ev.filter((e) => /^(켜기|새 광고|일정)/.test(e.type) || (/^예산/.test(e.type) && endOf(e.x))).at(-1), end = plan ? endOf(plan.x) : null;
     const cut = sw && sw.type.startsWith('끄기') && a.spent <= sw.w.slice(0, 10) ? sw.w.slice(0, 10) : null, over = end && now >= end && a.spent <= end.slice(0, 10);
     const off = (why) => ({...a, on: 0, why}), on = () => ({...a, on: 1, why: end && now < end ? md(end) + '까지' : ''});
     if (a.ch === 'meta') {

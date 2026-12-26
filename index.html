@@ -510,7 +510,8 @@ function lgSets(){var m=LGM_;if(!m){try{m=LGM_=JSON.parse(cLoad(1)||'null')}catc
  var t=String(m.at||'').match(/(\d+)\/(\d+) (\d+):(\d+)/);if(!t)return null;var n=new Date(),d=new Date(n.getFullYear(),t[1]-1,+t[2],+t[3],+t[4]);if(d-n>864e5)d.setFullYear(d.getFullYear()-1);
  return n-d>3*36e5?null:m.sets.filter(function(x){return x.on&&!/라발란스/.test(x.name+x.camp)})}
 function lgKeyOf(t){var m=String(t).match(/(?:^|\D)(0\d\d)(?!\d)/);return m?m[1]:/찬밥/.test(t)?'찬밥':''}
-function lgEnd(x){var t=String(x[4]||'').replace(/^\s*\d+\/\d+\s+[\dx]+:[\dx]+\s*/,'').replace(/\d{1,2}\/\d{1,2}(?:\s+\d{1,2}:\d{2})?\s*→\s*(?=\d{1,2}\/\d{1,2})/g,''),D='(\\d{1,2})\\/(\\d{1,2})(?:\\([월화수목금토일]\\))?(?:\\s+(\\d{1,2}):(\\d{2}))?',out='';
+/* 12/26 「2027-01-05」처럼 연도가 붙은 날짜도 읽고, 예산과 종료일을 같이 바꾼 기록의 종료일도 봄 */
+function lgEnd(x){var t=String(x[4]||'').replace(/20\d\d-(\d\d)-(\d\d)/g,'$1/$2').replace(/^\s*\d+\/\d+\s+[\dx]+:[\dx]+\s*/,'').replace(/\d{1,2}\/\d{1,2}(?:\s+\d{1,2}:\d{2})?\s*→\s*(?=\d{1,2}\/\d{1,2})/g,''),D='(\\d{1,2})\\/(\\d{1,2})(?:\\([월화수목금토일]\\))?(?:\\s+(\\d{1,2}):(\\d{2}))?',out='';
  [D+'\\s*(?:까지|종료|연장)','(?:종료|~)\\s*'+D].forEach(function(p){var re=new RegExp(p,'g'),m;while((m=re.exec(t))){var y=+x[0].slice(0,4)+(+m[1]<+x[0].slice(5,7)-6?1:0),v=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2)+' '+(m[3]?('0'+m[3]).slice(-2)+':'+m[4]:'24:00');if(v>out)out=v}});return out}
 /* 12/23 13:55 이사님 「설마누룽지가 켜져 있는데 꺼진 걸로 나옴」 — 「자동 생성 영상 12개 끔」처럼 광고 안의 영상 몇 개만 끄고 켠 기록은 광고 전체의 켜기·끄기로 보지 않음 */
 /* 12/20 13:15 이사님 「카카오 동영상 다시 켰는데 반영 안 됨」 — 다시 켜면서 예산도 바꾸면 기록 종류가 「예산」이라 켜기로 안 잡혔음. 예산·일정·소재 교체 기록은 글 앞부분의 켬·끔도 봄 */
@@ -522,7 +523,7 @@ function lgLive(k){if(k.length<3||k==='all')return null;var c=k.charAt(0),cr=k.s
    if(c==='y'&&/재노출|이야기/.test(t))return false;                    // 이야기 시청자 광고는 찬밥 판매 광고와 따로
    return !(/^끄기/.test(lgTy(x))&&h&&lgKeyOf(cr)&&h!==lgKeyOf(cr))})      // 「048 끔 — 051 자리로 교체」를 051이 꺼진 것으로 보지 않게
   .map(function(x){return {w:x[0]+' '+(x[2]||'00:00'),ty:lgTy(x),x:x}}).sort(function(a,b){return a.w<b.w?-1:a.w>b.w?1:0});
- var sw=ev.filter(function(e){return /^(끄기|켜기|새 광고)/.test(e.ty)}).pop(),pl=ev.filter(function(e){return /^(켜기|새 광고|일정)/.test(e.ty)}).pop(),end=pl?lgEnd(pl.x):'';
+ var sw=ev.filter(function(e){return /^(끄기|켜기|새 광고)/.test(e.ty)}).pop(),pl=ev.filter(function(e){return /^(켜기|새 광고|일정)/.test(e.ty)||(/^예산/.test(e.ty)&&lgEnd(e.x))}).pop(),end=pl?lgEnd(pl.x):'';
  var cut=sw&&/^끄기/.test(sw.ty)&&sp<=sw.w.slice(0,10)?sw.w:'',over=end&&now>=end&&sp<=end.slice(0,10);
  var ON={on:1,why:end&&now<end?md(end)+'까지':''},OFF={on:0,why:cut?md(cut)+' 끔':over?md(end)+' 종료':md(sp)+'까지 씀'},Q={on:null,why:'확인 필요'};
  if(c==='m'){var ss=lgSets();if(!ss)return cut||over||sp<LJ.to?OFF:{on:null,why:'확인 중'};if(ss.some(function(x){return lgKeyOf(x.name)===cr}))return ON;return cut||over||sp<LJ.to?OFF:Q}
@@ -625,7 +626,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261226-0920';
+var BUILD='20261226-0940';
 var UPD=Date.now();
 function checkUpdate(){UPD=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
