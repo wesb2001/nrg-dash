@@ -164,7 +164,7 @@
 </div><script src="d3.min.js"></script><script>
 /* 누룽지박사 광고 대시보드 (2026-12-18, 이사님 「판매처럼 폰에 다운받아서 보고 싶어」) — 서버 = sales_ads.gs part=ads
    이 파일에는 숫자가 없습니다. 열쇠(nrgk)는 판매 대시보드와 같이 씁니다. 저장 칸은 nrgads* 로 따로입니다 */
-const BUILD='20261225-2150';
+const BUILD='20261226-0930';
 const API='https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const dash=(()=>{
@@ -613,6 +613,9 @@ try{const c=JSON.parse(store.get('nrgads_c')||'null');if(c&&c.orders){dash.feed(
 load();loadLive();document.getElementById('re').addEventListener('click',()=>{load();loadLive();checkUpdate()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>600000){load();loadLive()}});
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;dash.run()}});
-function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then((r)=>r.text()).then((t)=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(()=>{})}
+let upd=Date.now(); // 12/26 이사님 「고치자」 — 켜 둔 탭도 10분마다·탭으로 돌아올 때 새 버전이면 스스로 다시 엶
+function checkUpdate(){upd=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then((r)=>r.text()).then((t)=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(()=>{})}
 setTimeout(checkUpdate,3000);
+const updTick=()=>{if(!document.hidden&&Date.now()-upd>=600000)checkUpdate()};
+setInterval(updTick,60000);document.addEventListener('visibilitychange',updTick);
 </script></body></html>

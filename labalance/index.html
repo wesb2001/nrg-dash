@@ -124,7 +124,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 @media(max-width:400px){.brand{display:block;margin:0}}
 .cmp div div,.g4 div div{background:none;padding:0}.tabs button.on{background:#e86c00}.brand{font-weight:800;color:#e86c00;font-size:15px;margin-right:6px}.top a{color:var(--t2);font-weight:400;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;margin-right:6px}
 </style></head><body>
-<div class="head"><div class="top"><span><span class="brand">라발란스</span><span id="at">불러오는 중…</span></span><span style="white-space:nowrap;flex:none;display:flex;align-items:center"><a href="ads/" style="color:#e86c00;border-color:#f6cfa6">퍼포먼스</a><a href="../">누룽지</a><button onclick="loadAll()">새로고침</button></span></div>
+<div class="head"><div class="top"><span><span class="brand">라발란스</span><span id="at">불러오는 중…</span></span><span style="white-space:nowrap;flex:none;display:flex;align-items:center"><a href="ads/" style="color:#e86c00;border-color:#f6cfa6">퍼포먼스</a><a href="../">누룽지</a><button onclick="loadAll();checkUpdate()">새로고침</button></span></div>
 <div class="tabs"><button data-i="0" class="on">판매</button><button data-i="1">광고</button><button data-i="2">손익</button><button data-i="3">날짜별</button></div></div>
 <div id="ptr"></div><div id="pager"><section class="pg"><div class="wrap"><div id="app"></div></div></section><section class="pg"><div class="wrap"><div id="meta"><div class="card sub">광고 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap"><div id="profit"><div class="card sub">손익 불러오는 중…</div></div></div></section><section class="pg"><div class="wrap wide"><div id="ledger"><div class="card sub">날짜별 불러오는 중…</div></div></div></section></div>
 <div class="tip" id="tip"></div>
@@ -404,9 +404,12 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* 깃허브 페이지 10분 캐시 때문에 옛 화면이 보이면 새로 읽음 — 화면을 고칠 때 BUILD도 바꿀 것 */
-var BUILD='20261223-1405';
-function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
+var BUILD='20261226-0930';
+var UPD=Date.now(); // 12/26 이사님 「고치자」 — 켜 둔 탭도 10분마다·탭으로 돌아올 때 새 버전이면 스스로 다시 엶
+function checkUpdate(){UPD=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
+function updTick(){if(!document.hidden&&Date.now()-UPD>=600000)checkUpdate()}
+setInterval(updTick,60000);document.addEventListener('visibilitychange',updTick);
 loadAll();setTimeout(function(){if(t0)setTab(t0,true)},50);
 setInterval(function(){get(0)},120000);setInterval(function(){get(1)},300000);setInterval(function(){get(2)},600000);
 </script></body></html>

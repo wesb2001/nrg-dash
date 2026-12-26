@@ -164,7 +164,7 @@
 </div><script src="../../ads/d3.min.js"></script><script>
 /* 라발란스 광고 대시보드 (2026-12-22 이사님 「라발란스 판매 대시보드 최대한 누룽지랑 똑같이」) — ../../ads/index.html 과 같은 화면, 서버도 같은 part=ads(라발란스 줄만 골라 씀).
    이 파일에는 숫자가 없습니다. 열쇠(nrgk)는 판매 대시보드와 같이 씁니다. 저장 칸은 lbads* 로 따로입니다 */
-const BUILD='20261223-1405';
+const BUILD='20261226-0930';
 const API='https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const dash=(()=>{
@@ -594,6 +594,9 @@ try{const c=JSON.parse(store.get('lbads_c')||'null');if(c&&c.orders){dash.feed(c
 load();loadLive();document.getElementById('re').addEventListener('click',()=>{load();loadLive();checkUpdate()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>600000){load();loadLive()}});
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;dash.run()}});
-function checkUpdate(){fetch('./?v='+Date.now(),{cache:'no-store'}).then((r)=>r.text()).then((t)=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(()=>{})}
+let upd=Date.now(); // 12/26 이사님 「고치자」 — 켜 둔 탭도 10분마다·탭으로 돌아올 때 새 버전이면 스스로 다시 엶
+function checkUpdate(){upd=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then((r)=>r.text()).then((t)=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(()=>{})}
 setTimeout(checkUpdate,3000);
+const updTick=()=>{if(!document.hidden&&Date.now()-upd>=600000)checkUpdate()};
+setInterval(updTick,60000);document.addEventListener('visibilitychange',updTick);
 </script></body></html>
