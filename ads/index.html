@@ -164,7 +164,7 @@
 </div><script src="d3.min.js"></script><script>
 /* 누룽지박사 광고 대시보드 (2026-12-18, 이사님 「판매처럼 폰에 다운받아서 보고 싶어」) — 서버 = sales_ads.gs part=ads
    이 파일에는 숫자가 없습니다. 열쇠(nrgk)는 판매 대시보드와 같이 씁니다. 저장 칸은 nrgads* 로 따로입니다 */
-const BUILD='20261226-0940';
+const BUILD='20261227-1520';
 const API='https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const dash=(()=>{
@@ -369,10 +369,17 @@ const tyOf = (x) => {
   if (/^(예산|일정|소재 교체)/.test(ty)) { if (/켬|켜짐/.test(h)) return '켜기'; if (/끔|꺼짐/.test(h)) return '끄기'; }
   return ty;
 };
+// 12/27 15:05 이사님 「네이버 밴드 이미지는 껐어」 — 「12/28 07:00 시작」처럼 미리 등록만 한 광고는 그 시각이 될 때까지 켜진 것으로 보지 않음
+const atOf = (x) => {
+  const w = x[0] + ' ' + (/^\d\d:\d\d/.test(x[2] || '') ? x[2] : '00:00'), m = /^새 광고/.test(String(x[3] || '')) && String(x[4] || '').match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})\s*시작/);
+  if (!m) return w;
+  const v = `${+x[0].slice(0, 4) + (+m[1] < +x[0].slice(5, 7) - 6 ? 1 : 0)}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')} ${m[3].padStart(2, '0')}:${m[4]}`;
+  return v > w ? v : w;
+};
 const hitLog = (x, ch, ad, cr) => { // 이 기록이 이 광고 이야기인지
   const k = String(x[1] || ''), t = String(x[4] || '');
   if (k[0] !== ch[0] || k[1] !== ':') return false;
-  if (ch === 'kakao' || ch === 'band') { const bz = /비즈보드|이미지/.test(t), vd = /동영상/.test(t); return bz === vd || (/비즈보드|이미지/.test(ad) ? bz : vd); }
+  if (ch === 'kakao' || ch === 'band') { const bz = /비즈보드|이미지/.test(t), vd = /동영상/.test(t); if (ch === 'band' && !bz && !vd) return /이미지/.test(ad); return bz === vd || (/비즈보드|이미지/.test(ad) ? bz : vd); }
   if (ch === 'youtube' && /재노출|이야기/.test(t) !== /재노출/.test(ad)) return false;
   if (ch === 'youtube' && /재노출/.test(ad)) return true;
   return k.length > 2 && creativeOf(k.slice(2)) === cr;
@@ -382,7 +389,7 @@ dash.calc('live', {inputs: ['facts', 'period'], fn: (facts, period) => {
   const last = period[0].last, now = nowKst(), sets = LIVE.meta && LIVE.meta.sets, log = LIVE.log;
   const list = d3.groups(facts.filter((r) => r.ad && r.cost > 0), (r) => r.ad).map(([ad, rs]) => ({ad, ch: rs[0].ch, cr: rs[0].creative, spent: d3.max(rs, (r) => r.date)}));
   const out = list.map((a) => {
-    const ev = (log || []).filter((x) => hitLog(x, a.ch, a.ad, a.cr)).map((x) => ({w: x[0] + ' ' + (/^\d\d:\d\d/.test(x[2] || '') ? x[2] : '00:00'), type: tyOf(x), x})).sort((p, q) => d3.ascending(p.w, q.w));
+    const ev = (log || []).filter((x) => hitLog(x, a.ch, a.ad, a.cr)).map((x) => ({w: atOf(x), type: tyOf(x), x})).filter((e) => e.w <= now).sort((p, q) => d3.ascending(p.w, q.w));
     const sw = ev.filter((e) => /^(끄기|켜기|새 광고)/.test(e.type)).at(-1), plan = ev.filter((e) => /^(켜기|새 광고|일정)/.test(e.type) || (/^예산/.test(e.type) && endOf(e.x))).at(-1), end = plan ? endOf(plan.x) : null;
     const cut = sw && sw.type.startsWith('끄기') && a.spent <= sw.w.slice(0, 10) ? sw.w.slice(0, 10) : null, over = end && now >= end && a.spent <= end.slice(0, 10);
     const off = (why) => ({...a, on: 0, why}), on = () => ({...a, on: 1, why: end && now < end ? md(end) + '까지' : ''});

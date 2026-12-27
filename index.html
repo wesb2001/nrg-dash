@@ -515,6 +515,9 @@ function lgEnd(x){var t=String(x[4]||'').replace(/20\d\d-(\d\d)-(\d\d)/g,'$1/$2'
  [D+'\\s*(?:까지|종료|연장)','(?:종료|~)\\s*'+D].forEach(function(p){var re=new RegExp(p,'g'),m;while((m=re.exec(t))){var y=+x[0].slice(0,4)+(+m[1]<+x[0].slice(5,7)-6?1:0),v=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2)+' '+(m[3]?('0'+m[3]).slice(-2)+':'+m[4]:'24:00');if(v>out)out=v}});return out}
 /* 12/23 13:55 이사님 「설마누룽지가 켜져 있는데 꺼진 걸로 나옴」 — 「자동 생성 영상 12개 끔」처럼 광고 안의 영상 몇 개만 끄고 켠 기록은 광고 전체의 켜기·끄기로 보지 않음 */
 /* 12/20 13:15 이사님 「카카오 동영상 다시 켰는데 반영 안 됨」 — 다시 켜면서 예산도 바꾸면 기록 종류가 「예산」이라 켜기로 안 잡혔음. 예산·일정·소재 교체 기록은 글 앞부분의 켬·끔도 봄 */
+/* 12/27 15:05 이사님 「네이버 밴드 이미지는 껐어」 — 「12/28 07:00 시작」처럼 미리 등록만 한 광고는 그 시각이 될 때까지 켜진 것으로 보지 않음(그 시각을 기록 시각으로 씀) */
+function lgAtW(x){var w=x[0]+' '+(x[2]||'00:00'),m=/^새 광고/.test(String(x[3]||''))&&String(x[4]||'').match(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})\s*시작/);if(!m)return w;
+ var v=(+x[0].slice(0,4)+(+m[1]<+x[0].slice(5,7)-6?1:0))+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2)+' '+('0'+m[3]).slice(-2)+':'+m[4];return v>w?v:w}
 function lgTy(x){var ty=String(x[3]||''),h=String(x[4]||'').split(' — ')[0];if(/영상\s*\d+\s*개/.test(h)&&/^(켜기|끄기)/.test(ty))return '기타';if(/^(예산|일정|소재 교체)/.test(ty)){if(/켬|켜짐/.test(h))return '켜기';if(/끔|꺼짐/.test(h))return '끄기'}return ty}
 function lgSpent(k){return Object.keys(LJ.d[k]||{}).filter(function(d){return LJ.d[k][d][0]>0&&(d!==LTD||/[my]/.test(k.charAt(0))||(k.charAt(0)==='t'&&!(LT.est&&LT.est.t)))}).sort().pop()||''}
 function lgLive(k){if(k.length<3||k==='all')return null;var c=k.charAt(0),cr=k.slice(2),n=new Date(),now=isoS(n)+' '+('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2),sp=lgSpent(k)||(LTD&&lgGet(k,LTD)[0]?LTD:''),md=function(v){return +v.slice(5,7)+'/'+ +v.slice(8,10)};
@@ -522,7 +525,7 @@ function lgLive(k){if(k.length<3||k==='all')return null;var c=k.charAt(0),cr=k.s
  var ev=(LJ.log||[]).filter(function(x){if(x[1]!==k)return false;var t=String(x[4]||''),h=lgKeyOf(t.split(' — ')[0]);
    if(c==='y'&&/재노출|이야기/.test(t))return false;                    // 이야기 시청자 광고는 찬밥 판매 광고와 따로
    return !(/^끄기/.test(lgTy(x))&&h&&lgKeyOf(cr)&&h!==lgKeyOf(cr))})      // 「048 끔 — 051 자리로 교체」를 051이 꺼진 것으로 보지 않게
-  .map(function(x){return {w:x[0]+' '+(x[2]||'00:00'),ty:lgTy(x),x:x}}).sort(function(a,b){return a.w<b.w?-1:a.w>b.w?1:0});
+  .map(function(x){return {w:lgAtW(x),ty:lgTy(x),x:x}}).filter(function(e){return e.w<=now}).sort(function(a,b){return a.w<b.w?-1:a.w>b.w?1:0});
  var sw=ev.filter(function(e){return /^(끄기|켜기|새 광고)/.test(e.ty)}).pop(),pl=ev.filter(function(e){return /^(켜기|새 광고|일정)/.test(e.ty)||(/^예산/.test(e.ty)&&lgEnd(e.x))}).pop(),end=pl?lgEnd(pl.x):'';
  var cut=sw&&/^끄기/.test(sw.ty)&&sp<=sw.w.slice(0,10)?sw.w:'',over=end&&now>=end&&sp<=end.slice(0,10);
  var ON={on:1,why:end&&now<end?md(end)+'까지':''},OFF={on:0,why:cut?md(cut)+' 끔':over?md(end)+' 종료':md(sp)+'까지 씀'},Q={on:null,why:'확인 필요'};
@@ -626,7 +629,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261226-0940';
+var BUILD='20261227-1520';
 var UPD=Date.now();
 function checkUpdate(){UPD=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
