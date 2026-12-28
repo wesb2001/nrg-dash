@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta name="robots" content="noindex,nofollow"><title>누룽지박사 월 손익</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="../icon-180.png"><meta name="theme-color" content="#f4f5f7">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--t1:#16181d;--t2:#5f6672;--t3:#8a909b;--line:#e6e8ec;--s1:#257de0;--up:#0a7d2c;--down:#c2352b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t1);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums;word-break:keep-all}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--t3);font-size:13px;margin:2px 4px 10px}
+.top #at{min-width:0}.top .err{color:var(--down);font-weight:600}
+.top a,.top button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--t2);text-decoration:none;white-space:nowrap}
+.top a{color:#e86c00;font-weight:700;border-color:#f3c79d;margin-right:6px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}
+.lbl{font-size:14px;color:var(--t2);margin-bottom:6px}
+.sub{font-size:13px;color:var(--t3);line-height:1.6;margin-top:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 2px 10px;padding-bottom:2px}
+.chips button{flex:none;font:inherit;border:0;background:#e9ebef;color:var(--t2);font-size:15px;font-weight:700;padding:9px 16px;border-radius:12px}
+.chips button.on{background:var(--t1);color:#fff}.chips button.wait{background:none;border:1px dashed #c9cdd4;color:var(--t3);font-weight:600}
+.hero .n{font-size:44px;font-weight:800;line-height:1.1;letter-spacing:-1px;white-space:nowrap}
+.hero .n small{font-size:20px;font-weight:700;margin-left:2px}
+.neg{color:var(--down)}.pos{color:var(--up)}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:2px;background:#e4f5e8;color:#0a7d2c}
+.badge.tmp{background:#fff4d6;color:#8a5a00}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.mini{background:#f7f8fa;border-radius:12px;padding:10px 10px}
+.mini .k{font-size:12px;color:var(--t3)}.mini .v{font-size:16px;font-weight:800;margin-top:3px;white-space:nowrap;letter-spacing:-.3px}
+.flow div.r{display:grid;grid-template-columns:92px 1fr 86px;gap:8px;align-items:center;font-size:14px;padding:5px 0}
+.flow .bar{height:12px;background:#eef0f3;border-radius:6px;overflow:hidden}.flow .bar i{display:block;height:100%;border-radius:6px}
+.flow .a{text-align:right;font-weight:700;white-space:nowrap}.flow .a small{display:block;font-size:11px;font-weight:500;color:var(--t3)}
+.ts{overflow-x:auto;margin:0 -16px;padding:0 16px}
+table{border-collapse:collapse;font-size:14px;min-width:100%}
+th,td{padding:8px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:-16px;background:#fff;padding-left:16px;white-space:normal;min-width:132px;max-width:170px}
+th{font-size:13px;color:var(--t2);font-weight:700}th small{display:block;font-size:11px;font-weight:500;color:var(--t3)}
+th.on{color:var(--t1)}td.on{background:#fafbfc}
+tr.l1 td{font-weight:700}tr.l1 td:first-child{cursor:pointer}
+tr.l1 td:first-child:after{content:'▾';color:var(--t3);font-size:11px;margin-left:5px}tr.l1.shut td:first-child:after{content:'▸'}tr.l1.leaf td:first-child:after{content:''}
+tr.l2 td{color:var(--t2);font-size:13.5px}tr.l2 td:first-child{padding-left:28px}
+tr.l3 td{color:var(--t3);font-size:13px;border-bottom-color:#f1f2f4}tr.l3 td:first-child{padding-left:42px}
+tr.l0 td{font-weight:800;font-size:15px;background:#f7f8fa;border-bottom:2px solid var(--line)}tr.l0 td:first-child{background:#f7f8fa}
+tr.fin td{font-size:16px}
+.no{color:var(--t3);font-weight:500}
+</style></head><body><div class="wrap">
+<div class="top"><span id="at">불러오는 중…</span><span style="white-space:nowrap;flex:none"><a href="../">판매</a><button id="re">새로고침</button></span></div>
+<div id="app"></div>
+</div>
+<script>
+/* 월 손익 (2026-12-28, 이사님 「추천대로 1.2. 진행」) — 매월 15일 마감한 전월 손익을 달별로 나란히 본다.
+   이 파일에는 숫자가 없습니다. 서버 = sales_month.gs part=month(시트 「월손익」을 그대로 넘김) · 열쇠(nrgk)는 판매 대시보드와 같이 씁니다 · 저장 칸 nrgmon_*
+   시트 열: A 키 · B 항목 · C 단계(0 합계줄 · 1 큰 줄 · 2 세부 · 3 더 세부) · D 부호(plus · minus · total · meta) · E부터 달(「2026-11 (11월분)」)
+   기준 = 노션 OP03_회계·세무_운영매뉴얼 §1-4 (발생 기준 · 부가세 제외) */
+var BUILD='20261228-1510';
+var API="https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec";
+function key(){var k=(location.hash.match(/k=([0-9a-f]+)/)||[])[1];try{if(k)localStorage.setItem('nrgk',k);else k=localStorage.getItem('nrgk')}catch(e){}return k||''}
+function W(n){return Math.round(n).toLocaleString('ko-KR')}
+function sw(n){return (n<0?'−':'+')+W(Math.abs(n))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var D=null,SEL=null,SHUT={};try{SHUT=JSON.parse(localStorage.getItem('nrgmon_shut')||'{}')}catch(e){}
+function parse(j){
+ var rows=j.rows||[],h=rows[0]||[],ms=[];
+ for(var c=4;c<h.length;c++){var m=String(h[c]).match(/(\d{4})-(\d{1,2})/);if(m)ms.push({c:c,y:+m[1],m:+m[2],id:m[1]+'-'+('0'+m[2]).slice(-2)})}
+ var items=[],meta={};
+ rows.slice(1).forEach(function(r){var k=String(r[0]||'').trim();if(!k)return;
+  if(k.charAt(0)==='_'){meta[k]=r;return}
+  var s=String(r[3]||'').trim();s=s==='total'?'=':s==='minus'?'-':s==='plus'?'+':s;
+  items.push({k:k,name:String(r[1]||''),lv:+r[2]||0,sg:s,r:r})});
+ ms.forEach(function(m){var s=String((meta._status||[])[m.c]||'').trim();m.st=s;m.ok=/^(확정|잠정)/.test(s);m.tmp=/^잠정/.test(s);m.note=String((meta._note||[])[m.c]||'').trim()});
+ return {ms:ms,items:items}}
+function val(it,m){var v=it.r[m.c];return (v===''||v==null||isNaN(+v))?null:+v}
+function get(k,m){var it=D.items.filter(function(x){return x.k===k})[0];return it?(val(it,m)||0):0}
+function draw(){
+ var app=document.getElementById('app');
+ if(!D||!D.ms.length){app.innerHTML='<div class="card"><div class="lbl">월 손익</div><div class="sub">아직 마감한 달이 없습니다</div></div>';return}
+ var oks=D.ms.filter(function(m){return m.ok});
+ var cur=D.ms.filter(function(m){return m.id===SEL&&m.ok})[0]||oks[oks.length-1];
+ var chips='<div class="chips">'+D.ms.map(function(m){return '<button data-id="'+m.id+'" class="'+(cur&&m.id===cur.id?'on':'')+(m.ok?'':' wait')+'"'+(m.ok?'':' disabled')+'>'+m.m+'월'+(m.ok?'':' · '+esc(m.st||'마감 전'))+'</button>'}).join('')+'</div>';
+ if(!cur){app.innerHTML=chips+'<div class="card"><div class="sub">아직 마감한 달이 없습니다</div></div>';return}
+ var rev=get('rev',cur),op=get('op',cur),cm=get('cm',cur),fix=get('fix',cur);
+ var i=oks.indexOf(cur),prev=i>0?oks[i-1]:null,dif=prev?op-get('op',prev):null;
+ var hero='<div class="card hero"><div class="lbl">'+cur.y+'년 '+cur.m+'월 영업이익<span class="badge'+(cur.tmp?' tmp':'')+'">'+esc(cur.st)+'</span></div>'+
+  '<div class="n '+(op<0?'neg':'pos')+'">'+sw(op)+'<small>원</small></div>'+
+  (dif!=null?'<div class="sub" style="margin-top:6px">'+prev.m+'월보다 <b class="'+(dif<0?'neg':'pos')+'">'+sw(dif)+'원</b></div>':'')+
+  '<div class="row3"><div class="mini"><div class="k">매출</div><div class="v">'+W(rev)+'</div></div>'+
+  '<div class="mini"><div class="k">광고비까지 뺀 돈</div><div class="v '+(cm<0?'neg':'')+'">'+sw(cm)+'</div></div>'+
+  '<div class="mini"><div class="k">고정비</div><div class="v">'+W(fix)+'</div></div></div></div>';
+ var fl=[['매입 원가','cogs','#8a909b'],['광고비','ad','#257de0'],['결제수수료','fee','#b6d5f8'],['고정비','fix','#e8590c']];
+ var mx=Math.max.apply(null,fl.map(function(f){return get(f[1],cur)}).concat([rev,1]));
+ var flow='<div class="card flow"><div class="lbl">매출 '+W(rev)+'원이 어디로 갔나</div>'+fl.map(function(f){var v=get(f[1],cur);
+  return '<div class="r"><span>'+f[0]+'</span><span class="bar"><i style="width:'+Math.min(100,v/mx*100)+'%;background:'+f[2]+'"></i></span><span class="a">'+W(v)+'<small>매출의 '+(rev?Math.round(v/rev*100):0)+'%</small></span></div>'}).join('')+
+  '<div class="sub">네 줄을 더하면 매출의 '+(rev?Math.round((get('cogs',cur)+get('ad',cur)+get('fee',cur)+fix)/rev*100):0)+'% — 100%를 넘는 만큼이 적자</div></div>';
+ var grp='',body=D.items.map(function(it){
+  var any=D.ms.some(function(m){var v=val(it,m);return m.ok&&v});
+  if(it.lv>=2&&!any)return '';
+  if(it.lv<=1)grp=it.k;
+  var kids=it.lv===1&&D.items.some(function(x,ix){var me=D.items.indexOf(it);if(ix<=me)return false;for(var q=me+1;q<ix;q++)if(D.items[q].lv<=1)return false;return x.lv>=2&&D.ms.some(function(m){return m.ok&&val(x,m)})});
+  if(it.lv>=2&&SHUT[grp])return '';
+  var cls='l'+it.lv+(it.k==='op'?' fin':'')+(it.lv===1?(kids?(SHUT[it.k]?' shut':''):' leaf'):'');
+  return '<tr class="'+cls+'"'+(it.lv===1&&kids?' data-g="'+it.k+'"':'')+'><td>'+esc(it.name)+'</td>'+D.ms.map(function(m){
+   var v=val(it,m),on=m.id===cur.id?' on':'';
+   if(!m.ok||v==null)return '<td class="no'+on+'">–</td>';
+   var t=it.sg==='='?sw(v):(it.sg==='-'&&it.lv===1?'−'+W(v):W(v));
+   return '<td class="'+(it.sg==='='&&v<0?'neg':'')+on+'">'+t+'</td>'}).join('')+'</tr>'}).join('');
+ var tbl='<div class="card"><div class="lbl">달별로 나란히 <span style="font-size:12px;color:var(--t3)">· 굵은 줄을 누르면 세부가 접힙니다</span></div><div class="ts"><table><thead><tr><th>항목</th>'+
+  D.ms.map(function(m){return '<th class="'+(m.id===cur.id?'on':'')+'">'+m.m+'월<small>'+esc(m.ok?m.st.replace(/\s*·.*$/,''):(m.st||'마감 전'))+'</small></th>'}).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'+
+  '<div class="sub">발생 기준 · 부가세 뺀 금액 · 매월 15일에 전월분 마감. 이송구 대표 카드와 MGMC 기타비(미리 받은 돈)는 넣지 않음. 법인카드 줄은 광고비·접대비로 따로 뽑은 것을 뺀 나머지(부가세 포함 결제액)</div></div>';
+ var note=cur.note?'<div class="card"><div class="lbl">'+cur.m+'월 마감 메모</div><div style="font-size:14px;line-height:1.7;color:var(--t2)">'+esc(cur.note).replace(/\n/g,'<br>')+'</div></div>':'';
+ app.innerHTML=chips+hero+flow+tbl+note;
+ [].forEach.call(app.querySelectorAll('.chips button'),function(b){b.onclick=function(){SEL=b.getAttribute('data-id');draw()}});
+ [].forEach.call(app.querySelectorAll('tr[data-g]'),function(tr){tr.firstChild.onclick=function(){var g=tr.getAttribute('data-g');SHUT[g]=!SHUT[g];try{localStorage.setItem('nrgmon_shut',JSON.stringify(SHUT))}catch(e){}draw()}})}
+function stamp(j,err){var a=document.getElementById('at');a.innerHTML=err?'<span class="err">'+esc(err)+'</span>':esc((j&&j.at?j.at+' 기준':'')+' · 15일 마감')}
+var busy=false;
+function load(){var k=key();if(!k){stamp(null,'주소의 열쇠가 없습니다 — 판매 대시보드를 먼저 열어 주세요');return}
+ if(busy)return;busy=true;document.getElementById('at').textContent='불러오는 중…';
+ fetch(API+'?format=json&k='+k+'&part=month',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){busy=false;var j;try{j=JSON.parse(t)}catch(e){stamp(null,'불러오기 실패');return}
+  if(j.error){stamp(null,j.error==='key'?'열쇠가 맞지 않습니다':'불러오기 실패 · '+j.error);return}
+  if(!j.rows){stamp(null,'서버가 아직 월 손익을 모릅니다');return}
+  try{localStorage.setItem('nrgmon_c',t)}catch(e){}D=parse(j);draw();stamp(j)}).catch(function(){busy=false;stamp(null,'연결 실패')})}
+document.getElementById('re').onclick=load;
+try{var c=JSON.parse(localStorage.getItem('nrgmon_c')||'null');if(c&&c.rows){D=parse(c);draw();stamp(c)}}catch(e){}
+if(window.__TEST){D=parse(window.__TEST);draw();stamp(window.__TEST)}else load();
+</script></body></html>
