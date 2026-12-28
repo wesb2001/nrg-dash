@@ -46,6 +46,37 @@ tr.sep td{background:#f7f8fa;font-size:12px;color:var(--t3);font-weight:600;padd
 /* 12/11 「어제 마감 / 오늘」 전환 (00~03시 기본 어제) */
 .mode{display:flex;gap:6px;margin:0 0 10px}.mode button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 0;font-size:14px;font-weight:700;color:var(--t2)}.mode button.on{background:#fff1c9;border-color:#f2a600;color:#5a4100}
 .ybar{background:#fff8e6;border:1px solid #f6d58a;border-radius:12px;padding:10px 12px;font-size:13px;color:#5a4100;margin-bottom:12px;line-height:1.5}
+/* 12/28 판매 탭 날짜 선택 — 날짜 띠(최근 14일 + 오늘) · 달력 · 30일 매출 막대 누르기 (이사님 13:02 「날짜 누르면 그날의 판매내역을 확인할 수 있으면」 → 13:32 「고고」)
+   오늘·어제는 지금처럼 DMODE(t·y), 그제 이전은 DSEL(날짜). 광고·손익 탭의 「어제 마감 / 오늘」 두 칸은 그대로 */
+.dstrip{display:flex;gap:6px;margin:0 0 10px;align-items:stretch}
+.dstrip .calb{flex:none;width:46px;border:1px solid var(--line);background:#fff;border-radius:12px;display:grid;place-items:center;color:var(--t2);padding:0}
+.dstrip .calb.on{background:#fff1c9;border-color:#f2a600;color:#5a4100}
+.dx{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dx::-webkit-scrollbar{display:none}
+.dc{flex:0 0 54px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 0 5px;text-align:center;color:var(--t2);line-height:1.25;font-family:inherit}
+.dc b{display:block;font-size:14px;font-weight:800;color:var(--t1)}
+.dc i{display:block;font-style:normal;font-size:11px;font-weight:600}.dc i.sun{color:#d9282f}.dc i.sat{color:#1c62d1}
+.dc u{display:block;text-decoration:none;font-size:11.5px;font-weight:700;color:var(--t3);margin-top:1px}
+.dc.on{background:#fff1c9;border-color:#f2a600}.dc.on b,.dc.on u{color:#5a4100}
+.dc.td{flex-basis:62px}
+.dline{font-size:14px;color:var(--t2);line-height:1.55}
+.csh-dim{position:fixed;inset:0;background:rgba(15,18,24,.42);z-index:20}
+.csh{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:584px;margin:0 auto;background:#fff;border-radius:20px 20px 0 0;padding:8px 14px 16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.csh .grab{width:38px;height:4px;border-radius:2px;background:#d5d8de;margin:0 auto 10px}
+.csh .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.csh .mh strong{font-size:17px;font-weight:800}
+.csh .mh button{font-size:13px;font-weight:700;color:var(--t2);border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-family:inherit}
+.csh .mh button:disabled{color:#c9cdd4}
+.csh .sum{font-size:13px;color:var(--t2);margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h7{font-size:11px;font-weight:700;color:var(--t3);text-align:center;padding-bottom:2px}.cal .h7.sun{color:#d9282f}.cal .h7.sat{color:#1c62d1}
+.cal .cd{display:block;border-radius:10px;padding:6px 0 5px;text-align:center;border:1.5px solid transparent;min-height:46px;background:rgba(242,166,0,var(--a,0));font-family:inherit;color:var(--t1);line-height:1.25}
+.cal .cd b{display:block;font-size:14px;font-weight:700}.cal .cd u{display:block;text-decoration:none;font-size:11px;font-weight:700;color:#6b5200}
+.cal .cd.out{background:none}.cal .cd.out b{color:#c9cdd4;font-weight:500}
+.cal .cd.tod{border-color:#16181d}
+.cal .cd.sel{background:#16181d}.cal .cd.sel b,.cal .cd.sel u{color:#fff}
+.csh .lg{font-size:11.5px;color:var(--t3);margin-top:10px;line-height:1.5}
+.csh .cls{display:block;width:100%;margin-top:12px;border:1px solid var(--line);background:#f7f8fa;border-radius:12px;padding:11px 0;font-size:15px;font-weight:700;color:var(--t2);font-family:inherit}
 html,body{height:100%}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 .head{flex:0 0 auto;background:var(--bg);padding:8px 12px 0;max-width:584px;width:100%;margin:0 auto}
@@ -155,11 +186,12 @@ function hourSvg(h0,h1,nowH,h7,L){L=L||['오늘','어제'];var w=520,h=136,b=18,
  s+='<line x1="'+((nowH+1)*cw)+'" x2="'+((nowH+1)*cw)+'" y1="0" y2="'+(h-b)+'" stroke="#c8ccd3" stroke-dasharray="3 3"/>';
  if(h7)s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--avg)" stroke-width="1.6" stroke-dasharray="4 3" style="pointer-events:none"/>'+lab;
  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+(h-b)+'" y2="'+(h-b)+'" stroke="#e6e8ec"/></svg>'}
-function daySvg(d){var w=520,h=150,b=18,top=16,max=Math.max(1,Math.max.apply(null,d.map(function(x){return x.amt}))),cw=w/d.length,s='';
- d.forEach(function(x,i){var bh=(h-b-top)*x.amt/max,X=i*cw,last=i===d.length-1;
-  s+='<g data-tip="'+x.d+' · '+x.n+'건 · '+W(x.amt)+'원"><rect x="'+X+'" y="0" width="'+cw+'" height="'+h+'" fill="transparent"/>';
-  if(bh)s+='<rect x="'+(X+3)+'" y="'+(h-b-bh)+'" width="'+(cw-6)+'" height="'+bh+'" rx="'+(d.length>20?2:3)+'" fill="var(--s1)" opacity="'+(last?1:.55)+'"/>';
-  s+='<text x="'+(X+cw/2)+'" y="'+(h-b-bh-4)+'" text-anchor="middle" style="fill:var(--t2);font-weight:600'+(d.length>20?';font-size:9.5px':'')+'">'+x.n+'</text></g>';
+function daySvg(d,sel){sel=sel||0;var w=520,h=150,b=18,top=16,max=Math.max(1,Math.max.apply(null,d.map(function(x){return x.amt}))),cw=w/d.length,s='',OM={};
+ for(var q=0;q>=-45;q--)OM[mdS(ymd(q))]=q; /* 12/28 막대 → 며칠 전인지(data-off). 날짜 글자로 맞춤 — 자정 직후 옛 숫자를 그려도 하루 밀리지 않게 */
+ d.forEach(function(x,i){var bh=(h-b-top)*x.amt/max,X=i*cw,last=i===d.length-1,off=OM[x.d],on=sel?off===sel:last,dk=on&&sel;
+  s+='<g'+(off==null?'':' data-off="'+off+'" style="cursor:pointer"')+' data-tip="'+x.d+' · '+x.n+'건 · '+W(x.amt)+'원"><rect x="'+X+'" y="0" width="'+cw+'" height="'+h+'" fill="transparent"/>';
+  if(bh)s+='<rect x="'+(X+3)+'" y="'+(h-b-bh)+'" width="'+(cw-6)+'" height="'+bh+'" rx="'+(d.length>20?2:3)+'" fill="'+(dk?'#16181d':'var(--s1)')+'" opacity="'+(on?1:.55)+'"/>';
+  s+='<text x="'+(X+cw/2)+'" y="'+(h-b-bh-4)+'" text-anchor="middle" style="fill:'+(dk?'#16181d':'var(--t2)')+';font-weight:'+(dk?800:600)+(d.length>20?';font-size:9.5px':'')+'">'+x.n+'</text></g>';
   var step=d.length>20?5:2;if(i%step===(d.length-1)%step)s+='<text x="'+(last&&d.length>20?X+cw:X+cw/2)+'" y="'+(h-4)+'" text-anchor="'+(last&&d.length>20?'end':'middle')+'">'+x.d+'</text>'});
  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+(h-b)+'" y2="'+(h-b)+'" stroke="#e6e8ec"/></svg>'}
 /* 12/11 새벽 「어제 마감」 보기 — 이사님은 새벽 1~2시에 판매 → 광고 탭을 봄. 자정이 넘으면 「오늘」이 0부터 다시 시작해서
@@ -175,6 +207,46 @@ function modeBar(){var y=ymd(-1),t=ymd(0),m=dmode();
  return '<div class="mode"><button class="'+(m==='y'?'on':'')+'" onclick="setMode(\'y\')">어제 마감 '+mdS(y)+'('+dowS(y)+')</button><button class="'+(m==='t'?'on':'')+'" onclick="setMode(\'t\')">오늘 '+mdS(t)+'('+dowS(t)+')</button></div>'}
 function setMode(m){DMODE=m;var a=cLoad(0),b=cLoad(1),c=cLoad(2);try{if(a)render(a)}catch(e){}try{if(c)renderProfit(JSON.parse(c))}catch(e){}try{if(b)renderMeta(JSON.parse(b))}catch(e){}}
 function dayOf(r,off){var k=mdS(ymd(off)),dl=r.daily||[];for(var i=0;i<dl.length;i++)if(dl[i].d===k)return dl[i];return null}
+/* ── 12/28 판매 탭 날짜 선택 ── 날짜 띠 = 최근 14일 + 오늘(칩에 그날 건수) · 달력 = 최근 30일(서버 daily) · 30일 매출 막대를 눌러도 그날로.
+   오늘 = DMODE t, 어제 = DMODE y(광고·손익 탭도 지금처럼 같이 바뀜), 그제 이전 = DSEL(판매 탭만).
+   그제 이전 화면은 서버 daily의 건수·매출로 그림 — 제품별 개수·시간대별·주문 내역은 서버에 날짜별 출력이 생기면 채울 자리(dNote) */
+var DSEL=null,CALM=null,DXSEL=null;
+function dOff(iso){var a=new Date(iso+'T00:00:00'),t=ymd(0);t.setHours(0,0,0,0);return Math.round((a-t)/864e5)}
+function selOff(r){if(DSEL){var o=dOff(DSEL);if(o<=-2&&dayOf(r,o))return o;DSEL=null}return dmode()==='y'?-1:0}
+function selDay(off){tipHide();calClose();
+ if(off>=0){DSEL=null;setMode('t')}else if(off===-1){DSEL=null;setMode('y')}else{DSEL=isoS(ymd(off));var a=cLoad(0);try{if(a)render(a)}catch(e){}}
+ var g=document.getElementById('app');g=g&&g.closest('.pg');if(g)g.scrollTo({top:0,behavior:'smooth'})}
+var CALI='<svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"/><path d="M3 8.5h14M7 2.8v3M13 2.8v3"/></svg>';
+function dateBar(r,sel){var s='';for(var o=-14;o<=0;o++){var x=dayOf(r,o);if(!x&&o<0)continue;var d=ymd(o),wd=d.getDay();
+  s+='<button class="dc'+(o===sel?' on':'')+(o===0?' td':'')+'" onclick="selDay('+o+')"><b>'+(o===0?'오늘':mdS(d))+'</b><i class="'+(wd===0?'sun':wd===6?'sat':'')+'">'+(o===0?mdS(d)+' ':'')+dowS(d)+'</i><u>'+(o===0?r.today.n:x.n)+'건</u></button>'}
+ return '<div class="dstrip"><button class="calb'+(CALM?' on':'')+'" onclick="calOpen()" aria-label="달력에서 날짜 고르기">'+CALI+'</button><div class="dx" id="dx">'+s+'</div></div>'}
+function dxFix(){var x=document.getElementById('dx');if(!x)return;var on=x.querySelector('.dc.on'),all=x.children;if(!on){x.scrollLeft=x.scrollWidth;return}
+ var i=Array.prototype.indexOf.call(all,on);x.scrollLeft=i>=all.length-4?x.scrollWidth:Math.max(0,on.offsetLeft-x.offsetLeft-(x.clientWidth-on.offsetWidth)/2)}
+function dCard(r,off){var d=ymd(off),X=dayOf(r,off),P=dayOf(r,off-1),Wk=dayOf(r,off-7),s={n:0,amt:0,c:0};for(var o=off-7;o<=off-1;o++){var x=dayOf(r,o);if(x){s.n+=x.n;s.amt+=x.amt;s.c++}}
+ var A=s.c===7?{n:Math.round(s.n/7*10)/10,amt:s.amt/7}:null;
+ var box=function(k,o,avg){if(!o)return '<div><div class="k">'+k+'</div><div class="v" style="color:var(--t3)">-</div></div>';return '<div><div class="k">'+k+'</div><div class="v">'+(avg?delta1(X.n,o.n):delta(X.n,o.n))+'</div><div class="n0">'+o.n+'건</div><div class="k">'+man(o.amt)+'원</div></div>'};
+ return '<div class="card"><div class="lbl">'+mdS(d)+'('+dowS(d)+') 판매 · 하루 마감</div><div class="hero"><span class="n">'+X.n+'</span><span class="u">건</span><span class="w">'+W(X.amt)+'원</span></div>'+
+ '<div class="cmp c3">'+box('전날 '+mdS(ymd(off-1))+'<br>하루',P)+box('지난주 '+dowS(d)+'<br>하루',Wk)+box('직전 7일<br>하루 평균',A,1)+'</div>'+
+ '<div class="sub">오늘 '+mdS(ymd(0))+' 지금까지 '+r.today.n+'건 '+man(r.today.amt)+'원 — 위 「오늘」을 누르면 오늘 기준</div></div>'}
+function dNote(){return '<div class="card dline">이 날의 제품별 개수 · 시간대별 주문 · 주문 내역은 아직 준비 중입니다. 지금은 건수 · 매출 · 비교만 나옵니다.</div>'}
+function calOpen(ym){var a=cLoad(0);if(!a)return;var r;try{r=JSON.parse(a)}catch(e){return}var sel=selOff(r),sd=ymd(sel);CALM=ym||{y:sd.getFullYear(),m:sd.getMonth()};
+ var t0=ymd(0);t0.setHours(0,0,0,0);var y=CALM.y,m=CALM.m,first=new Date(y,m,1).getDay(),nd=new Date(y,m+1,0).getDate(),g='',sn=0,sa=0,mx=0,mn=1e9,lo=0,hi=0,cells=[];
+ var offOf=function(dt){return Math.round((dt-t0)/864e5)},dat=function(off){if(off>0)return null;if(off===0)return {n:r.today.n,amt:r.today.amt};return dayOf(r,off)};
+ for(var d=1;d<=nd;d++){var off=offOf(new Date(y,m,d)),x=dat(off);cells.push([d,off,x]);if(x){sn+=x.n;sa+=x.amt;if(!lo)lo=d;hi=d;if(off<0){mx=Math.max(mx,x.n);mn=Math.min(mn,x.n)}}}
+ '일월화수목금토'.split('').forEach(function(c,k){g+='<span class="h7'+(k===0?' sun':k===6?' sat':'')+'">'+c+'</span>'});
+ for(var k=0;k<first;k++)g+='<span></span>';
+ cells.forEach(function(c){var x=c[2],off=c[1];if(!x){g+='<span class="cd out"><b>'+c[0]+'</b></span>';return}
+  var al=off===0||off===sel?0:(mx>mn?0.10+0.55*Math.pow((x.n-mn)/(mx-mn),1.4):0.3);
+  g+='<button class="cd'+(off===0?' tod':'')+(off===sel?' sel':'')+'" style="--a:'+al.toFixed(2)+'" onclick="selDay('+off+')"><b>'+c[0]+'</b><u>'+x.n+'</u></button>'});
+ var has=function(dt){var a1=offOf(new Date(dt.getFullYear(),dt.getMonth(),1)),b1=offOf(new Date(dt.getFullYear(),dt.getMonth()+1,0));for(var o=Math.min(b1,0);o>=a1;o--)if(dat(o))return true;return false};
+ var pm=new Date(y,m-1,1),nm=new Date(y,m+1,1),nav=function(dt){return '<button '+(has(dt)?'':'disabled ')+'onclick="calOpen({y:'+dt.getFullYear()+',m:'+dt.getMonth()+'})">'+(dt.getMonth()+1)+'월</button>'};
+ var el=document.getElementById('csh');if(!el){el=document.createElement('div');el.id='csh';document.body.appendChild(el)}
+ el.innerHTML='<div class="csh-dim" onclick="calClose()"></div><div class="csh" role="dialog" aria-label="날짜 고르기"><div class="grab"></div><div class="mh">'+nav(pm)+'<strong>'+y+'년 '+(m+1)+'월</strong>'+nav(nm)+'</div>'+
+  '<div class="sum">'+(lo?(m+1)+'월 '+lo+(hi>lo?'~'+hi:'')+'일 '+W(sn)+'건 · '+W(sa)+'원':'이 달은 볼 수 있는 날이 없습니다')+'</div><div class="cal">'+g+'</div>'+
+  '<div class="lg">많이 팔린 날일수록 진한 색 · 검은 칸 = 보고 있는 날 · 테두리 = 오늘 · 최근 30일까지 볼 수 있습니다</div><button class="cls" onclick="calClose()">닫기</button></div>';
+ var cb=document.querySelector('.dstrip .calb');if(cb)cb.classList.add('on')}
+function calClose(){CALM=null;var e=document.getElementById('csh');if(e)e.parentNode.removeChild(e);var b=document.querySelector('.dstrip .calb');if(b)b.classList.remove('on')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&CALM)calClose()});
 function yCard(r){var y=ymd(-1),Ya=r.y_all,W1=dayOf(r,-8),s={n:0,amt:0,c:0};for(var o=-8;o<=-2;o++){var x=dayOf(r,o);if(x){s.n+=x.n;s.amt+=x.amt;s.c++}}
  var A=s.c?{n:Math.round(s.n/s.c*10)/10,amt:s.amt/s.c}:null;
  var box=function(k,o,avg){if(!o)return '<div><div class="k">'+k+'</div><div class="v" style="color:var(--t3)">-</div></div>';return '<div><div class="k">'+k+'</div><div class="v">'+(avg?delta1(Ya.n,o.n):delta(Ya.n,o.n))+'</div><div class="n0">'+o.n+'건</div><div class="k">'+man(o.amt)+'원</div></div>'};
@@ -187,14 +259,16 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
  var ago=r.lastAgo===null?'-':(r.lastAgo<60?r.lastAgo+'분 전':Math.floor(r.lastAgo/60)+'시간 '+(r.lastAgo%60)+'분 전');
  var rows='',prev='';r.recent.forEach(function(o){if(o.day!==prev){rows+='<tr class="sep"><td colspan="4">'+o.day+'</td></tr>';prev=o.day}
   var isJd=o.jd>0||/저당/.test(o.item||'');rows+='<tr class="'+(isJd?'jd':o.good?'good':'')+(o.off?' off':'')+'"><td class="t">'+o.hm+'</td><td>'+o.item+'<div style="font-size:12px;color:var(--t3)">'+o.market+chTag(o.ch)+'</div></td><td class="a">'+W(o.amt)+'</td><td class="s">'+o.status+'</td></tr>'});
- var Y=dmode()==='y';document.getElementById('app').innerHTML=modeBar()+(Y?yCard(r):
+ var sel=selOff(r),Y=sel===-1,D=sel<=-2,ox=document.getElementById('dx'),keep=ox&&DXSEL===sel?ox.scrollLeft:null;
+ document.getElementById('app').innerHTML=dateBar(r,sel)+(D?dCard(r,sel)+dNote():Y?yCard(r):
  '<div class="card"><div class="lbl">오늘 판매</div><div class="hero"><span class="n">'+t.n+'</span><span class="u">건</span><span class="w">'+W(t.amt)+'원</span></div>'+
  '<div class="chips"><span class="chip">누룽지 '+t.nrg+'개</span><span class="chip jd">저당밥솥 '+t.jd+'개</span>'+bkChip(r.bank&&r.bank.t)+'</div>'+
  /* 12/10 이사님 「지난 7일 평균과 비교하는 칸 하나 더」 — 서버 a7_same(어제~7일 전 같은 시각까지 건수·금액 평균), a7_all(하루 평균 건수) */
  '<div class="cmp c3"><div><div class="k">어제<br>같은 시각</div><div class="v">'+delta(t.n,r.y_same.n)+'</div><div class="n0">'+r.y_same.n+'건</div><div class="k">'+man(r.y_same.amt)+'원<br>하루 '+r.y_all.n+'건</div></div>'+
  (r.w1_same?'<div><div class="k">지난주 '+'일월화수목금토'.charAt(new Date().getDay())+'<br>같은 시각</div><div class="v">'+delta(t.n,r.w1_same.n)+'</div><div class="n0">'+r.w1_same.n+'건</div><div class="k">'+man(r.w1_same.amt)+'원<br>하루 '+r.w1_all.n+'건</div></div>':'<div><div class="k">그제<br>같은 시각</div><div class="v">'+delta(t.n,r.d2_same.n)+'</div><div class="n0">'+r.d2_same.n+'건</div><div class="k">'+man(r.d2_same.amt)+'원<br>하루 '+r.d2_all.n+'건</div></div>')+
  (r.a7_same?'<div><div class="k">7일 평균<br>같은 시각</div><div class="v">'+delta1(t.n,r.a7_same.n)+'</div><div class="n0">'+r.a7_same.n+'건</div><div class="k">'+man(r.a7_same.amt)+'원<br>하루 '+Math.round(r.a7_all.n)+'건</div></div>':'<div><div class="k">7일 평균<br>같은 시각</div><div class="v" style="color:var(--t3)">-</div><div class="k">집계 중(최대 10분)</div></div>')+'</div></div>')+
- '<div class="card row3"><div class="mini'+(r.lastAgo>=180?' warn':'')+'"><div class="k">마지막 주문</div><div class="v">'+ago+'</div><div class="k">'+r.lastHm+'</div></div>'+
+ /* 12/28 지난 날짜(그제 이전)를 볼 때는 지금 숫자인 배송·취소 칸과 오늘·어제 시간대별·주문 내역을 숨김 */
+ (D?'':'<div class="card row3"><div class="mini'+(r.lastAgo>=180?' warn':'')+'"><div class="k">마지막 주문</div><div class="v">'+ago+'</div><div class="k">'+r.lastHm+'</div></div>'+
  /* 12/10 이사님 「카페24에서 배송준비중·배송중·취소·환불 숫자」 — 서버 st = 카페24 주문 상태별 건수(최근 89일, 「오늘의 할 일」과 같은 기준). 없으면 예전 계산 */
  (function(){var st=r.st||{},z=function(x){return x==null?'?':x},prep=st.ready!=null?st.ready:r.prep,
   cn=(st.cancelReq||0)+(st.cancelIng||0),rn=(st.retReq||0)+(st.retIng||0)+(st.refund||0);
@@ -203,10 +277,12 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
   '<div class="card row3"><div class="mini'+(cn?' warn':'')+'"><div class="k">취소</div><div class="v">'+(r.st?cn:'?')+'건</div><div class="k">신청 '+z(st.cancelReq)+' · 처리중 '+z(st.cancelIng)+'</div></div>'+
   '<div class="mini'+(rn?' warn':'')+'"><div class="k">반품·환불</div><div class="v">'+(r.st?rn:'?')+'건</div><div class="k">반품 '+((st.retReq||0)+(st.retIng||0))+' · 환불전 '+z(st.refund)+'</div></div>'+
   '<div class="mini"><div class="k">입금 전</div><div class="v">'+r.waiting+'건</div></div></div>'})()+
- '<div class="card"><div class="lbl">시간대별 주문'+(Y?' · 어제 하루':'')+'</div><div class="legend"><span><i style="background:var(--s1)"></i>'+(Y?'어제':'오늘')+'</span>'+(Y?'':'<span><i style="background:var(--s1l)"></i>어제</span>')+''+(r.h7?'<span><i style="background:var(--avg);height:3px;vertical-align:3px"></i>7일 평균</span>':'')+'</div><div id="hs">'+(Y?hourSvg(r.h1,r.h1.map(function(){return 0}),23,r.h7,['어제',null]):hourSvg(r.h0,r.h1,nowH,r.h7))+'</div></div>'+
- '<div class="card"><div class="lbl">최근 '+r.daily.length+'일 매출 (막대 위 숫자 = 건수)</div><div id="ds">'+daySvg(r.daily)+'</div></div>'+
- '<div class="card"><div class="lbl">주문 내역 <span style="font-size:12px;color:var(--t3)">· 초록 줄 = 저당밥솥 · 노란 줄 = 누룽지 2개 이상</span></div><table>'+rows+'</table></div>';
- tipOn(document.getElementById('hs'));tipOn(document.getElementById('ds'))}
+ '<div class="card"><div class="lbl">시간대별 주문'+(Y?' · 어제 하루':'')+'</div><div class="legend"><span><i style="background:var(--s1)"></i>'+(Y?'어제':'오늘')+'</span>'+(Y?'':'<span><i style="background:var(--s1l)"></i>어제</span>')+''+(r.h7?'<span><i style="background:var(--avg);height:3px;vertical-align:3px"></i>7일 평균</span>':'')+'</div><div id="hs">'+(Y?hourSvg(r.h1,r.h1.map(function(){return 0}),23,r.h7,['어제',null]):hourSvg(r.h0,r.h1,nowH,r.h7))+'</div></div>')+
+ '<div class="card"><div class="lbl">최근 '+r.daily.length+'일 매출 (막대 위 숫자 = 건수)</div><div id="ds">'+daySvg(r.daily,sel)+'</div><div class="sub" style="margin-top:2px">막대를 누르면 그날로'+(sel?' · 검은 막대 = 보고 있는 날':'')+'</div></div>'+
+ (D?'':'<div class="card"><div class="lbl">주문 내역 <span style="font-size:12px;color:var(--t3)">· 초록 줄 = 저당밥솥 · 노란 줄 = 누룽지 2개 이상</span></div><table>'+rows+'</table></div>');
+ var hs=document.getElementById('hs'),ds=document.getElementById('ds');if(hs)tipOn(hs);tipOn(ds);
+ ds.addEventListener('click',function(e){var g=e.target.closest('[data-off]');if(g)selDay(+g.getAttribute('data-off'))});
+ DXSEL=sel;if(keep!=null)document.getElementById('dx').scrollLeft=keep;else dxFix()}
 var API="https://script.google.com/macros/s/AKfycbw2nYzsaBq1DXnpgI_ZKCvGOGLrQuvnsVzoG4YNwM1zJ8u7hvYenA6A4Fo_jvbnOS7A4w/exec";
 var AT=['','','','',''],CUR=0,LAST=[0,0,0,0,0];
 var PROFIT={nrg:9700,jd:10800}; // 판정 기준(MK09 「현재 판정선 표」, 현재 가설) — 누룽지 = 본전선, 저당 = 12월 유지선 10,800(12/25 21:44 이사님 「1」, 이전 18,500은 옛 가격 38,900원 때 이익)
@@ -629,7 +705,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261227-1530';
+var BUILD='20261228-1400';
 var UPD=Date.now();
 function checkUpdate(){UPD=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
