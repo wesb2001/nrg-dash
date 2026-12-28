@@ -59,7 +59,7 @@ tr.sep td{background:#f7f8fa;font-size:12px;color:var(--t3);font-weight:600;padd
 .dc u{display:block;text-decoration:none;font-size:11.5px;font-weight:700;color:var(--t3);margin-top:1px}
 .dc.on{background:#fff1c9;border-color:#f2a600}.dc.on b,.dc.on u{color:#5a4100}
 .dc.td{flex-basis:62px}
-.dline{font-size:14px;color:var(--t2);line-height:1.55}
+.dline{font-size:14px;color:var(--t2);line-height:1.55}.dline b{color:var(--t1)}.dline b.neg{color:var(--down)}
 .csh-dim{position:fixed;inset:0;background:rgba(15,18,24,.42);z-index:20}
 .csh{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:584px;margin:0 auto;background:#fff;border-radius:20px 20px 0 0;padding:8px 14px 16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18)}
 .csh .grab{width:38px;height:4px;border-radius:2px;background:#d5d8de;margin:0 auto 10px}
@@ -209,7 +209,7 @@ function setMode(m){DMODE=m;var a=cLoad(0),b=cLoad(1),c=cLoad(2);try{if(a)render
 function dayOf(r,off){var k=mdS(ymd(off)),dl=r.daily||[];for(var i=0;i<dl.length;i++)if(dl[i].d===k)return dl[i];return null}
 /* ── 12/28 판매 탭 날짜 선택 ── 날짜 띠 = 최근 14일 + 오늘(칩에 그날 건수) · 달력 = 최근 30일(서버 daily) · 30일 매출 막대를 눌러도 그날로.
    오늘 = DMODE t, 어제 = DMODE y(광고·손익 탭도 지금처럼 같이 바뀜), 그제 이전 = DSEL(판매 탭만).
-   그제 이전 화면은 서버 daily의 건수·매출로 그림 — 제품별 개수·시간대별·주문 내역은 서버에 날짜별 출력이 생기면 채울 자리(dNote) */
+   그제 이전 화면: 건수·매출·비교 3칸 = 서버 daily(바로 그림) · 제품별 개수·취소/반품·시간대별·주문 내역 = 서버 part=day(sales_dash.gs v1.9 sdDayData, 웹 앱 버전 41 — 고른 날만 불러 10분 동안 기억) */
 var DSEL=null,CALM=null,DXSEL=null;
 function dOff(iso){var a=new Date(iso+'T00:00:00'),t=ymd(0);t.setHours(0,0,0,0);return Math.round((a-t)/864e5)}
 function selOff(r){if(DSEL){var o=dOff(DSEL);if(o<=-2&&dayOf(r,o))return o;DSEL=null}return dmode()==='y'?-1:0}
@@ -222,13 +222,27 @@ function dateBar(r,sel){var s='';for(var o=-14;o<=0;o++){var x=dayOf(r,o);if(!x&
  return '<div class="dstrip"><button class="calb'+(CALM?' on':'')+'" onclick="calOpen()" aria-label="달력에서 날짜 고르기">'+CALI+'</button><div class="dx" id="dx">'+s+'</div></div>'}
 function dxFix(){var x=document.getElementById('dx');if(!x)return;var on=x.querySelector('.dc.on'),all=x.children;if(!on){x.scrollLeft=x.scrollWidth;return}
  var i=Array.prototype.indexOf.call(all,on);x.scrollLeft=i>=all.length-4?x.scrollWidth:Math.max(0,on.offsetLeft-x.offsetLeft-(x.clientWidth-on.offsetWidth)/2)}
-function dCard(r,off){var d=ymd(off),X=dayOf(r,off),P=dayOf(r,off-1),Wk=dayOf(r,off-7),s={n:0,amt:0,c:0};for(var o=off-7;o<=off-1;o++){var x=dayOf(r,o);if(x){s.n+=x.n;s.amt+=x.amt;s.c++}}
+function dCard(r,off,dd){var d=ymd(off),X=dayOf(r,off),P=dayOf(r,off-1),Wk=dayOf(r,off-7),s={n:0,amt:0,c:0};for(var o=off-7;o<=off-1;o++){var x=dayOf(r,o);if(x){s.n+=x.n;s.amt+=x.amt;s.c++}}
  var A=s.c===7?{n:Math.round(s.n/7*10)/10,amt:s.amt/7}:null;
  var box=function(k,o,avg){if(!o)return '<div><div class="k">'+k+'</div><div class="v" style="color:var(--t3)">-</div></div>';return '<div><div class="k">'+k+'</div><div class="v">'+(avg?delta1(X.n,o.n):delta(X.n,o.n))+'</div><div class="n0">'+o.n+'건</div><div class="k">'+man(o.amt)+'원</div></div>'};
  return '<div class="card"><div class="lbl">'+mdS(d)+'('+dowS(d)+') 판매 · 하루 마감</div><div class="hero"><span class="n">'+X.n+'</span><span class="u">건</span><span class="w">'+W(X.amt)+'원</span></div>'+
+ (dd&&dd.list?'<div class="chips"><span class="chip">누룽지 '+dd.nrg+'개</span><span class="chip jd">저당밥솥 '+dd.jd+'개</span>'+bkChip(dd.bank)+'</div>':'')+
  '<div class="cmp c3">'+box('전날 '+mdS(ymd(off-1))+'<br>하루',P)+box('지난주 '+dowS(d)+'<br>하루',Wk)+box('직전 7일<br>하루 평균',A,1)+'</div>'+
  '<div class="sub">오늘 '+mdS(ymd(0))+' 지금까지 '+r.today.n+'건 '+man(r.today.amt)+'원 — 위 「오늘」을 누르면 오늘 기준</div></div>'}
-function dNote(){return '<div class="card dline">이 날의 제품별 개수 · 시간대별 주문 · 주문 내역은 아직 준비 중입니다. 지금은 건수 · 매출 · 비교만 나옵니다.</div>'}
+var DAYC={},DAYB={};
+function dayLoad(iso){var c=DAYC[iso];if(DAYB[iso]||(c&&Date.now()-c._t<600000))return;var k=key();if(!k)return;DAYB[iso]=1;
+ var done=function(j){DAYB[iso]=0;DAYC[iso]=j;if(DSEL===iso){var a=cLoad(0);try{if(a)render(a)}catch(e){}}};
+ fetch(API+'?format=json&k='+k+'&part=day&d='+iso,{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  if(!j||!j.list||!j.h)j={err:(j&&j.error)||'old',_t:Date.now()-590000};else j._t=Date.now();done(j)}).catch(function(){done({err:'net',_t:Date.now()-590000})})}
+function oRow(o){var isJd=/저당/.test(o.item||'');return '<tr class="'+(isJd?'jd':o.good?'good':'')+(o.off?' off':'')+'"><td class="t">'+o.hm+'</td><td>'+o.item+'<div style="font-size:12px;color:var(--t3)">'+o.market+chTag(o.ch)+'</div></td><td class="a">'+W(o.amt)+'</td><td class="s">'+o.status+'</td></tr>'}
+function dTop(r,off,dd){var d=ymd(off);
+ if(!dd)return '<div class="card dline">'+mdS(d)+' 제품별 개수 · 시간대별 주문 · 주문 내역을 불러오는 중…</div>';
+ if(dd.err)return '<div class="card dline">이 날의 제품별 개수 · 시간대별 주문 · 주문 내역을 불러오지 못했습니다. 잠시 뒤 날짜를 다시 눌러 주세요.</div>';
+ var ex=(dd.cancel||0)+(dd.ret||0)+(dd.wait||0),b=function(n){return '<b'+(n?' class="neg"':'')+'>'+n+'건</b>'};
+ return '<div class="card dline">'+(ex?'취소 '+b(dd.cancel||0)+' · 반품 '+b(dd.ret||0)+' · 입금 전 '+b(dd.wait||0)+' <span style="color:var(--t3)">— 위 건수·매출에는 들어 있지 않습니다</span>':'이 날 주문 중 취소 · 반품 · 입금 전 없음')+'</div>'+
+ '<div class="card"><div class="lbl">시간대별 주문 · '+mdS(d)+' 하루</div><div class="legend"><span><i style="background:var(--s1)"></i>'+mdS(d)+'</span>'+(r.h7?'<span><i style="background:var(--avg);height:3px;vertical-align:3px"></i>최근 7일 평균</span>':'')+'</div><div id="hs">'+hourSvg(dd.h,dd.h.map(function(){return 0}),23,r.h7,[mdS(d),null])+'</div></div>'}
+function dOrders(off,dd){if(!dd||dd.err)return '';var d=ymd(off),rows='';dd.list.forEach(function(o){rows+=oRow(o)});
+ return '<div class="card"><div class="lbl">주문 내역 · '+mdS(d)+'('+dowS(d)+') 하루 <span style="font-size:12px;color:var(--t3)">· 초록 줄 = 저당밥솥 · 노란 줄 = 누룽지 2개 이상</span></div>'+(rows?'<table>'+rows+'</table>':'<div class="sub">주문이 없습니다</div>')+(dd.infOk===false?'<div class="sub">유입 채널은 아직 불러오지 못했습니다</div>':'')+'</div>'}
 function calOpen(ym){var a=cLoad(0);if(!a)return;var r;try{r=JSON.parse(a)}catch(e){return}var sel=selOff(r),sd=ymd(sel);CALM=ym||{y:sd.getFullYear(),m:sd.getMonth()};
  var t0=ymd(0);t0.setHours(0,0,0,0);var y=CALM.y,m=CALM.m,first=new Date(y,m,1).getDay(),nd=new Date(y,m+1,0).getDate(),g='',sn=0,sa=0,mx=0,mn=1e9,lo=0,hi=0,cells=[];
  var offOf=function(dt){return Math.round((dt-t0)/864e5)},dat=function(off){if(off>0)return null;if(off===0)return {n:r.today.n,amt:r.today.amt};return dayOf(r,off)};
@@ -259,8 +273,8 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
  var ago=r.lastAgo===null?'-':(r.lastAgo<60?r.lastAgo+'분 전':Math.floor(r.lastAgo/60)+'시간 '+(r.lastAgo%60)+'분 전');
  var rows='',prev='';r.recent.forEach(function(o){if(o.day!==prev){rows+='<tr class="sep"><td colspan="4">'+o.day+'</td></tr>';prev=o.day}
   var isJd=o.jd>0||/저당/.test(o.item||'');rows+='<tr class="'+(isJd?'jd':o.good?'good':'')+(o.off?' off':'')+'"><td class="t">'+o.hm+'</td><td>'+o.item+'<div style="font-size:12px;color:var(--t3)">'+o.market+chTag(o.ch)+'</div></td><td class="a">'+W(o.amt)+'</td><td class="s">'+o.status+'</td></tr>'});
- var sel=selOff(r),Y=sel===-1,D=sel<=-2,ox=document.getElementById('dx'),keep=ox&&DXSEL===sel?ox.scrollLeft:null;
- document.getElementById('app').innerHTML=dateBar(r,sel)+(D?dCard(r,sel)+dNote():Y?yCard(r):
+ var sel=selOff(r),Y=sel===-1,D=sel<=-2,ox=document.getElementById('dx'),keep=ox&&DXSEL===sel?ox.scrollLeft:null,dd=D?DAYC[DSEL]:null;if(D)dayLoad(DSEL);
+ document.getElementById('app').innerHTML=dateBar(r,sel)+(D?dCard(r,sel,dd)+dTop(r,sel,dd):Y?yCard(r):
  '<div class="card"><div class="lbl">오늘 판매</div><div class="hero"><span class="n">'+t.n+'</span><span class="u">건</span><span class="w">'+W(t.amt)+'원</span></div>'+
  '<div class="chips"><span class="chip">누룽지 '+t.nrg+'개</span><span class="chip jd">저당밥솥 '+t.jd+'개</span>'+bkChip(r.bank&&r.bank.t)+'</div>'+
  /* 12/10 이사님 「지난 7일 평균과 비교하는 칸 하나 더」 — 서버 a7_same(어제~7일 전 같은 시각까지 건수·금액 평균), a7_all(하루 평균 건수) */
@@ -279,7 +293,7 @@ function render(js){var r=JSON.parse(js),t=r.today,nowH=new Date().getHours();
   '<div class="mini"><div class="k">입금 전</div><div class="v">'+r.waiting+'건</div></div></div>'})()+
  '<div class="card"><div class="lbl">시간대별 주문'+(Y?' · 어제 하루':'')+'</div><div class="legend"><span><i style="background:var(--s1)"></i>'+(Y?'어제':'오늘')+'</span>'+(Y?'':'<span><i style="background:var(--s1l)"></i>어제</span>')+''+(r.h7?'<span><i style="background:var(--avg);height:3px;vertical-align:3px"></i>7일 평균</span>':'')+'</div><div id="hs">'+(Y?hourSvg(r.h1,r.h1.map(function(){return 0}),23,r.h7,['어제',null]):hourSvg(r.h0,r.h1,nowH,r.h7))+'</div></div>')+
  '<div class="card"><div class="lbl">최근 '+r.daily.length+'일 매출 (막대 위 숫자 = 건수)</div><div id="ds">'+daySvg(r.daily,sel)+'</div><div class="sub" style="margin-top:2px">막대를 누르면 그날로'+(sel?' · 검은 막대 = 보고 있는 날':'')+'</div></div>'+
- (D?'':'<div class="card"><div class="lbl">주문 내역 <span style="font-size:12px;color:var(--t3)">· 초록 줄 = 저당밥솥 · 노란 줄 = 누룽지 2개 이상</span></div><table>'+rows+'</table></div>');
+ (D?dOrders(sel,dd):'<div class="card"><div class="lbl">주문 내역 <span style="font-size:12px;color:var(--t3)">· 초록 줄 = 저당밥솥 · 노란 줄 = 누룽지 2개 이상</span></div><table>'+rows+'</table></div>');
  var hs=document.getElementById('hs'),ds=document.getElementById('ds');if(hs)tipOn(hs);tipOn(ds);
  ds.addEventListener('click',function(e){var g=e.target.closest('[data-off]');if(g)selDay(+g.getAttribute('data-off'))});
  DXSEL=sel;if(keep!=null)document.getElementById('dx').scrollLeft=keep;else dxFix()}
@@ -705,7 +719,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261228-1400';
+var BUILD='20261228-1430';
 var UPD=Date.now();
 function checkUpdate(){UPD=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
