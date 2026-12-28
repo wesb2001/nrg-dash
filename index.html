@@ -59,6 +59,7 @@ tr.sep td{background:#f7f8fa;font-size:12px;color:var(--t3);font-weight:600;padd
 .dc u{display:block;text-decoration:none;font-size:11.5px;font-weight:700;color:var(--t3);margin-top:1px}
 .dc.on{background:#fff1c9;border-color:#f2a600}.dc.on b,.dc.on u{color:#5a4100}
 .dc.td{flex-basis:62px}
+.dc u.neg{color:var(--down)}
 .dline{font-size:14px;color:var(--t2);line-height:1.55}.dline b{color:var(--t1)}.dline b.neg{color:var(--down)}
 .csh-dim{position:fixed;inset:0;background:rgba(15,18,24,.42);z-index:20}
 .csh{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:584px;margin:0 auto;background:#fff;border-radius:20px 20px 0 0;padding:8px 14px 16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18)}
@@ -74,6 +75,7 @@ tr.sep td{background:#f7f8fa;font-size:12px;color:var(--t3);font-weight:600;padd
 .cal .cd b{display:block;font-size:14px;font-weight:700}.cal .cd u{display:block;text-decoration:none;font-size:11px;font-weight:700;color:#6b5200}
 .cal .cd.out{background:none}.cal .cd.out b{color:#c9cdd4;font-weight:500}
 .cal .cd.tod{border-color:#16181d}
+.cal .cd.negd{background:rgba(227,73,72,var(--a,0))}.cal .cd u.neg{color:#b8282a}
 .cal .cd.sel{background:#16181d}.cal .cd.sel b,.cal .cd.sel u{color:#fff}
 .csh .lg{font-size:11.5px;color:var(--t3);margin-top:10px;line-height:1.5}
 .csh .cls{display:block;width:100%;margin-top:12px;border:1px solid var(--line);background:#f7f8fa;border-radius:12px;padding:11px 0;font-size:15px;font-weight:700;color:var(--t2);font-family:inherit}
@@ -213,14 +215,14 @@ function dayOf(r,off){var k=mdS(ymd(off)),dl=r.daily||[];for(var i=0;i<dl.length
 var DSEL=null,CALM=null,DXSEL=null;
 function dOff(iso){var a=new Date(iso+'T00:00:00'),t=ymd(0);t.setHours(0,0,0,0);return Math.round((a-t)/864e5)}
 function selOff(r){if(DSEL){var o=dOff(DSEL);if(o<=-2&&dayOf(r,o))return o;DSEL=null}return dmode()==='y'?-1:0}
-function selDay(off){tipHide();calClose();
- if(off>=0){DSEL=null;setMode('t')}else if(off===-1){DSEL=null;setMode('y')}else{DSEL=isoS(ymd(off));var a=cLoad(0);try{if(a)render(a)}catch(e){}}
+function selDay(off){tipHide();calClose();PSEL=off<=-2?isoS(ymd(off)):null; /* 12/28 손익 탭도 같은 날짜로(마감된 날이 아니면 손익은 어제 그대로) */
+ if(off>=0){DSEL=null;setMode('t')}else if(off===-1){DSEL=null;setMode('y')}else{DSEL=isoS(ymd(off));var a=cLoad(0);try{if(a)render(a)}catch(e){}try{if(PJ)renderProfit(PJ)}catch(e){}}
  var g=document.getElementById('app');g=g&&g.closest('.pg');if(g)g.scrollTo({top:0,behavior:'smooth'})}
 var CALI='<svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5"/><path d="M3 8.5h14M7 2.8v3M13 2.8v3"/></svg>';
 function dateBar(r,sel){var s='';for(var o=-14;o<=0;o++){var x=dayOf(r,o);if(!x&&o<0)continue;var d=ymd(o),wd=d.getDay();
   s+='<button class="dc'+(o===sel?' on':'')+(o===0?' td':'')+'" onclick="selDay('+o+')"><b>'+(o===0?'오늘':mdS(d))+'</b><i class="'+(wd===0?'sun':wd===6?'sat':'')+'">'+(o===0?mdS(d)+' ':'')+dowS(d)+'</i><u>'+(o===0?r.today.n:x.n)+'건</u></button>'}
  return '<div class="dstrip"><button class="calb'+(CALM?' on':'')+'" onclick="calOpen()" aria-label="달력에서 날짜 고르기">'+CALI+'</button><div class="dx" id="dx">'+s+'</div></div>'}
-function dxFix(){var x=document.getElementById('dx');if(!x)return;var on=x.querySelector('.dc.on'),all=x.children;if(!on){x.scrollLeft=x.scrollWidth;return}
+function dxFix(id){var x=document.getElementById(id||'dx');if(!x)return;var on=x.querySelector('.dc.on'),all=x.children;if(!on){x.scrollLeft=x.scrollWidth;return}
  var i=Array.prototype.indexOf.call(all,on);x.scrollLeft=i>=all.length-4?x.scrollWidth:Math.max(0,on.offsetLeft-x.offsetLeft-(x.clientWidth-on.offsetWidth)/2)}
 function dCard(r,off,dd){var d=ymd(off),X=dayOf(r,off),P=dayOf(r,off-1),Wk=dayOf(r,off-7),s={n:0,amt:0,c:0};for(var o=off-7;o<=off-1;o++){var x=dayOf(r,o);if(x){s.n+=x.n;s.amt+=x.amt;s.c++}}
  var A=s.c===7?{n:Math.round(s.n/7*10)/10,amt:s.amt/7}:null;
@@ -440,8 +442,8 @@ function pnlSvg(d,sel){var w=520,h=170,b=18,top=18,mx=1,mn=0;d.forEach(function(
  d.forEach(function(x,i){var X=i*cw,bh=(h-b-top)*Math.abs(x.v)/span,y=x.v>=0?zero-bh:zero;
   var on=sel===x.iso,dim=sel&&!on;
   s+='<g data-d="'+x.iso+'" style="cursor:pointer" data-tip="'+x.d+' · 남은 돈 '+sw(x.v)+'<br>주문 '+x.n+' · 매출 '+W(x.s)+'<br>이익 '+W(x.p)+' − 광고비 '+W(x.a)+(x.two?'<br>2개 이상 '+Math.round(x.two*100)+'%':'')+'"><rect x="'+X+'" y="0" width="'+cw+'" height="'+h+'" fill="transparent"/>';
-  if(bh)s+='<rect x="'+(X+4)+'" y="'+y+'" width="'+(cw-8)+'" height="'+bh+'" rx="3" fill="'+(x.v<0?(on?'#b8282a':'#e34948'):(on?'#0b7a52':'#1baf7a'))+'"'+(dim?' opacity=".35"':'')+(on?' stroke="#111" stroke-width="2"':'')+'/>';
-  s+='</g>';if(on||(i%2===(d.length-1)%2&&!(sel&&Math.abs(d.map(function(z){return z.iso}).indexOf(sel)-i)===1)))s+='<text x="'+(X+cw/2)+'" y="'+(h-4)+'" text-anchor="middle"'+(on?' style="font-weight:700;fill:#111"':'')+'>'+x.d+'</text>'});
+  if(bh)s+='<rect x="'+(X+(d.length>20?2:4))+'" y="'+y+'" width="'+(cw-(d.length>20?4:8))+'" height="'+bh+'" rx="'+(d.length>20?2:3)+'" fill="'+(x.v<0?(on?'#b8282a':'#e34948'):(on?'#0b7a52':'#1baf7a'))+'"'+(dim?' opacity=".35"':'')+(on?' stroke="#111" stroke-width="2"':'')+'/>';
+  s+='</g>';var stp=d.length>20?5:2;if(on||(i%stp===(d.length-1)%stp&&!(sel&&Math.abs(d.map(function(z){return z.iso}).indexOf(sel)-i)<(d.length>20?3:2)&&d.map(function(z){return z.iso}).indexOf(sel)!==i)))s+='<text x="'+(X+cw/2)+'" y="'+(h-4)+'" text-anchor="middle"'+(on?' style="font-weight:700;fill:#111"':'')+'>'+x.d+'</text>'});
  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+zero+'" y2="'+zero+'" stroke="#c8ccd3"/></svg>'}
 function prodBox(name,profit,ad,left,extra){var bad=left<0;
  return '<div style="background:#f7f8fa;border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:15px">'+name+'</span><span class="pill '+(bad?'p-bad':'p-good')+'">'+(bad?'손해':'남음')+'</span></div>'+
@@ -479,7 +481,37 @@ function pCut(){return isoS(ymd(pClosed()?0:-1))}
 function colTxt(p){var L=p&&p.logt;if(!L||!L.last)return '마감 수집 시각 미확인';return (pClosed()?'마감 수집 ':'오늘 마감 수집 전 · 지난 수집 ')+L.last}
 /* 12/15 이사님 「일별 막대를 누르면 그날로 바뀌게 — 과거 데이터 보고 싶다」 — PSEL = 고른 날(YYYY-MM-DD), 맨 위 카드·채널 표만 그날로, 7일·월 목표·제품·유입은 그대로 */
 var PSEL=null;
-function pSel(iso){PSEL=(iso&&iso!==PSEL)?iso:null;tipHide();if(PJ)renderProfit(PJ);var g=document.getElementById('profit');g=g&&g.closest('.pg');if(g)g.scrollTo({top:0,behavior:'smooth'})}
+/* 12/28 손익 탭 날짜 선택 — 판매 탭과 같은 날짜 띠 · 달력 (이사님 14:26 「광고랑 손익도 이런 식으로 과거 거를」 → 14:31 「1」 = 손익 탭만)
+   손익은 새벽에 마감된 날만 있음(오늘 없음). 칩·달력 숫자 = 그날 남은 돈. 서버 rows = 최근 30일(sales_dash.gs v2.0, 이전 14일).
+   판매 탭에서 날짜를 고르면 손익 탭도 그날로 따라감(selDay → PSEL). 손익 탭에서 고른 날짜는 판매 탭을 바꾸지 않음 */
+var PCALM=null,PDXSEL=null;
+function pDays(p){return p.rows.filter(function(r){return String(r[0]).slice(0,10)<pCut()}).map(function(r){return {iso:String(r[0]).slice(0,10),n:num(r[1]),s:num(r[2]),v:num(r[5])}})}
+function pDef(){return isoS(ymd(pClosed()?-1:-2))}
+function pShort(v){var a=Math.abs(v)/10000;return (v<0?'−':'+')+(a>=10?Math.round(a):Math.round(a*10)/10)}
+function pPick(iso){pCalClose();PSEL=(!iso||iso===pDef())?null:iso;tipHide();if(PJ)renderProfit(PJ);var g=document.getElementById('profit');g=g&&g.closest('.pg');if(g)g.scrollTo({top:0,behavior:'smooth'})}
+function pSel(iso){pPick(iso&&iso!==PSEL?iso:null)}
+function pDateBar(p){var ds=pDays(p).slice(0,14).reverse(),cur=PSEL||pDef(),s='';
+ ds.forEach(function(x){var d=new Date(x.iso+'T00:00:00'),wd=d.getDay();
+  s+='<button class="dc'+(x.iso===cur?' on':'')+'" onclick="pPick(\''+x.iso+'\')"><b>'+mdS(d)+'</b><i class="'+(wd===0?'sun':wd===6?'sat':'')+'">'+dowS(d)+'</i><u'+(x.v<0?' class="neg"':'')+'>'+sman(x.v)+'</u></button>'});
+ return '<div class="dstrip"><button class="calb'+(PCALM?' on':'')+'" onclick="pCalOpen()" aria-label="달력에서 날짜 고르기">'+CALI+'</button><div class="dx" id="pdx">'+s+'</div></div>'}
+function pCalOpen(ym){if(!PJ)return;var map={},td=isoS(ymd(0));pDays(PJ).forEach(function(x){map[x.iso]=x});var cur=PSEL||pDef(),sd=new Date(cur+'T00:00:00');PCALM=ym||{y:sd.getFullYear(),m:sd.getMonth()};
+ var y=PCALM.y,m=PCALM.m,first=new Date(y,m,1).getDay(),nd=new Date(y,m+1,0).getDate(),g='',sv=0,sn=0,mx=1,lo=0,hi=0,cells=[];
+ var iso=function(yy,mm,d){return yy+'-'+('0'+(mm+1)).slice(-2)+'-'+('0'+d).slice(-2)};
+ for(var d=1;d<=nd;d++){var x=map[iso(y,m,d)]||null;cells.push([d,x]);if(x){sv+=x.v;sn+=x.n;if(!lo)lo=d;hi=d;mx=Math.max(mx,Math.abs(x.v))}}
+ '일월화수목금토'.split('').forEach(function(c,k){g+='<span class="h7'+(k===0?' sun':k===6?' sat':'')+'">'+c+'</span>'});
+ for(var k=0;k<first;k++)g+='<span></span>';
+ cells.forEach(function(c){var x=c[1];if(!x){g+='<span class="cd out'+(iso(y,m,c[0])===td?' tod':'')+'"><b>'+c[0]+'</b></span>';return}
+  var on=x.iso===cur,al=on?0:0.10+0.55*Math.pow(Math.abs(x.v)/mx,1.2);
+  g+='<button class="cd'+(x.v<0?' negd':'')+(on?' sel':'')+'" style="--a:'+al.toFixed(2)+'" onclick="pPick(\''+x.iso+'\')"><b>'+c[0]+'</b><u'+(x.v<0?' class="neg"':'')+'>'+pShort(x.v)+'</u></button>'});
+ var has=function(dt){var pre=iso(dt.getFullYear(),dt.getMonth(),1).slice(0,8);return Object.keys(map).some(function(k){return k.indexOf(pre)===0})};
+ var pm=new Date(y,m-1,1),nm=new Date(y,m+1,1),nav=function(dt){return '<button '+(has(dt)?'':'disabled ')+'onclick="pCalOpen({y:'+dt.getFullYear()+',m:'+dt.getMonth()+'})">'+(dt.getMonth()+1)+'월</button>'};
+ var el=document.getElementById('pcsh');if(!el){el=document.createElement('div');el.id='pcsh';document.body.appendChild(el)}
+ el.innerHTML='<div class="csh-dim" onclick="pCalClose()"></div><div class="csh" role="dialog" aria-label="날짜 고르기"><div class="grab"></div><div class="mh">'+nav(pm)+'<strong>'+y+'년 '+(m+1)+'월</strong>'+nav(nm)+'</div>'+
+  '<div class="sum">'+(lo?(m+1)+'월 '+lo+(hi>lo?'~'+hi:'')+'일 남은 돈 '+sman(sv)+'원 · 주문 '+W(sn)+'건':'이 달은 볼 수 있는 날이 없습니다')+'</div><div class="cal">'+g+'</div>'+
+  '<div class="lg">칸 숫자 = 그날 남은 돈(만 원) · 많이 남은 날일수록 진한 색 · 붉은 칸 = 손해 · 검은 칸 = 보고 있는 날 · 테두리 = 오늘(마감 전) · 최근 30일까지 볼 수 있습니다</div><button class="cls" onclick="pCalClose()">닫기</button></div>';
+ var cb=document.querySelector('#profit .dstrip .calb');if(cb)cb.classList.add('on')}
+function pCalClose(){PCALM=null;var e=document.getElementById('pcsh');if(e)e.parentNode.removeChild(e);var b=document.querySelector('#profit .dstrip .calb');if(b)b.classList.remove('on')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&PCALM)pCalClose()});
 function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · '+colTxt(p);showAt();
  var cl=pClosed(),yRow=null;if(!cl)p.rows.forEach(function(r){if(!yRow&&String(r[0]).slice(0,10)===isoS(ymd(-2)))yRow=r});
  var y=cl||!yRow?p.sum[0]:yRow,yLbl=mdS(ymd(cl?-1:-2)),sRow=null;
@@ -487,7 +519,7 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · '+colTxt(p);showA
  var sD=PSEL?new Date(PSEL+'T00:00:00'):null,sLbl=sD?mdS(sD)+'('+dowS(sD)+')':'';if(sRow)y=sRow;wk=p.sum[1],mo=p.sum[2],N=function(r,i){return num(r[i])};
  var ads=function(r){var g=N(r,23),t=N(r,24);return (g||t)?' <span style="color:var(--t3)">(메타 '+W(N(r,22))+(g?' · 유튜브 '+W(g):'')+(t?' · 틱톡 '+W(t):'')+')</span>':''};
  var today=new Date(),td=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
- var days=p.rows.filter(function(r){return String(r[0]).slice(0,10)<pCut()}).slice(0,14).reverse().map(function(r){return {iso:String(r[0]).slice(0,10),d:String(r[0]).slice(5,10).replace('-','/'),n:N(r,1),s:N(r,2),p:N(r,3),a:N(r,4),v:N(r,5),two:N(r,9)}});
+ var days=p.rows.filter(function(r){return String(r[0]).slice(0,10)<pCut()}).slice(0,30).reverse().map(function(r){return {iso:String(r[0]).slice(0,10),d:String(r[0]).slice(5,10).replace('-','/'),n:N(r,1),s:N(r,2),p:N(r,3),a:N(r,4),v:N(r,5),two:N(r,9)}});
  var perOrder=N(wk,7)-N(wk,6),runMonth=N(wk,5)/7*30,goalPct=Math.max(0,Math.min(100,runMonth/GOAL*100));
  /* 경고·인사이트 자동 문장 */
  var msg=[],nl=N(wk,12),jl=N(wk,15);
@@ -530,7 +562,8 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · '+colTxt(p);showA
   return '<svg viewBox="0 0 '+w+' '+h+'" width="100%">'+s+'<line x1="0" x2="'+w+'" y1="'+zero+'" y2="'+zero+'" stroke="#c8ccd3"/></svg>'};
  var seg=function(v,c){var w=Math.max(0,v)/tot*100;return w>0?'<div style="width:'+w+'%;background:'+c+'"></div>':''};
  var srcRow=function(c,nm,n,v,e){return '<div><span class="dot" style="background:'+c+'"></span>'+nm+' '+W(n)+'건 · '+man(v)+'원'+(e?'*':'')+'</div>'};
- var html=
+ var opx=document.getElementById('pdx'),pkeep=opx&&PDXSEL===(PSEL||'')?opx.scrollLeft:null;
+ var html=pDateBar(p)+
  (PSEL?'<div class="ybar" style="background:#eef4ff;border-color:#b9cdf5;color:#1d3a75;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📅 <b>'+sLbl+'</b> 보는 중 · 위 카드·채널 표만 그날 숫자</span><button onclick="pSel(null)" style="flex:none;border:0;background:#1d3a75;color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700">어제로</button></div>':cl?'':'<div class="ybar">「어제」 = '+yLbl+' 마감 숫자 · '+mdS(ymd(-1))+'은 새벽 수집이 끝나는 05시쯤 마감(그 전 실시간은 광고 탭 「어제 마감」) · 7일·이번 달 줄도 그때 갱신</div>')+
  '<div class="card"><div class="lbl">'+(PSEL?sLbl:'어제 '+yLbl)+' 남은 돈</div><div class="big '+(N(y,5)<0?'minus':'plus')+'">'+sw(N(y,5))+'원</div>'+
  '<div class="pg4"><div><div class="k">주문</div><div class="v">'+W(N(y,1))+'<em>건</em></div><div class="s">2개 이상 '+Math.round(N(y,9)*100)+'%</div></div>'+
@@ -545,7 +578,7 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · '+colTxt(p);showA
  '<div style="height:10px;background:#eef0f3;border-radius:5px;overflow:hidden"><div style="width:'+goalPct+'%;height:100%;background:var(--s1)"></div></div>'+
  '<div class="sub">최근 7일 속도로 한 달 환산 · 이번 달 누적 '+sman(N(mo,5))+'원('+colTxt(p)+')</div></div>'+
  (msg.length?'<div class="card">'+msg.map(function(m){return '<div style="font-size:14px;line-height:1.6;padding:3px 0"><span style="color:'+(m[0]==='bad'?'var(--down)':'var(--up)')+';font-weight:700">'+(m[0]==='bad'?'⚠ ':'▲ ')+'</span>'+m[1]+'</div>'}).join('')+'</div>':'')+
- '<div class="card"><div class="lbl">일별 남은 돈 <span style="font-size:12px;color:var(--t3)">· 막대를 누르면 그날로 바뀜(다시 누르면 어제) · 오늘은 빼고</span></div><div id="pnl">'+pnlSvg(days,PSEL)+'</div></div>'+
+ '<div class="card"><div class="lbl">일별 남은 돈 · 최근 '+days.length+'일 <span style="font-size:12px;color:var(--t3)">· 막대를 누르면 그날로 바뀜(다시 누르면 어제) · 오늘은 빼고</span></div><div id="pnl">'+pnlSvg(days,PSEL)+'</div></div>'+
  '<div class="card"><div class="lbl">제품별 (최근 7일)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
   prodBox('누룽지 메이커',N(wk,10),N(wk,11),nl,'')+prodBox('저당밥솥',N(wk,13),N(wk,14),jl,'')+'</div></div>'+
  '<div class="card"><div class="lbl">어디서 팔렸나 (최근 7일 · 광고비 전 이익)</div>'+
@@ -556,7 +589,7 @@ function renderProfit(p){PJ=p;chxDraw();AT[2]=p.at+' 기준 · '+colTxt(p);showA
  '<div class="card"><div class="lbl">광고별 남는 돈 (최근 7일)</div>'+'<div style="display:flex;gap:14px;font-size:12px;color:var(--t2);margin:2px 0 6px"><span><span class="dot" style="background:#1baf7a"></span>남은 돈</span><span><span class="dot" style="background:#c4c8cf"></span>광고비</span><span>막대 맨 위 = 이익(광고비 전)</span></div>'+'<div id="adb">'+adSvg()+'</div>'+
   '<div style="color:var(--t3);font-size:12px">광고 합계 '+sman(adTot)+'원 · 광고비 '+man(adSp)+'원 · 메타 광고비에 저당 세트 포함'+(wEst?' · * 일부 날짜 추정':'')+'</div></div>'+
  '<div class="note">카페24 전체 주문(광고·콘텐츠 모두) − 광고비(메타·유튜브·틱톡·카카오·밴드·네이버검색, VAT 제외 — 유튜브·틱톡은 12/1, 카카오는 12/11부터). 숫자는 매일 새벽 마감 수집(로그의 실제 시각, 보통 04~05시) 기준이고, 오늘 실시간은 광고 탭 맨 위. 리뷰 포인트·카페24 고정비는 빠져 있어 실제보다 조금 크게 나옵니다. 카페24는 광고를 한 번 누른 사람의 재방문 주문도 광고로 묶는 것으로 보여(근거 약함) 광고(메타·틱톡·유튜브)가 실제보다 크게, 「UTM 없음」은 작게 나옵니다. 계좌이체(카톡·전화·문자) = 손익 시트 「수기주문」 탭, 입금일 기준 — 유입 광고를 모르는 주문만 「계좌이체」 줄에, 유입을 아는 주문은 그 광고 채널 줄에 넣습니다(12/16).</div>';
- document.getElementById('profit').innerHTML=html;var pn=document.getElementById('pnl');tipOn(pn);pn.addEventListener('click',function(e){var g=e.target.closest('[data-d]');if(g)pSel(g.getAttribute('data-d'))});tipOn(document.getElementById('adb'))}
+ document.getElementById('profit').innerHTML=html;PDXSEL=PSEL||'';if(pkeep!=null)document.getElementById('pdx').scrollLeft=pkeep;else dxFix('pdx');var pn=document.getElementById('pnl');tipOn(pn);pn.addEventListener('click',function(e){var g=e.target.closest('[data-d]');if(g)pSel(g.getAttribute('data-d'))});tipOn(document.getElementById('adb'))}
 
 /* ── 탭 ── */
 /* ── 날짜별 (12/17) — 서버 sales_ledger.gs part=ledger: d['채널:소재'][날짜]=[광고비,주문,매출,광고비 전 이익] · t 소재 이름 · log 노션 「운영 변경 기록 DB」
@@ -719,7 +752,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261228-1430';
+var BUILD='20261228-1500';
 var UPD=Date.now();
 function checkUpdate(){UPD=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
