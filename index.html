@@ -335,9 +335,9 @@ function judge(s){var base=s.jd?PROFIT.jd:PROFIT.nrg,t=s.t;
  if(t.cpa<=base)return '<span class="pill p-mid">보통</span>';
  return '<span class="pill p-bad">손해</span>'}
 /* 주문 내역 유입 채널 (12/04, 이사님 「각 판매건마다 어느 채널인지」) — 서버 sdChan_: 카페24 애널리틱스 주문별 UTM, sdMetaData 채널별 오늘과 같은 기준 */
-var CHN={bank:'계좌이체',meta:'메타 광고',youtube:'유튜브 광고',tiktok:'틱톡 광고',kakao:'카카오 광고',band:'밴드 광고',naver:'네이버 광고'},SRC={instagram:'인스타',youtube:'유튜브',tiktok:'틱톡',naver:'네이버',kakao:'카카오',facebook:'페이스북',threads:'스레드'};
+var CHN={bank:'계좌이체',crm:'채널 메시지',meta:'메타 광고',youtube:'유튜브 광고',tiktok:'틱톡 광고',kakao:'카카오 광고',band:'밴드 광고',naver:'네이버 광고'},SRC={instagram:'인스타',youtube:'유튜브',tiktok:'틱톡',naver:'네이버',kakao:'카카오',facebook:'페이스북',threads:'스레드'};
 /* 12/06 이사님 「메타·틱톡·유튜브·유입미확인 컬러 구분」 — 메타 파랑 · 틱톡 검정 · 유튜브 빨강 · 콘텐츠 초록 · 미확인 회색 점선 */
-var CHC={bank:'background:#6a4fe0;color:#fff',meta:'background:#1877f2;color:#fff',youtube:'background:#e5281f;color:#fff',tiktok:'background:#111;color:#fff;box-shadow:inset -3px 0 #25f4ee',kakao:'background:#fee500;color:#191919',band:'background:#00c73c;color:#fff',naver:'background:#03c75a;color:#fff'}; // 12/13 카카오·밴드·네이버 추가
+var CHC={bank:'background:#6a4fe0;color:#fff',crm:'background:#3c1e1e;color:#fee500',meta:'background:#1877f2;color:#fff',youtube:'background:#e5281f;color:#fff',tiktok:'background:#111;color:#fff;box-shadow:inset -3px 0 #25f4ee',kakao:'background:#fee500;color:#191919',band:'background:#00c73c;color:#fff',naver:'background:#03c75a;color:#fff'}; // 12/13 카카오·밴드·네이버 추가
 /* 12/15 계좌이체 주문(카톡·전화·문자) — 손익 시트 「수기주문」 탭, 입금일 기준. 서버 sales_dash.gs v1.3: 주문 채널 g/ch = 'bank', 판매 r.bank{t,y} · 광고 ch.bank · 손익 p.bank{날짜:{n,s,p,kakao,phone,sms}} (이사님 12/15 「계좌이체 주문을 따로 한 줄로」) */
 function bkSub(b){if(!b)return '';var a=[];if(b.kakao)a.push('카톡 '+b.kakao);if(b.phone)a.push('전화 '+b.phone);if(b.sms)a.push('문자 '+b.sms);if(b.web)a.push('간단주문 '+b.web);return a.join(' · ')}
 function bkChip(b){return b&&b.n?'<span class="chip bk">계좌이체 '+b.n+'건 · '+W(b.amt)+'원</span>':''}
@@ -358,13 +358,15 @@ function chCard(m,ttl){var ch=m.ch,cs=m.chSpend,a=m.acc.today;if(!ch||!cs)return
  var sv=function(o){return o.s==null?null:o.s};var oth={n:ch.content.n+ch.none.n,p:ch.content.p+ch.none.p,s:sv(ch.content)==null?null:ch.content.s+ch.none.s};
  var XK=XCH.filter(function(k){return ch[k]&&cs[k]&&(ch[k].n||cs[k].spend)}); // 12/13 카카오·밴드·네이버 — 지출이나 주문이 있을 때만 줄 표시
  var bk=ch.bank||{n:0,p:0,s:0};
- var tot={n:ch.meta.n+ch.youtube.n+ch.tiktok.n+oth.n+bk.n,p:ch.meta.p+ch.youtube.p+ch.tiktok.p+oth.p+bk.p,s:sv(ch.meta)==null?null:ch.meta.s+ch.youtube.s+ch.tiktok.s+oth.s+(bk.s||0)},tsp=a.spend+cs.youtube.spend+cs.tiktok.spend;
+ var cr=ch.crm||{n:0,p:0,s:0}; // 12/29 채널 메시지(카카오톡 채널 친구 메시지 링크 utm_medium=crm) — 서버 sales_dash.gs v3.2 sdChan_ 'crm', 주문이 있을 때만 줄 표시
+ var tot={n:ch.meta.n+ch.youtube.n+ch.tiktok.n+oth.n+bk.n+cr.n,p:ch.meta.p+ch.youtube.p+ch.tiktok.p+oth.p+bk.p+cr.p,s:sv(ch.meta)==null?null:ch.meta.s+ch.youtube.s+ch.tiktok.s+oth.s+(bk.s||0)+(cr.s||0)},tsp=a.spend+cs.youtube.spend+cs.tiktok.spend;
  XK.forEach(function(k){tot.n+=ch[k].n;tot.p+=ch[k].p;if(tot.s!=null)tot.s+=ch[k].s;tsp+=cs[k].spend});
  return '<div class="card"><div class="lbl">'+(ttl||'채널별 오늘')+' (카페24 + 계좌이체 기준)</div><table class="tb"><tr><th>채널</th><th>지출</th><th>구매</th><th>매출액</th><th>구매당</th><th>남는 돈</th></tr>'+
   row('메타','메타 집계 구매 '+a.pur+'건',a.spend,ch.meta)+
   row('유튜브',(cs.youtube.clicks!=null?'클릭 '+W(cs.youtube.clicks)+' · ':'')+'구글 화면 구매 '+(cs.youtube.conv!=null?cs.youtube.conv+'건':'-')+'(참고 · 판정은 왼쪽 카페24 구매)',cs.youtube.spend,ch.youtube)+
   row('틱톡',cs.tiktok.est?(cs.tiktok.yb?'지출 = 「광고 예산」 탭 하루 예산 '+W(cs.tiktok.daily||0)+' 기준 추정(수집 시트에 어제 줄 없음)':'실제 지출 수집 전 — 하루 예산 '+W(cs.tiktok.daily||0)+' × 지난 시간으로 추정'):(ttl?'':'실제 지출(매시간 수집) · ')+(cs.tiktok.clicks!=null?'클릭 '+W(cs.tiktok.clicks)+' · ':'')+'틱톡 집계 구매 '+(cs.tiktok.conv!=null?cs.tiktok.conv+'건':'-'),cs.tiktok.spend,ch.tiktok,cs.tiktok.est)+
   XK.map(function(k){var c=cs[k];return row(XNM[k],c.est?'지출 = 「광고 예산」 탭 하루 예산 '+W(c.daily||0)+' 기준 추정(다음 날 실제값)':(c.clicks!=null?'클릭 '+W(c.clicks)+' · ':'')+XNM[k]+' 집계 구매 '+(c.conv!=null?c.conv+'건':'-'),c.spend,ch[k],c.est)}).join('')+
+  (cr.n?row('채널 메시지','카카오톡 채널 친구에게 보낸 메시지 · 광고비 없음(발송비 별도)',0,cr):'')+
   (bk.n?row('계좌이체',(bkSub(bk)||'카톡·전화·문자·간단주문')+' · 광고비 없음',0,bk):'')+
   row('광고 외','콘텐츠 '+ch.content.n+' · UTM 없음 '+ch.none.n,0,oth)+
   '<tr><td><div class="nm"><b>합계</b></div></td><td><b>'+W(tsp)+'</b></td><td><b>'+tot.n+'</b></td><td><b>'+(tot.s!=null?W(Math.round(tot.s)):'?')+'</b></td><td>'+(tot.n?W(Math.round(tsp/tot.n)):'-')+'</td><td class="'+(tot.p-tsp<0?'neg':'')+'"><b>'+sw(Math.round(tot.p-tsp))+'</b></td></tr></table>'+
@@ -753,7 +755,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261228-1510';
+var BUILD='20261229-2125';
 var UPD=Date.now();
 function checkUpdate(){UPD=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
