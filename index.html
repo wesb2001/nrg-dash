@@ -611,7 +611,10 @@ var LGLB=/라발란스|범인은\s*남편/;
 function lgLb(){Object.keys(LJ.d).forEach(function(k){var q=k.slice(2);if(!q||!LGLB.test(LJ.t[q]||q))return;var g=k.charAt(0)+':기타',o=LJ.d[g]=LJ.d[g]||{};
  Object.keys(LJ.d[k]).forEach(function(d){var a=o[d]||[0,0,0,0],v=LJ.d[k][d].map(function(x,i){return x+(a[i]||0)});if(v.some(function(x){return Math.abs(x)>2}))o[d]=v;else delete o[d]});
  delete LJ.d[k];if(!Object.keys(o).length)delete LJ.d[g]})}
-function lgMerge(){lgMerge0();lgLb()}
+function lgMerge(){lgMerge0();lgLb();lgFixT()}
+/* 12/30 13:54 이사님 「056이라고만 쓰면 알기 어려우니 다른 항목처럼 제목도」 — 서버가 이름을 모르는 소재는 「056 「056」」처럼 번호만 옴 → 운영 변경 기록 글의 「056 「제목」」에서 제목을 찾아 채움(라발란스 화면 lgFixT와 같은 방식). 못 찾으면 번호만 */
+function lgFixT(){Object.keys(LJ.d).forEach(function(k){var q=k.slice(2),t=LJ.t[q];if(!/^0\d\d$/.test(q)||(t&&t!==q&&!/「\d+」/.test(t)))return;
+ var re=new RegExp('(?:^|\\D)'+q+'\\s*「([^」]*[^\\d」][^」]*)」'),nm='';(LJ.log||[]).some(function(x){var m=!/라발란스/.test(x[4])&&String(x[4]||'').match(re);if(m)nm=m[1];return m});LJ.t[q]=q+(nm?' 「'+nm+'」':'')})}
 function lgMerge0(){if(LTD)Object.keys(LJ.d).forEach(function(k){delete LJ.d[k][LTD];if(!Object.keys(LJ.d[k]).length)delete LJ.d[k]});LTD=null;
  if(!LT||LT.none||!LT.d||LT.day!==isoS(new Date())||LT.day<=LJ.to)return;LTD=LT.day;
  Object.keys(LT.d).forEach(function(k){(LJ.d[k]=LJ.d[k]||{})[LTD]=LT.d[k];var q=k.slice(2);if(q&&!LJ.t[q])LJ.t[q]=(LT.t||{})[q]||q})}
@@ -755,7 +758,7 @@ function ptrEnd(){if(py==null)return;py=null;if(pd*0.45>=50){pOn=true;ptrSet(36,
   var w=setInterval(function(){if(!BUSY[0]&&!BUSY[1]&&!BUSY[2]&&!BUSY[3]&&!BUSY[4])done()},300),to=setTimeout(done,20000)}else ptrSet(0,'',true);pd=0}
 pager.addEventListener('touchend',ptrEnd);pager.addEventListener('touchcancel',ptrEnd);
 /* ── 새 화면 버전 자동 반영 (12/03) — 깃허브 페이지는 10분 캐시라 폰이 옛 화면을 보여 줌 → 열 때·당겨서 새로고침 때 새 버전이면 다시 읽음 ── */
-var BUILD='20261229-2125';
+var BUILD='20261230-1405';
 var UPD=Date.now();
 function checkUpdate(){UPD=Date.now();fetch('./?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD)location.reload()}).catch(function(){})}
 setTimeout(checkUpdate,3000);
